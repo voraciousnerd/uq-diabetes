@@ -1,0 +1,15 @@
+# OhioT1DM is distributed under a Data Use Agreement: NEVER commit it
+OhioT1DM/
+data/
+*.xml
+synthetic_ohio/
+# python
+__pycache__/
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+# large run artefacts (keep the summary CSV/figures)
+results/**/*.npz
+results/**/*.pt
+results/smoke/
+results/*.log
