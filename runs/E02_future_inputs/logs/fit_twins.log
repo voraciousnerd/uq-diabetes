@@ -1,0 +1,42 @@
+12 patients to process; args={'data': '/content/OhioT1DM', 'run': '/content/drive/MyDrive/uq-diabetes/runs/E02_future_inputs', 'n_jobs': 2, 'w_ms': 1.0, 'kinds': 'EKF,UKF', 'params_from': '/content/drive/MyDrive/uq-diabetes/runs/E01_baseline/twin', 'oracle': True}
+563: EKF obj 7.165 (1085s) | UKF obj 7.135 (1526s)
+559: EKF obj 8.141 (970s) | UKF obj 8.073 (1410s)
+570: EKF obj 7.779 (648s) | UKF obj 7.686 (1145s)
+575: EKF obj 7.572 (691s) | UKF obj 7.557 (1235s)
+591: EKF obj 7.830 (642s) | UKF obj 7.817 (1114s)
+588: EKF obj 8.293 (738s) | UKF obj 7.904 (1315s)
+540: EKF obj 7.608 (721s) | UKF obj 7.424 (1311s)
+544: EKF obj 7.698 (546s) | UKF obj 7.656 (1140s)
+552: EKF obj 7.479 (572s) | UKF obj 7.365 (1021s)
+567: EKF obj 7.456 (675s) | UKF obj 7.432 (1241s)
+584: EKF obj 8.270 (708s) | UKF obj 8.367 (1306s)
+596: EKF obj 7.526 (649s) | UKF obj 7.538 (1059s)
+DONE
+12 patients to process; args={'data': '/content/OhioT1DM', 'run': '/content/drive/MyDrive/uq-diabetes/runs/E02_future_inputs', 'n_jobs': 2, 'w_ms': 1.0, 'kinds': 'EKF,UKF', 'params_from': '/content/drive/MyDrive/uq-diabetes/runs/E01_baseline/twin', 'oracle': True}
+559: EKF obj 8.007 (1061s) | UKF obj 8.017 (1351s)
+563: EKF obj 7.114 (1206s) | UKF obj 7.114 (1549s)
+570: EKF obj 7.599 (1057s) | UKF obj 15.692 (1402s)
+575: EKF obj 7.560 (953s) | UKF obj 7.595 (1472s)
+588: EKF obj 7.909 (996s) | UKF obj 7.904 (1565s)
+591: EKF obj 7.698 (1046s) | UKF obj 7.693 (1355s)
+544: EKF obj 7.513 (1040s) | UKF obj 7.512 (1330s)
+540: EKF obj 7.466 (1170s) | UKF obj 7.463 (1503s)
+552: EKF obj 7.396 (792s) | UKF obj 7.395 (1177s)
+567: EKF obj 7.487 (1019s) | UKF obj 7.462 (1414s)
+584: EKF obj 8.031 (1172s) | UKF obj 8.036 (1533s)
+596: EKF obj 7.468 (1094s) | UKF obj 7.513 (1226s)
+DONE
+12 patients to process; args={'data': '/content/OhioT1DM', 'run': '/content/drive/MyDrive/uq-diabetes/runs/E02_future_inputs', 'n_jobs': 2, 'w_ms': 1.0, 'kinds': 'EKF,UKF', 'params_from': '/content/drive/MyDrive/uq-diabetes/runs/E01_baseline/twin', 'oracle': True, 'no_prior': False}
+563: EKF obj 7.122 (1312s) p1=0.0114 SI=0.000474 c=1.84 Gb=174 qQ=17.7 | UKF obj 7.131 (1480s) p1=0.0118 SI=0.000576 c=1.79 Gb=167 qQ=17.8
+559: EKF obj 8.008 (1112s) p1=0.017 SI=0.00355 c=2.82 Gb=204 qQ=42.1 | UKF obj 8.020 (1306s) p1=0.0201 SI=0.0033 c=2.57 Gb=201 qQ=34.4
+570: EKF obj 7.654 (1039s) p1=0.0137 SI=0.000229 c=0.516 Gb=274 qQ=22.9 | UKF obj 7.654 (1332s) p1=0.0147 SI=0.00021 c=0.499 Gb=271 qQ=20
+575: EKF obj 7.588 (1146s) p1=0.0169 SI=0.00202 c=2.03 Gb=193 qQ=41.3 | UKF obj 7.628 (1430s) p1=0.0235 SI=0.00201 c=2.12 Gb=187 qQ=47.8
+591: EKF obj 7.706 (1176s) p1=0.0178 SI=0.00117 c=2.65 Gb=221 qQ=60.3 | UKF obj 7.719 (1546s) p1=0.0179 SI=0.00118 c=2.53 Gb=222 qQ=59.8
+588: EKF obj 7.908 (1347s) p1=0.0254 SI=0.00119 c=3.65 Gb=256 qQ=2.06 | UKF obj 7.904 (1789s) p1=0.0263 SI=0.0012 c=3.68 Gb=241 qQ=0.262
+544: EKF obj 7.584 (1160s) p1=0.0137 SI=6.85e-06 c=2.19 Gb=195 qQ=1.02e-05 | UKF obj 7.521 (1541s) p1=0.00597 SI=1.42e-05 c=1.79 Gb=122 qQ=6.39
+540: EKF obj 7.466 (1313s) p1=0.0147 SI=0.00112 c=1.56 Gb=260 qQ=9.09 | UKF obj 7.465 (1733s) p1=0.0152 SI=0.00119 c=1.58 Gb=259 qQ=8.03
+552: EKF obj 7.387 (1012s) p1=0.0126 SI=0.00136 c=1.64 Gb=195 qQ=82.8 | UKF obj 7.397 (1334s) p1=0.0143 SI=0.00104 c=1.23 Gb=181 qQ=59.8
+567: EKF obj 7.403 (1201s) p1=0.00949 SI=0.000171 c=1.42 Gb=227 qQ=41.1 | UKF obj 7.409 (1613s) p1=0.00959 SI=0.000265 c=1.43 Gb=227 qQ=26.7
+584: EKF obj 8.032 (1317s) p1=0.0164 SI=0.000613 c=0.581 Gb=293 qQ=11 | UKF obj 8.042 (1735s) p1=0.018 SI=0.000731 c=0.369 Gb=257 qQ=13
+596: EKF obj 7.461 (1219s) p1=0.0115 SI=0.00073 c=2.08 Gb=186 qQ=1.02e-05 | UKF obj 7.585 (1480s) p1=0.00665 SI=0.000865 c=1.77 Gb=147 qQ=0.246
+DONE

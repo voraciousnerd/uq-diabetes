@@ -1,0 +1,15 @@
+01:51:07 E03_sensitivity: fit (95789, 12, 7) val (23842, 12, 7) test (28126, 12, 7)
+03:53:59 Ensemble-M1 {'train_s': 54.87824583053589, 'n_params': 52358, 'passes': 1, 'lat_cpu_ms': 87.9481585800022, 'lat_gpu_ms': 52.084516340000846}
+03:54:19 Ensemble-M2 {'train_s': 616.1583137512207, 'n_params': 104716, 'passes': 1, 'lat_cpu_ms': 78.062447600023, 'lat_gpu_ms': 98.98915226000099}
+03:54:45 Ensemble-M3 {'train_s': 1551.9321055412292, 'n_params': 157074, 'passes': 1, 'lat_cpu_ms': 180.73295336002047, 'lat_gpu_ms': 87.52845385999535}
+03:55:31 Ensemble-M5 {'train_s': 3220.8436319828033, 'n_params': 261790, 'passes': 1, 'lat_cpu_ms': 273.40996482002083, 'lat_gpu_ms': 67.96582192000642}
+03:56:56 Ensemble-M10 {'train_s': 7342.745914697647, 'n_params': 523580, 'passes': 1, 'lat_cpu_ms': 303.3921604200805, 'lat_gpu_ms': 408.8680003200352}
+04:16:48 MC-Dropout-T10 {'best_val_nll': 1.01134592294693, 'epochs': 31, 'train_s': 1095.755250453949, 'n_params': 52358, 'passes': 10, 'lat_cpu_ms': 482.5338909399943, 'lat_gpu_ms': 402.99773015998653}
+04:24:42 MC-Dropout-T50 {'best_val_nll': 1.01134592294693, 'epochs': 31, 'train_s': 1095.755250453949, 'n_params': 52358, 'passes': 50, 'lat_cpu_ms': 2467.1914819400263, 'lat_gpu_ms': 1754.592444100017}
+04:31:42 MC-Dropout-T200 {'best_val_nll': 1.01134592294693, 'epochs': 31, 'train_s': 1095.755250453949, 'n_params': 52358, 'passes': 200, 'lat_cpu_ms': 576.7398931399657, 'lat_gpu_ms': 343.33155386000726}
+/content/drive/MyDrive/uq-diabetes/code/uqgluc/dl.py:77: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(enc, layers); self.head = Head(d, H, K)
+04:33:17 Transformer-K1 {'best_val_nll': 1.0448006987571716, 'epochs': 20, 'train_s': 94.54033994674683, 'n_params': 101638, 'passes': 1, 'lat_cpu_ms': 2.8153458400265663, 'lat_gpu_ms': 2.711915660001978}
+04:34:37 Transformer-K3 {'best_val_nll': 0.8813870946566263, 'epochs': 17, 'train_s': 78.49429535865784, 'n_params': 102418, 'passes': 1, 'lat_cpu_ms': 2.258830780010612, 'lat_gpu_ms': 2.967982559966913}
+04:35:51 Transformer-K5 {'best_val_nll': 0.872074156999588, 'epochs': 18, 'train_s': 73.72169947624207, 'n_params': 103198, 'passes': 1, 'lat_cpu_ms': 1.2025382000138052, 'lat_gpu_ms': 1.534411819993693}
+04:35:51 DONE

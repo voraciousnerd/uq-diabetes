@@ -1,0 +1,20 @@
+models: ['Persistence', 'LSTM-Gauss-seed1', 'MC-Dropout-seed1']
+scored Persistence
+scored LSTM-Gauss-seed1
+scored MC-Dropout-seed1
+DONE
+models: ['Persistence', 'BNN-BBB-seed1', 'BNN-BBB-seed2', 'BNN-BBB-seed3', 'LSTM-Gauss-seed1', 'LSTM-Gauss-seed2', 'LSTM-Gauss-seed3', 'MC-Dropout-seed1', 'MC-Dropout-seed2', 'MC-Dropout-seed3', 'Transformer-MDN-seed1', 'Transformer-MDN-seed2', 'Transformer-MDN-seed3']
+scored Persistence
+scored BNN-BBB-seed1
+scored BNN-BBB-seed2
+scored BNN-BBB-seed3
+scored LSTM-Gauss-seed1
+scored LSTM-Gauss-seed2
+scored LSTM-Gauss-seed3
+scored MC-Dropout-seed1
+scored MC-Dropout-seed2
+scored MC-Dropout-seed3
+scored Transformer-MDN-seed1
+scored Transformer-MDN-seed2
+scored Transformer-MDN-seed3
+DONE

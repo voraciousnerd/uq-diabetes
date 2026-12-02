@@ -1,0 +1,13 @@
+01:19:19 L=12: val NLL 1.0469 (23 ep)
+01:20:13 L=24: val NLL 1.0764 (19 ep)
+01:20:57 L=36: val NLL 1.1082 (17 ep)
+01:20:57 selected L = 12
+01:20:57 windows: fit (95789, 12, 7), val (23842, 12, 7), test (28126, 12, 7)
+01:26:23 LSTM-Gauss {'best_val_nll': 1.027088314294815, 'epochs': 23, 'train_s': 58.048813343048096, 'n_params': 52358, 'passes': 1, 'lat_cpu_ms': 1.5979018599955452, 'lat_gpu_ms': 1.3495857799989608}
+01:26:26 DeepEnsemble {'train_s': 324.14646911621094, 'epochs': [23, 21, 28, 28, 24], 'best_val_nll': [1.027088314294815, 1.0271880825360615, 1.0300042728583019, 1.0374765197436016, 1.0627717077732086], 'n_params': 261790, 'passes': 1, 'lat_cpu_ms': 10.822398159989461, 'lat_gpu_ms': 8.893656720019862}
+01:28:10 MC-Dropout {'best_val_nll': 0.9991213381290436, 'epochs': 29, 'train_s': 79.92668104171753, 'n_params': 52358, 'passes': 50, 'lat_cpu_ms': 126.2165804399956, 'lat_gpu_ms': 50.49453025999355}
+01:33:39 BNN-BBB {'best_val_nll': 1.0815258026123047, 'epochs': 30, 'train_s': 286.1479666233063, 'n_params': 37896, 'passes': 50, 'lat_cpu_ms': 152.42717272000846, 'lat_gpu_ms': 381.543496080003}
+/content/drive/MyDrive/uq-diabetes/code/uqgluc/dl.py:77: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(enc, layers); self.head = Head(d, H, K)
+01:34:44 Transformer-MDN {'best_val_nll': 0.8643953800201416, 'epochs': 16, 'train_s': 64.47157001495361, 'n_params': 102418, 'passes': 1, 'lat_cpu_ms': 2.0906190799996693, 'lat_gpu_ms': 1.386921559997063}
+01:34:44 DONE

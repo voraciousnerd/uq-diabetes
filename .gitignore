@@ -13,3 +13,10 @@ results/**/*.npz
 results/**/*.pt
 results/smoke/
 results/*.log
+# model weights / per-sample predictions / archives (kept on Drive; per-sample targets are OhioT1DM data)
+*.npz
+*.pt
+*.zip
+# superseded local-prototype outputs
+results/
+notebooks/01_uq_ohio_colab.ipynb

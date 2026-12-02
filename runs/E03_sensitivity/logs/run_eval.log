@@ -1,0 +1,16 @@
+models: ['Persistence', 'Ensemble-M1', 'Ensemble-M10', 'Ensemble-M2', 'Ensemble-M3', 'Ensemble-M5', 'MC-Dropout-T10', 'MC-Dropout-T200', 'MC-Dropout-T50', 'Transformer-K1', 'Transformer-K3', 'Transformer-K5']
+scored Persistence
+models: ['Persistence', 'Ensemble-M1', 'Ensemble-M10', 'Ensemble-M2', 'Ensemble-M3', 'Ensemble-M5', 'MC-Dropout-T10', 'MC-Dropout-T200', 'MC-Dropout-T50', 'Transformer-K1', 'Transformer-K3', 'Transformer-K5']
+scored Persistence
+scored Ensemble-M1
+scored Ensemble-M10
+scored Ensemble-M2
+scored Ensemble-M3
+scored Ensemble-M5
+scored MC-Dropout-T10
+scored MC-Dropout-T200
+scored MC-Dropout-T50
+scored Transformer-K1
+scored Transformer-K3
+scored Transformer-K5
+DONE

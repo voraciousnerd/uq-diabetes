@@ -1,3 +1,5 @@
+> **Status note (2026-12-02):** this research plan was written before the experiments. The experiments E01–E07 are finished; their outcome and the revised protocol (twin v3, decisions D1–D39) are in [`SUMMARY.md`](SUMMARY.md), [`DECISIONS.md`](DECISIONS.md) and [`EXPERIMENTS.md`](EXPERIMENTS.md). The model table and the timetable below are historical.
+
 # Ερευνητικό σχέδιο — Εκτίμηση αβεβαιότητας στην πρόβλεψη γλυκόζης (T1D) με Ψηφιακά Δίδυμα
 
 > Θέμα 4.3 · Λέξεις-κλειδιά: digital twin, T1D, uncertainty quantification, glucose prediction, Bayesian filtering, deep learning

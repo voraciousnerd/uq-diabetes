@@ -1,0 +1,16 @@
+# Experiment registry
+
+Each experiment answers one research question (RQ) and ablates one decision (Dxx in DECISIONS.md).
+Every run lives in `runs/<id>/` with `environment.json`, `logs/`, CSV results, `figures/` and `REPORT.md`.
+
+| ID | Question | What changes vs E01 | Decision tested | Status |
+|---|---|---|---|---|
+| E01_baseline | RQ1, RQ2, RQ5: accuracy, UQ quality and cost of the digital twins (EKF, UKF) vs probabilistic DL (Gaussian LSTM, MC-dropout, Deep ensemble, BNN, Transformer-MDN), each with split-CP and ACI | — (reference protocol D1–D39) | — | **Done** (twin v3): `runs/E01_baseline/REPORT.md`, `FINDINGS.md` |
+| E02_future_inputs | RQ3: how much predictive uncertainty is due to **unknown future meals/boluses**? | Every model sees the logged future insulin/carbs (oracle information set). Twins reuse the E01 parameters. | D6 | **Done**: `runs/E02_future_inputs/FINDINGS.md` (+ meal-subset analysis) |
+| E03_sensitivity | Robustness of the DL UQ to its hyper-parameters | Ensemble size M ∈ {1,2,3,5,10}; MC passes T ∈ {10,50,200}; mixture components K ∈ {1,3,5} | D31 | **Done**: `runs/E03_sensitivity/FINDINGS.md` |
+| E04_conformal | RQ4: which calibration scheme for conformal? | Pooled vs per-patient calibration set; ACI γ ∈ {0.001, 0.005, 0.02}. Evaluation only, on E01 predictions. | D19, D33 | **Done**: `runs/E04_conformal/FINDINGS.md` |
+| E05_twin_onestep | Does the multi-step identification objective matter? | Twin parameters estimated by one-step likelihood only (w_ms = 0) | D24 | **Done**: `runs/E05_twin_onestep/FINDINGS.md` |
+| E06_seeds | Training variability of the DL results | 3 extra seeds for each DL model | D31 | **Done**: seed SD of 60-min RMSE 0.06–0.14 mg/dL (`SUMMARY.md`, `runs/E06_seeds/`) |
+| E07_latency | RQ5: clean real-time cost | Latency of every model on an idle runtime (E01 timings were measured under CPU contention) | D23 | **Done** (final pass on an idle runtime, `runs/E07_latency/07_latency.csv`) |
+
+**Twin versions.** v1 invalid (bug, deleted). v2 = unconstrained ML; its outputs are kept in `runs/<exp>/archive_twin_v2/` as the "no prior" ablation of D38. v3 = MAP with population priors + trust region (current). Progress of all remaining steps: `runs/PIPELINE_v3.log`.

@@ -1,0 +1,14 @@
+models: ['Persistence', 'EKF', 'UKF', 'BNN-BBB', 'DeepEnsemble', 'LSTM-Gauss', 'MC-Dropout', 'Transformer-MDN']
+scored Persistence
+scored EKF
+scored UKF
+models: ['Persistence', 'EKF', 'UKF', 'BNN-BBB', 'DeepEnsemble', 'LSTM-Gauss', 'MC-Dropout', 'Transformer-MDN']
+scored Persistence
+scored EKF
+scored UKF
+scored BNN-BBB
+scored DeepEnsemble
+scored LSTM-Gauss
+scored MC-Dropout
+scored Transformer-MDN
+DONE

@@ -1,0 +1,58 @@
+04:36:17 E06_seeds: fit (95789, 12, 7) val (23842, 12, 7) test (28126, 12, 7)
+04:42:16 LSTM-Gauss-seed1 {'best_val_nll': 1.0516105989615123, 'epochs': 21, 'train_s': 334.8977835178375, 'n_params': 52358, 'passes': 1, 'lat_cpu_ms': 89.25359978002234, 'lat_gpu_ms': 99.16922020001948}
+05:07:32 MC-Dropout-seed1 {'best_val_nll': 1.0245224038759868, 'epochs': 34, 'train_s': 1485.6349029541016, 'n_params': 52358, 'passes': 50, 'lat_cpu_ms': 307.6559937800266, 'lat_gpu_ms': 35.21317638002074}
+02:11:27 E06_seeds: fit (95789, 12, 7) val (23842, 12, 7) test (28126, 12, 7)
+Traceback (most recent call last):
+  File "/content/drive/MyDrive/uq-diabetes/code/run_exp_dl.py", line 98, in <module>
+    m, i = trained(f"lstm_s{1000+s}", lstm(), 1000 + s); save(f"LSTM-Gauss-seed{s}", m, M.predict(m, Xva), M.predict(m, Xte), i)
+                                                         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/drive/MyDrive/uq-diabetes/code/run_exp_dl.py", line 56, in save
+    lat_gpu_ms=sum(M.latency_ms(m, Xte, passes, train_mode, "cuda") for m in mods))
+               ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/drive/MyDrive/uq-diabetes/code/run_exp_dl.py", line 56, in <genexpr>
+    lat_gpu_ms=sum(M.latency_ms(m, Xte, passes, train_mode, "cuda") for m in mods))
+                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/content/drive/MyDrive/uq-diabetes/code/uqgluc/dl.py", line 211, in latency_ms
+    m = model.to(device); m.train() if train_mode else m.eval()
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1388, in to
+    return self._apply(convert)
+           ~~~~~~~~~~~^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 933, in _apply
+    module._apply(fn)
+    ~~~~~~~~~~~~~^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/rnn.py", line 299, in _apply
+    ret = super()._apply(fn, recurse)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 966, in _apply
+    param_applied = fn(param)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1374, in convert
+    return t.to(
+           ~~~~^
+        device,
+        ^^^^^^^
+        dtype if t.is_floating_point() or t.is_complex() else None,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        non_blocking,
+        ^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/cuda/__init__.py", line 584, in _lazy_init
+    raise AssertionError("Torch not compiled with CUDA enabled")
+AssertionError: Torch not compiled with CUDA enabled
+02:15:59 E06_seeds: fit (95789, 12, 7) val (23842, 12, 7) test (28126, 12, 7); device cpu
+02:16:06 LSTM-Gauss-seed1 {'best_val_nll': 1.0516105989615123, 'epochs': 21, 'train_s': 334.8977835178375, 'n_params': 52358, 'passes': 1, 'lat_cpu_ms': 1.822339659993304, 'lat_gpu_ms': None}
+02:21:21 MC-Dropout-seed1 {'best_val_nll': 1.0245224038759868, 'epochs': 34, 'train_s': 1485.6349029541016, 'n_params': 52358, 'passes': 50, 'lat_cpu_ms': 44.75004531996092, 'lat_gpu_ms': None}
+02:31:56 BNN-BBB-seed1 {'best_val_nll': 1.085605263710022, 'epochs': 21, 'train_s': 505.79825615882874, 'n_params': 37896, 'passes': 50, 'lat_cpu_ms': 72.40313406000496, 'lat_gpu_ms': None}
+/content/drive/MyDrive/uq-diabetes/code/uqgluc/dl.py:77: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(enc, layers); self.head = Head(d, H, K)
+02:53:25 Transformer-MDN-seed1 {'best_val_nll': 0.8801798423131307, 'epochs': 24, 'train_s': 1281.1615908145905, 'n_params': 102418, 'passes': 1, 'lat_cpu_ms': 0.5960485400282778, 'lat_gpu_ms': None}
+03:01:46 LSTM-Gauss-seed2 {'best_val_nll': 1.021957000096639, 'epochs': 22, 'train_s': 496.1657383441925, 'n_params': 52358, 'passes': 1, 'lat_cpu_ms': 0.5585077599971555, 'lat_gpu_ms': None}
+03:18:14 MC-Dropout-seed2 {'best_val_nll': 1.0106354753176372, 'epochs': 29, 'train_s': 697.4716262817383, 'n_params': 52358, 'passes': 50, 'lat_cpu_ms': 32.64088495998294, 'lat_gpu_ms': None}
+03:29:50 BNN-BBB-seed2 {'best_val_nll': 1.0692181587219238, 'epochs': 24, 'train_s': 570.5329484939575, 'n_params': 37896, 'passes': 50, 'lat_cpu_ms': 66.13013936002972, 'lat_gpu_ms': None}
+03:45:49 Transformer-MDN-seed2 {'best_val_nll': 0.8527809679508209, 'epochs': 15, 'train_s': 951.4313373565674, 'n_params': 102418, 'passes': 1, 'lat_cpu_ms': 0.8883349399548024, 'lat_gpu_ms': None}
+03:55:19 LSTM-Gauss-seed3 {'best_val_nll': 1.031105786561966, 'epochs': 26, 'train_s': 564.4226467609406, 'n_params': 52358, 'passes': 1, 'lat_cpu_ms': 0.550783280050382, 'lat_gpu_ms': None}
+04:12:23 MC-Dropout-seed3 {'best_val_nll': 1.0051795740922291, 'epochs': 31, 'train_s': 735.416650056839, 'n_params': 52358, 'passes': 50, 'lat_cpu_ms': 46.54084066001815, 'lat_gpu_ms': None}
+04:26:01 BNN-BBB-seed3 {'best_val_nll': 1.076904296875, 'epochs': 30, 'train_s': 696.8417432308197, 'n_params': 37896, 'passes': 50, 'lat_cpu_ms': 82.08804681999027, 'lat_gpu_ms': None}
+04:44:48 Transformer-MDN-seed3 {'best_val_nll': 0.8638348082701365, 'epochs': 18, 'train_s': 1119.1754298210144, 'n_params': 102418, 'passes': 1, 'lat_cpu_ms': 0.9886186799849384, 'lat_gpu_ms': None}
+04:44:48 DONE

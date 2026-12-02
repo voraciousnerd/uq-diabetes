@@ -1,0 +1,15 @@
+{
+  "run_id": "E01_baseline",
+  "utc": "2026-12-01T20:09:50.009850+00:00",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpu_count": 2,
+  "cpu": "Model name:                              Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "ram_gb": 13.6,
+  "gpu": null,
+  "torch": "2.14.1+cpu",
+  "numpy": "2.4.6",
+  "pandas": "2.2.3",
+  "scipy": "1.16.3",
+  "numba": "0.64.0"
+}
