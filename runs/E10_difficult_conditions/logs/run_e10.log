@@ -1,0 +1,20 @@
+/content/drive/MyDrive/uq-diabetes/code/uqgluc/dl.py:77: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.enc = nn.TransformerEncoder(enc, layers); self.head = Head(d, H, K)
+done clean seed 0
+          model  horizon_min   CRPS  CRPS_E01   RMSE  RMSE_E01
+   DeepEnsemble           30  9.435     9.427 18.553    18.524
+   DeepEnsemble           60 16.098    16.078 30.634    30.591
+            EKF           30 10.957    10.957 20.864    20.864
+            EKF           60 19.336    19.336 35.659    35.659
+     LSTM-Gauss           30  9.594     9.523 18.863    18.677
+     LSTM-Gauss           60 16.347    16.191 31.095    30.781
+    Persistence           30 12.709    12.709 23.362    23.362
+    Persistence           60 20.988    20.988 38.255    38.255
+Transformer-MDN           30  9.664     9.506 19.117    18.844
+Transformer-MDN           60 16.281    16.083 31.216    30.826
+largest difference from E01: 0.3896
+Traceback (most recent call last):
+  File "/content/drive/MyDrive/uq-diabetes/code/run_e10.py", line 106, in <module>
+    assert worst <= 0.15, "STOP: clean forecasts do not reproduce E01 (D54)"
+           ^^^^^^^^^^^^^
+AssertionError: STOP: clean forecasts do not reproduce E01 (D54)
