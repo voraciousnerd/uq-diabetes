@@ -103,7 +103,8 @@ for cond, level, seeds in CONDS:
         log(rep.round(3).to_string(index=False))
         worst = max((rep.CRPS - rep.CRPS_E01).abs().max(), (rep.RMSE - rep.RMSE_E01).abs().max())
         log("largest difference from E01:", round(float(worst), 4))
-        assert worst <= 0.15, "STOP: clean forecasts do not reproduce E01 (D54)"
+        if worst > 0.15:                                             # D54 (update 2): approved to continue, own clean baseline
+            log("NOTE: above the 0.15 limit; each model is compared with its own clean results (D54 update 2)")
 
 res = pd.DataFrame(rows).groupby(["condition", "pid", "model", "horizon_min"])[["CRPS", "RMSE", "PICP95", "MPIW95"]].mean().reset_index()
 base = res[res.condition == "clean"].set_index(["pid", "model", "horizon_min"])

@@ -13,8 +13,73 @@ done clean seed 0
 Transformer-MDN           30  9.664     9.506 19.117    18.844
 Transformer-MDN           60 16.281    16.083 31.216    30.826
 largest difference from E01: 0.3896
-Traceback (most recent call last):
-  File "/content/drive/MyDrive/uq-diabetes/code/run_e10.py", line 106, in <module>
-    assert worst <= 0.15, "STOP: clean forecasts do not reproduce E01 (D54)"
-           ^^^^^^^^^^^^^
-AssertionError: STOP: clean forecasts do not reproduce E01 (D54)
+NOTE: above the 0.15 limit; each model is compared with its own clean results (D54 update 2)
+done meals50 seed 0
+done meals50 seed 1
+done meals50 seed 2
+done meals100 seed 0
+done noise5 seed 0
+done noise5 seed 1
+done noise5 seed 2
+done noise10 seed 0
+done noise10 seed 1
+done noise10 seed 2
+done bias-20 seed 0
+done bias+20 seed 0
+done drift20 seed 0
+condition  horizon_min  rel_change_EKF  rel_change_ensemble  median_diff  ekf_degrades_less_in      p  p_holm
+ meals100           30          0.0240               0.0400      -0.0225                     8 0.0322  0.1289
+ meals100           60          0.0321               0.0541      -0.0287                     8 0.0322  0.1289
+  noise10           30          0.5828               0.4718       0.1257                     3 0.0210  0.1050
+  noise10           60          0.2988               0.2073       0.0380                     5 0.1763  0.3525
+  bias-20           30          0.5078               0.6118      -0.0748                     9 0.0068  0.0410
+  bias-20           60          0.1744               0.1658       0.0190                     3 0.3394  0.3525
+--- rel_CRPS 30 min
+condition        bias+20  bias-20  clean  drift20  meals100  meals50  noise10  noise5
+model                                                                                
+DeepEnsemble       0.647    0.612    0.0    0.192     0.040    0.021    0.472   0.154
+EKF                0.324    0.508    0.0    0.095     0.024    0.012    0.583   0.145
+LSTM-Gauss         0.590    0.631    0.0    0.162     0.037    0.020    0.460   0.150
+Persistence        0.388    0.355    0.0    0.128     0.000    0.000    0.091   0.023
+Transformer-MDN    0.522    0.744    0.0    0.108     0.031    0.016    0.341   0.120
+--- CRPS 30 min
+condition        bias+20  bias-20   clean  drift20  meals100  meals50  noise10  noise5
+model                                                                                 
+DeepEnsemble      15.432   15.076   9.435   11.196     9.793    9.623   13.801  10.861
+EKF               14.400   16.452  10.956   11.955    11.208   11.084   17.298  12.526
+LSTM-Gauss        15.160   15.512   9.593   11.102     9.936    9.773   13.928  11.009
+Persistence       17.585   17.167  12.723   14.310    12.723   12.723   13.866  13.006
+Transformer-MDN   14.622   16.707   9.671   10.675     9.953    9.811   12.901  10.808
+--- PICP95 30 min
+condition        bias+20  bias-20  clean  drift20  meals100  meals50  noise10  noise5
+model                                                                                
+DeepEnsemble       0.789    0.820  0.956    0.929     0.951    0.954    0.914   0.942
+EKF                0.946    0.888  0.963    0.959     0.957    0.960    0.774   0.931
+LSTM-Gauss         0.790    0.802  0.948    0.924     0.945    0.946    0.901   0.933
+Persistence        0.922    0.907  0.952    0.944     0.952    0.952    0.943   0.950
+Transformer-MDN    0.791    0.839  0.959    0.939     0.956    0.957    0.933   0.948
+--- rel_CRPS 60 min
+condition        bias+20  bias-20  clean  drift20  meals100  meals50  noise10  noise5
+model                                                                                
+DeepEnsemble       0.201    0.166    0.0    0.056     0.054    0.027    0.207   0.064
+EKF                0.024    0.174    0.0   -0.008     0.032    0.016    0.299   0.041
+LSTM-Gauss         0.178    0.180    0.0    0.044     0.050    0.026    0.200   0.062
+Persistence        0.147    0.133    0.0    0.050     0.000   -0.000    0.033   0.008
+Transformer-MDN    0.145    0.235    0.0    0.018     0.039    0.019    0.149   0.053
+--- CRPS 60 min
+condition        bias+20  bias-20   clean  drift20  meals100  meals50  noise10  noise5
+model                                                                                 
+DeepEnsemble      19.317   18.690  16.108   16.976    16.925   16.523   19.378  17.117
+EKF               19.764   22.703  19.349   19.180    19.927   19.638   25.140  20.121
+LSTM-Gauss        19.227   19.224  16.353   17.041    17.126   16.749   19.571  17.352
+Persistence       24.069   23.743  21.015   22.033    21.015   21.015   21.696  21.174
+Transformer-MDN   18.639   20.037  16.307   16.577    16.878   16.583   18.680  17.147
+--- PICP95 60 min
+condition        bias+20  bias-20  clean  drift20  meals100  meals50  noise10  noise5
+model                                                                                
+DeepEnsemble       0.914    0.916  0.952    0.948     0.947    0.949    0.946   0.950
+EKF                0.978    0.928  0.965    0.973     0.957    0.961    0.844   0.952
+LSTM-Gauss         0.899    0.898  0.941    0.939     0.937    0.939    0.932   0.938
+Persistence        0.938    0.928  0.949    0.948     0.949    0.949    0.946   0.949
+Transformer-MDN    0.910    0.925  0.957    0.956     0.954    0.955    0.955   0.955
+DONE
