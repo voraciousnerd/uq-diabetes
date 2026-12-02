@@ -25,7 +25,13 @@ def k_origins(p, k):
     o = D.origins(p, "fit", L)
     o = o[(o - L + 1 >= start) & (o + max(D.HORIZONS) < n_fit)]
     cut = start + int(0.8 * (n_fit - start))
-    return start, n_fit, o[o + max(D.HORIZONS) < cut], o[o >= cut]
+    tr, ho = o[o + max(D.HORIZONS) < cut], o[o >= cut]
+    if len(tr) == 0 or len(ho) == 0:             # a gap emptied one part (D51 update): split the origins 80/20 by count
+        cut = int(o[int(0.8 * len(o))])
+        tr, ho = o[o + max(D.HORIZONS) < cut], o[o >= cut]
+        log("holdout by origin count", p.pid, "k=" + k, len(tr), len(ho))
+    assert len(tr) and len(ho), f"no usable origins {p.pid} k={k}"
+    return start, n_fit, tr, ho
 
 
 def train_small(model, Xtr, Ytr, Xva, Yva, lr, seed, keep_initial, bs=64, max_epochs=100, patience=10):
