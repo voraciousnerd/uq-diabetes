@@ -1,0 +1,7 @@
+{
+ "python": "3.13.18",
+ "numpy": "2.4.6",
+ "pandas": "2.2.3",
+ "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+ "note": "E08/E08b: CPU post-processing of saved E01 predictions; no training"
+}

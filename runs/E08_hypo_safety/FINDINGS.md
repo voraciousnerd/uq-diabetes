@@ -5,6 +5,8 @@
 ## 0. Main message
 For **raising an alarm before an episode**, none of the forecasters is clearly better than a simple threshold on the **current CGM value** at the same false-alarm burden, as the alarm was defined here (any warning time counts). For **flagging unreliable forecasts**, the deep-learning predictive SD is useful and the twin SD is not better than the recent rate of change.
 
+**Update from E08b (§7, exploratory):** once only warnings at least 15 min ahead count, the deep-learning forecasters detect more episodes than the current-CGM rule. Read §0 together with §7.
+
 ## 1. Primary tests (budget 1 false alarm/day on validation, lockout 30 min)
 | horizon | comparison | sensitivity A vs B | difference [95 % CI] | test FA/day A vs B | p (sign-flip) | p (Holm) |
 |---|---|---|---|---|---|---|
@@ -62,3 +64,20 @@ Few episodes, concentrated in patients 591, 540, 575, 596; thresholds chosen on 
 
 ## 6. Bug found and fixed during the run
 The first version of the exploratory operating curves kept only every 10th threshold, far too coarse for integer-valued scores (current CGM and persistence). Fixed and the whole script re-run; the alarm tables and primary tests are numerically identical (only the label `mean<70` → `mean<54` on the < 54 rows differs).
+
+## 7. E08b: minimum warning time (D48; exploratory, defined AFTER seeing §1–§4)
+From `08b_alarms.csv`, `08b_vs_current.csv`, `08b_operating_curves.csv`. An episode counts only if the alarm came at least W minutes before onset; thresholds re-chosen on validation. W = 0 reproduces E08 exactly (68 rows checked). Scorable test episodes: 55–58. No significance claims; many comparisons.
+
+Episode sensitivity at the 1 false alarm/day validation budget (probability rule); test FA/day in brackets:
+
+| H / W (min) | current CGM | Transformer | MC-dropout | ensemble | LSTM | BNN | EKF | UKF |
+|---|---|---|---|---|---|---|---|---|
+| 30 / 15 | 0.25 (1.24) | 0.50 (0.98) | 0.43 (0.92) | 0.48 (1.09) | 0.46 (0.88) | 0.34 (0.76) | 0.27 (0.78) | 0.25 (0.86) |
+| 60 / 15 | 0.40 (1.13) | 0.70 (1.09) | 0.65 (1.23) | 0.51 (1.09) | 0.54 (1.04) | 0.53 (1.06) | 0.14 (0.44) | 0.26 (0.48) |
+| 60 / 30 | 0.24 (1.13) | 0.53 (1.10) | 0.45 (1.23) | 0.38 (1.09) | 0.33 (0.99) | 0.38 (1.06) | 0.07 (0.42) | 0.15 (0.48) |
+
+* **The E08 alarm result depends on the warning-time definition.** With W ≥ 15 min the DL models are above the current-CGM rule. Patient-bootstrap CIs of the difference exclude 0 for: Transformer-MDN and MC-dropout in all three settings; ensemble and LSTM at 30/15 and 60/30; BNN at 60/30.
+* **The twins' low values at H = 60 are mostly a threshold-transfer effect** (their test FA rate is less than half of the others'). At a matched test rate of 1 FA/day (operating curves): 30/15 EKF 0.43, UKF 0.38, ensemble 0.43, Transformer 0.55, current CGM 0.25; 60/15: 0.49, 0.37, 0.49, 0.68, 0.37; 60/30: 0.27, 0.24, 0.36, 0.51, 0.22. So the EKF is comparable with most DL models, the UKF is similar or lower, and the Transformer-MDN is highest.
+* **The absolute level is modest:** at 1 FA/day and ≥ 15 min warning, only about half of the episodes (30 min) and at best about 70 % (60 min, Transformer-MDN) are caught.
+* At 2 FA/day and W = 15 the differences from current CGM are small (current 0.64–0.70, models 0.64–0.82); at W = 30 current CGM falls to 0.33 and models reach 0.53–0.71.
+* Limitation: this definition was introduced because of what E08 showed and favours earlier warners by construction; a confirmation on other data would be needed.
