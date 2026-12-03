@@ -22,7 +22,7 @@ The first twin identification (v2, unconstrained ML) was audited and found non-i
 | Deep ensemble (best DL on RMSE) | 18.5 | 30.6 | 16.1 |
 | Transformer-MDN | 18.8 | 30.8 | 16.1 |
 
-* The five DL models lie within 1 mg/dL of each other (60 min: 30.6–31.5); they beat both twins in **12/12 patients** at both horizons (deep ensemble vs EKF/UKF: p = 0.0005 for RMSE, CRPS, NLL).
+* The five DL models lie within 1 mg/dL of each other (60 min: 30.6–31.5); the deep ensemble beats both twins in **12/12 patients** at both horizons (deep ensemble vs EKF/UKF: p = 0.0005 for RMSE, CRPS, NLL).
 * Both twins beat persistence (60 min: RMSE 35.1–35.7 vs 38.3) but not the DL models. **H1 is only partly supported**: DL is better at 60 min, and also at 30 min (18.5 vs 20.8), i.e. the twin is *not* "comparable at 30 min" in this data.
 * Context: participant papers of the BGLP-2020 challenge report RMSE of the order of 18 mg/dL (30 min) and 32 mg/dL (60 min) on the 6 challenge patients ([BGLP results page](https://webpages.charlotte.edu/rbunescu/data/ohiot1dm/bglp/bglp-results.html); individual paper values were not re-verified here). Our DL accuracy (18.5 / 30.6) is of the same order; our setting uses all 12 patients and past-only information, so the numbers are not directly comparable.
 
