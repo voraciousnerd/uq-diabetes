@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrr}
+\toprule
+Model & Native & CP pooled & CP per patient & ACI $\gamma$=0.005 & ACI $\gamma$=0.02 \\
+\midrule
+EKF & 0.982 & 0.974 & 0.969 & 0.953 & 0.912 \\
+UKF & 0.958 & 0.952 & 0.967 & 0.888 & 0.903 \\
+Gaussian LSTM & 0.916 & 0.945 & 0.952 & 0.919 & 0.910 \\
+MC-dropout & 0.939 & 0.948 & 0.959 & 0.915 & 0.915 \\
+Deep ensemble & 0.939 & 0.953 & 0.954 & 0.925 & 0.910 \\
+BNN & 0.945 & 0.966 & 0.959 & 0.941 & 0.916 \\
+Transformer-MDN & 0.809 & 0.945 & 0.957 & 0.937 & 0.935 \\
+\bottomrule
+\end{tabular}

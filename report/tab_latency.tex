@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrr}
+\toprule
+Model & Parameters & Latency per forecast (ms) & Filter step (ms) & 12-step forecast (ms) \\
+\midrule
+LSTM-Gauss & 52358 & 0.50 &  &  \\
+DeepEnsemble (M=5) & 261790 & 2.57 &  &  \\
+MC-Dropout (T=50) & 52358 & 31.60 &  &  \\
+Transformer-MDN (K=3) & 102418 & 0.53 &  &  \\
+BNN-BBB (S=50) & 37896 & 63.54 &  &  \\
+EKF (twin) & 9 & 0.07 & 0.008 & 0.062 \\
+UKF (twin) & 9 & 0.34 & 0.029 & 0.315 \\
+\bottomrule
+\end{tabular}
