@@ -1,0 +1,5 @@
+{
+ "jacobian_max_abs_diff": 2.656879132700851e-06,
+ "fits_worse_than_truth_v3": 3,
+ "fits_worse_than_truth_cont": 0
+}

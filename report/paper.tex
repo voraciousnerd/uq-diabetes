@@ -67,7 +67,7 @@ Each part has the same pattern: a \textbf{Background} block with the theory (ind
 OhioT1DM \cite{marling2020} contains about eight weeks of CGM, insulin and self-reported meals for each of 12 people on insulin pumps (Table~\ref{tab:data}). It was released for the Blood Glucose Level Prediction (BGLP) challenge. It is distributed under a Data Use Agreement and is not reproduced here.
 
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{4pt}
-\input{tab_data.tex}
+\resizebox{\textwidth}{!}{\input{tab_data.tex}}
 \caption{The 12 patients. TIR (time in range): share of readings between 70 and 180\,mg/dL. TBR$<$70: share below 70. Meal logging is clearly incomplete for patients 567 and 540.}\label{tab:data}
 \end{table}
 
@@ -124,7 +124,13 @@ Our twin has seven internal quantities (its \emph{state}): plasma glucose $G$, i
 \end{align}
 and the sensor reads $z = G + b + v$, where $v$ is random noise with variance $R$. In words: glucose returns towards the resting level $G_b$ at speed $p_1$, is removed by insulin action $X$, and rises as carbohydrate leaves the gut with strength $c$.
 
-The time constants $p_2=0.025$/min, $t_i=55$\,min and $t_m=40$\,min are fixed to published values, because CGM and logged insulin cannot determine all of them (D25). Nine numbers are fitted per person: $p_1$, $p_3$ (insulin sensitivity is $p_3/p_2$), $c$, $G_b$, and five noise variances. The pieces are established; their combination and the fixed values are our choices. We did not use an existing validated simulator or twin, such as ReplayBG \cite{cappon2023}, which was built to replay therapy decisions rather than to forecast.
+The time constants $p_2=0.025$/min, $t_i=55$\,min and $t_m=40$\,min are fixed to published values, because CGM and logged insulin cannot determine all of them (D25). Nine numbers are fitted per person: $p_1$, $p_3$ (insulin sensitivity is $p_3/p_2$), $c$, $G_b$, and five noise variances. The pieces are established; their combination and the fixed values are our choices.
+
+\subsubsection*{Why this model, and not a better-known one?}
+\begin{background}{simulators and personal twins}
+Two kinds of physiological model are easily confused. A \emph{population simulator} creates many realistic virtual patients, so that a treatment can be tried on them before it is tried on people. The best known for type~1 diabetes is the \emph{UVA/Padova simulator}; the US Food and Drug Administration accepted its 2008 version as a substitute for animal testing of certain insulin treatments, and a later version has a population of 300 virtual subjects \cite{dallaman2014}. A \emph{personal twin} instead has its parameters fitted to one real person's records. ReplayBG \cite{cappon2023} is a published method of this kind, built to replay a person's days with different therapy decisions.
+\end{background}
+We used \textbf{neither}. Our reason was to start from the simplest physiological model in which insulin and glucose interact (D11). The UVA/Padova model is far more detailed than ours; in our judgement, determining its many parameters for one person from CGM, pump and meal logs alone would not be straightforward, but we have not tried this or reviewed work that has. ReplayBG's model is closer to our need and would be a natural candidate to examine next. We compared \textbf{no alternative models}, and an acceptance for testing treatments says nothing by itself about forecasting accuracy. So our results are about \emph{this} twin: they cannot show whether a different physiological model would have done better.
 
 \subsection{Tracking the state: Kalman filters}
 \begin{background}{the Kalman filter}
@@ -229,7 +235,7 @@ We report the number of parameters, the time to produce one forecast on one proc
 \section{Main experiments (E01--E07)}\label{sec:results}
 \subsection{E01 --- Accuracy and uncertainty}
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{3.2pt}
-\input{tab_main.tex}
+\resizebox{\textwidth}{!}{\input{tab_main.tex}}
 \caption{Main results (12 patients, 28\,126 test origins). RMSE, CRPS and width in mg/dL; PICP95: coverage of the nominal 95\,\% interval; calibration error: mean absolute deviation of the reliability curve.}\label{tab:main}
 \end{table}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig2_accuracy.png}
@@ -293,7 +299,7 @@ Every scheme reaches 0.95--0.96 coverage overall. \textbf{Pooled split conformal
 
 \subsection{E07 --- Cost}
 \begin{table}[H]\centering\small
-\input{tab_latency.tex}
+\resizebox{\textwidth}{!}{\input{tab_latency.tex}}
 \caption{Size and time for one forecast on one processor thread. Twin: one filter update plus the 12-step forecast.}\label{tab:lat}
 \end{table}
 All models are thousands of times faster than the 5-minute sensor interval, so none is too slow. The twin has 9 fitted numbers and is 7--900 times faster per forecast. But it must be fitted for each person (about 17--22 minutes for the EKF and 22--30 for the UKF), while one network is trained once for everyone (1--5 minutes on a graphics processor, 8--21 minutes per model without one).
@@ -432,11 +438,44 @@ All fits settled within two rounds. The typical improvement was 0.18\,\% and 0.2
 On real data nobody knows the true parameters. If we \emph{generate} data from the twin with parameters we choose, the truth is known. A fitting procedure that works should then find a twin that forecasts about as well as the true one. This tests the fitting and filtering code, not whether the equations describe real people.
 \end{background}
 % E13-RESULTS-START
-The test is defined (D59) and was running when this version was written.
+For each of the 12 patients we generated a CGM record with the EKF twin itself (parameters from E12, the patient's logged insulin and meals, the same missing samples), then fitted it exactly as in E01 and continued as in E12. The rule, fixed beforehand (D59): the fitting \textbf{passes} if, on the validation part, the typical (median) CRPS of the fitted twin is at most 2\,\% worse than that of the true-parameter twin at both horizons.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{llcccc}\toprule
+ & & \multicolumn{2}{c}{Median excess CRPS} & \multicolumn{2}{c}{Patients more than 2\,\% worse}\\
+Data & horizon & E01 fit & continued & E01 fit & continued\\\midrule
+validation & 30 min & 0.41\,\% & 0.08\,\% & 2 & 2\\
+ & 60 min & 0.02\,\% & $-0.33$\,\% & 2 & 2\\
+test & 30 min & 0.11\,\% & 0.12\,\% & 3 & 2\\
+ & 60 min & 0.09\,\% & $-0.02$\,\% & 3 & 2\\\bottomrule
+\end{tabular}
+\caption{E13: fitted twin against the true-parameter twin on simulated data.}\label{tab:e13}
+\end{table}
+
+By the rule, the E01 fitting \textbf{passes}. But the median hides \textbf{two bad failures}. For simulated patients 584 and 588 a fitted twin later \textbf{diverges}: it forecasts impossible glucose values, while the true-parameter twin works normally on the same data. For 584 both fits do this; for 588 the continued fit does, and the E01 fit, though it does not diverge, is 12\,\% to 50\,\% worse than the truth. The diverging twins behave normally on the part used for fitting and break down later (checked after seeing the result; Table~\ref{tab:e13div}). We have not found the cause. The E12 results on real data show no comparable blow-up, but some twins fitted on short windows of real data did diverge in E09; we do not know whether the reason is the same.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lccc}\toprule
+Patient, fit & fitting part & validation & test\\\midrule
+584, E01 fit & 0\,\% & 9\,\% & 100\,\%\\
+584, continued & 0\,\% & 8\,\% & 100\,\%\\
+588, E01 fit & 0\,\% & 0\,\% & 0\,\%\\
+588, continued & 0\,\% & 24\,\% & 100\,\%\\\bottomrule
+\end{tabular}
+\caption{E13: share of 60-minute forecasts that are impossible (below 0 or above 700\,mg/dL, or not a number).}\label{tab:e13div}
+\end{table}
+
+Three further observations:
+\begin{itemize}
+\item \textbf{Parameters are only partly recovered.} After continuation, the speed of return $p_1$ was within 20\,\% of the truth in 11 of 12 patients and insulin sensitivity in 9, but the carbohydrate effect in only 4, and several noise variances were far off. The resting glucose $G_b$ was too high in all 12.
+\item \textbf{The optimiser sometimes stops short.} The E01 fit ended with a worse objective than the true parameters in 3 patients; after continuation in none. A better objective did not prevent divergence.
+\item \textbf{The simulated glucose is unrealistic:} averages of 205--320\,mg/dL against 141--193 in the real records, and almost no lows. Run on its own, without readings to correct it, this fitted twin does not reproduce a person's glucose. A possible reason, not tested, is that the gut compartments are not allowed to go below zero, so large random noise there adds carbohydrate on average.
+\end{itemize}
+\textbf{What this means.} In ten of twelve cases the fitting recovered a twin that forecasts about as well as the truth, which argues against a gross programming error in the typical case. It also exposes a weakness: nothing in our fitting checks that a fitted twin stays stable. The test says nothing about whether the equations describe real physiology, and since the simulated data are unlike real glucose, it says less about real data than we hoped.
 % E13-RESULTS-END
 
 \subsection{Other possible handicaps, not tested}
-The networks receive the time of day and the twin does not. Several fitted resting-glucose values are very high (250--290\,mg/dL), which might pull forecasts upwards or hide lows. The model structure is simple and its three time constants are the same for everyone. A physiologist or a colleague with experience in these models should review these choices.
+The networks receive the time of day and the twin does not. Several fitted resting-glucose values are very high (250--290\,mg/dL), which might pull forecasts upwards or hide lows. The model structure is simple, its three time constants are the same for everyone, and no other physiological model was compared with it (Section~\ref{sec:methods}). A physiologist or a colleague with experience in these models should review these choices.
 
 %=====================================================================
 \section{Discussion}\label{sec:disc}
@@ -480,13 +519,14 @@ The twin is safer, or not, for low glucose & Not settled: no evidence it is safe
 \end{center}
 
 \subsection{Limitations}
-Twelve patients, with lows concentrated in four. Sensor limits at 40 and 400 are not modelled. Meal logging is incomplete for two patients. Twin priors come from the same patients (except E09). Network settings were chosen using all 12 patients. E01 networks come from single training runs. AZT1D records are short. Follow-ups are not blind. No systematic literature review has been done, so we make \textbf{no claim of novelty}.
+Only one physiological model was tried, so ``the twin loses'' cannot be separated from ``this twin loses''. The fitting can return an unstable twin, and run on its own the twin produces unrealistic glucose (E13). Twelve patients, with lows concentrated in four. Sensor limits at 40 and 400 are not modelled. Meal logging is incomplete for two patients. Twin priors come from the same patients (except E09). Network settings were chosen using all 12 patients. E01 networks come from single training runs. AZT1D records are short. Follow-ups are not blind. No systematic literature review has been done, so we make \textbf{no claim of novelty}.
 
 \subsection{Questions to discuss with colleagues}
 \begin{enumerate}
 \item What have others already shown when comparing physiological and data-driven forecasters, and how does our setup differ?
-\item Is this twin a fair representative, or should a validated or richer (or hybrid) model be used?
+\item Is this twin a fair representative? Which physiological model would the field expect in such a comparison (for example the one in ReplayBG, UVA/Padova, or a hybrid with learned parts)?
 \item Which warning time and false-alarm burden would be clinically meaningful?
+\item Why did two fitted twins diverge on simulated data (E13), and should fitting include a stability check?
 \item Do the provisional experiments (E09--E11) and the choices marked unverified in the decision log hold up?
 \end{enumerate}
 
@@ -531,6 +571,7 @@ The repository holds the code, the aggregate results of every experiment, logs, 
 \bibitem{bergman1979} R.~N. Bergman et al. Quantitative estimation of insulin sensitivity. \emph{Am. J. Physiol.}, 1979.
 \bibitem{hovorka2004} R.~Hovorka et al. Nonlinear model predictive control of glucose concentration in subjects with type 1 diabetes. \emph{Physiol. Meas.}, 2004.
 \bibitem{cappon2023} G.~Cappon et al. ReplayBG: a digital-twin-based methodology to identify a personalized model from type 1 diabetes data and simulate glucose concentrations to assess alternative therapies. \emph{IEEE Trans. Biomed. Eng.}, 2023.$^\ddagger$
+\bibitem{dallaman2014} C.~Dalla Man et al. The UVA/PADOVA type 1 diabetes simulator: new features. \emph{J. Diabetes Sci. Technol.}, 8(1):26--34, 2014.$^\ddagger$
 \bibitem{julier2004} S.~J. Julier and J.~K. Uhlmann. Unscented filtering and nonlinear estimation. \emph{Proc. IEEE}, 2004.
 \bibitem{wan2000} E.~A. Wan and R.~van der Merwe. The unscented Kalman filter for nonlinear estimation. 2000.
 \bibitem{nix1994} D.~A. Nix and A.~S. Weigend. Estimating the mean and variance of the target probability distribution. 1994.

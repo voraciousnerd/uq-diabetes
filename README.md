@@ -37,7 +37,7 @@ Runs were done on Google Colab (2-CPU runtime; some network training on a GPU). 
 | E10 | `run_e10.py` |
 | E11 | `run_e11.py` (`audit`, `twin`, `dl`, `eval`) |
 | E12 | `run_e12.py` (`fit`, `eval`) |
-| E13 | `run_e13.py` (`fit`, `eval`); needs the E12 parameters |
+| E13 | `run_e13.py` (`fit`, `eval`), then `run_e13_diag.py`; needs the E12 parameters |
 
 The notebook is a historical record: its cells that build `SUMMARY.md` or `REPORT.md` refer to files since removed (the report replaces them) and can be skipped.
 
