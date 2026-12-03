@@ -8,9 +8,10 @@
 \setstretch{1.08}
 \captionsetup{font=small,labelfont=bf}
 \setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{3pt}
 \graphicspath{{figs/}}
-\newcommand{\todo}[1]{{\color{red}[#1]}}
-\newcommand{\R}{\mathbb{R}}
+% a labelled block of theory that a reader who knows it can skip
+\newenvironment{background}[1]{\par\medskip\noindent\textbf{Background: #1.}\begin{quote}\small\setlength{\parskip}{3pt}}{\end{quote}}
 
 \title{\textbf{Uncertainty Estimation in Glucose Forecasting for Type~1 Diabetes:\\
 Physiological Digital Twins versus Probabilistic Deep Learning}\\[4pt]
@@ -22,164 +23,292 @@ Physiological Digital Twins versus Probabilistic Deep Learning}\\[4pt]
 \maketitle
 
 \begin{abstract}
-\noindent Automated insulin delivery relies on glucose forecasts at 30--60 minutes, and a forecast is only safe to act on if its uncertainty is trustworthy. We compare two families of probabilistic forecasters on the OhioT1DM data set (12 people with type~1 diabetes): \emph{physiological digital twins} (a Bergman/Hovorka-type model personalised per patient and run in an extended or unscented Kalman filter) and \emph{probabilistic deep learning} (Gaussian LSTM, MC-dropout, deep ensemble, Bayesian LSTM, and a Transformer with a mixture-density head), with split-conformal and adaptive conformal calibration. All models are evaluated on identical forecast origins with past-only inputs, using accuracy, proper scoring rules, calibration, coverage, hypoglycaemia-specific measures, and computational cost. Deep learning is more accurate than the twins (60-min RMSE 30.6--31.5 vs 35.1--35.7\,mg/dL; the deep ensemble beats both twins in all 12 patients at both horizons), and its uncertainty is sharper at equal coverage; contrary to our initial expectation, the twins' uncertainty was not better. The twin is, however, far smaller (9 parameters vs 38\,k--262\,k) and faster (0.07\,ms vs 0.5--64\,ms per forecast). We find no evidence that the twin is safer in hypoglycaemia; the mixture-density Transformer is the only model that clearly under-covers low glucose (0.81 for targets below 70\,mg/dL), and pooled split-conformal calibration repairs this. Plain maximum-likelihood identification of the twin was non-identifiable for several patients; a Bayesian (MAP) identification with population priors resolves it without loss of accuracy. We frame the outcome as a trade-off between accuracy and uncertainty quality on one side and cost, size and interpretability on the other, and then test where physiology could still help. With little or no data from a new patient, a population-trained LSTM still has the lower CRPS in all 12 patients. With damaged inputs neither family is more robust overall. On a second data set (AZT1D, 23 people) deep learning again beats the twin. Alarm results for hypoglycaemia depend strongly on how much warning is required. The follow-up experiments are not blind, and most are still provisional.
+\noindent A forecast of blood glucose is only safe to act on if it also says how sure it is. We compare two ways of making such forecasts 30 and 60 minutes ahead for people with type~1 diabetes: a \emph{physiological digital twin} (equations of glucose and insulin, tuned to one person and updated by a Kalman filter) and \emph{probabilistic deep learning} (neural networks that output a probability distribution). On 12 people (OhioT1DM data set), deep learning was more accurate (60-min root-mean-square error 30.6--31.5 against 35.1--35.7\,mg/dL) and its uncertainty ranges were narrower at similar reliability. The twin is far smaller (9 fitted numbers against 38\,000--262\,000) and faster. We found no evidence that the twin is safer when glucose is low. With little or no data from a new person the networks stayed ahead, and the main accuracy result repeated on a second data set (23 people). Neither family was clearly more robust to faulty inputs. Follow-up experiments were not blind and several still need review by the team. This report is written to be readable without prior knowledge of the methods.
 \end{abstract}
 
 \tableofcontents
-\bigskip
 
-\section{Introduction}
-\paragraph{Motivation.} Artificial-pancreas systems decide insulin doses from glucose forecasts at horizons of 30--60 minutes. A point forecast without a reliable measure of its own uncertainty is risky: the controller must know \emph{when not to trust} the model, for example after an unannounced meal, during exercise, or when the sensor drifts. The cost of error is asymmetric, because a missed fall below 70\,mg/dL is more dangerous than a false alarm.
+%=====================================================================
+\section{The project in plain words}
+\subsection{The problem}
+In \emph{type~1 diabetes} the body produces little or no insulin, the hormone that lets glucose leave the blood. People must dose insulin themselves, by injections or a pump. Too little insulin leaves glucose high (\emph{hyperglycaemia}), which damages the body over years. Too much makes it fall too low (\emph{hypoglycaemia}, below 70\,mg/dL), which can cause confusion, fainting or worse within minutes.
 
-\paragraph{Two families of models.} \emph{Physiological digital twins} describe glucose--insulin dynamics with a small mechanistic model whose state is tracked by a Bayesian filter (extended or unscented Kalman filter); uncertainty comes from the propagated state covariance, and is trustworthy only if the model structure and noise levels are right. \emph{Probabilistic deep learning} learns the mapping from history to a predictive distribution directly from data, with uncertainty from a likelihood-trained output head (aleatoric) and from model uncertainty (MC-dropout, ensembles, Bayesian networks, mixtures). The two families are usually studied separately.
+A \emph{continuous glucose monitor} (CGM) is a small sensor under the skin that reports glucose every 5 minutes. It measures the fluid between cells, not the blood itself. An \emph{insulin pump} records what it delivers, and users can log meals (grams of carbohydrate). From these three signals we try to predict glucose 30 and 60 minutes ahead.
 
-\paragraph{Gap and question.} We lack a homogeneous comparison of both families on the \emph{same} forecast points with the \emph{same} information, that judges accuracy, uncertainty quality (calibration and conditional coverage in hypoglycaemia) and real-time cost together. Our initial expectation was that the physiological twin would give better uncertainty. This report documents what we found.
+\subsection{Why uncertainty}
+A single predicted number can be badly wrong, for example after a meal nobody logged. A useful forecaster gives a \emph{probability distribution}: ``most likely 110\,mg/dL, 95\,\% sure it lies between 75 and 160''. A controller or a patient can then act cautiously when the range is wide, or warn when the chance of going below 70 is high. \emph{Uncertainty estimation} means producing such ranges and checking that they are honest.
 
-\paragraph{Research questions and hypotheses.}
-\begin{itemize}
-\item[RQ1] How accurate are twins compared with probabilistic deep learning at 30 and 60 minutes?
-\item[RQ2] Which family gives better calibrated uncertainty, in particular in hypoglycaemia?
-\item[RQ3] What are the sources of uncertainty (unknown meals, epistemic vs aleatoric, model error of the twin)?
-\item[RQ4] Can conformal prediction repair calibration, also in rare conditions?
-\item[RQ5] What is the real-time cost?
-\end{itemize}
-Working hypotheses fixed before the experiments: \textbf{H1} deep learning is slightly more accurate at 60 min, twins comparable at 30 min with orders of magnitude fewer parameters; \textbf{H2} the UKF is better calibrated than the EKF; \textbf{H3} MC-dropout is poorly calibrated and ensembles are best among neural models; \textbf{H4} conformal prediction achieves marginal but not hypoglycaemia coverage.
+\subsection{The two families}
+A \textbf{digital twin} starts from knowledge of physiology: insulin lowers glucose, carbohydrates raise it, both with delays. We write this as a few equations with adjustable numbers and tune them to one person. A \textbf{neural network} starts with no physiology and learns the relation between past signals and future glucose from many examples, here pooled from all patients.
 
-\paragraph{How to read this document.} Section~\ref{sec:data} describes the data and protocol, Section~\ref{sec:methods} the models and metrics, Section~\ref{sec:results} the main experiments (E01--E07), Section~\ref{sec:follow} the follow-up experiments (E08--E11), and Section~\ref{sec:disc} interprets them. Appendices list incidents, fitted twin parameters and the decision log. All numbers are read from the saved result files of the project; no code is needed to follow the text.
+The twin is small, fast and each of its numbers has a meaning. The network is flexible but large and hard to interpret. Our starting expectation was that the twin would give \emph{better uncertainty}. The project's question is therefore a \emph{trade-off}: what does each approach give, and what does it cost?
 
-\paragraph{Glossary.} CGM: continuous glucose monitor. RMSE/MAE: root-mean-square / mean absolute error. CRPS: continuous ranked probability score (proper score for full distributions; lower is better). NLL: negative log-likelihood. PICP: prediction-interval coverage probability; MPIW: mean interval width. EKF/UKF: extended/unscented Kalman filter. MAP: maximum a posteriori. CP: split conformal prediction; ACI: adaptive conformal inference. TIR/TBR: time in range / below range.
+\subsection{What we found, in short}
+\begin{center}\small
+\begin{tabular}{p{8.3cm}p{6.4cm}}\toprule
+Question & Answer so far\\\midrule
+Which forecasts more accurately? & Deep learning, in all 12 patients (ensemble against twin).\\
+Which gives better uncertainty? & Deep learning: narrower ranges, better scores. Not what we expected.\\
+Is the twin safer for low glucose? & No evidence that it is. Too few lows to show they are equal.\\
+Which is cheaper per forecast and smaller? & The twin.\\
+Which copes better with a new person? & Deep learning trained on other people.\\
+Which copes better with faulty inputs? & Neither; it depends on the fault.\\
+Does it repeat on other data? & Yes for accuracy (AZT1D, 23 people).\\\bottomrule
+\end{tabular}
+\end{center}
+These statements concern \emph{this} twin, which is a simple one. They are not statements about every physiological model.
 
-\section{Background and related work}
-OhioT1DM \cite{marling2020} provides eight weeks of CGM, insulin and self-reported meals for 12 people (insulin pumps, Enlite CGM); it is the data set of the BGLP challenge, which ranks forecasters at 30 and 60 minutes by RMSE and MAE. Probabilistic glucose forecasting with a transformer-based mixture output (Gluformer) and a benchmark of glucose forecasters (GlucoBench) are described in \cite{gluformer2023,glucobench2024}. The physiological models are the minimal model of Bergman et al.\ \cite{bergman1979} and the subcutaneous insulin and gut compartments of Hovorka et al.\ \cite{hovorka2004}. The EKF linearises the dynamics; the UKF propagates sigma points \cite{julier2004,wan2000}. Heteroscedastic Gaussian regression \cite{nix1994,kendall2017}, MC-dropout \cite{gal2016}, deep ensembles \cite{lakshminarayanan2017} and Bayes-by-Backprop \cite{blundell2015} give the neural uncertainty estimates. Split conformal prediction \cite{lei2018} and adaptive conformal inference under distribution shift \cite{gibbs2021} give distribution-free interval calibration. Proper scoring rules follow \cite{gneiting2007}; the closed-form CRPS for Gaussian mixtures follows \cite{grimit2006}; calibration of regression uncertainty follows \cite{kuleshov2018}. Glycaemic ranges follow the international consensus \cite{battelino2019}. Minimal-model parameters are known to be hard to identify from individual data, and Bayesian estimation with population priors is the established remedy \cite{pillonetto2003}.
+\subsection{How to read this report}
+Each part has the same pattern: a \textbf{Background} block with the theory (indented; skip it if you know it), then what we did, then the result. Section~\ref{sec:data} covers data, Section~\ref{sec:methods} the models, Section~\ref{sec:eval} how we judge them, Sections~\ref{sec:results}--\ref{sec:twin} the experiments, and Section~\ref{sec:disc} what can and cannot be concluded. A glossary is in Appendix~\ref{app:gloss}. Experiments are labelled E01--E13 and design decisions D1--D59, as in the repository.
 
+%=====================================================================
 \section{Data and protocol}\label{sec:data}
-\subsection{Data}
-We use all 12 OhioT1DM patients (cohorts 2018 and 2020; Table~\ref{tab:data}). CGM is recorded every 5 minutes; insulin (basal schedule, temporary basal, boluses) and self-reported carbohydrates are logged. The data are distributed under a Data Use Agreement and are not reproduced here.
+\subsection{The OhioT1DM data set}
+OhioT1DM \cite{marling2020} contains about eight weeks of CGM, insulin and self-reported meals for each of 12 people on insulin pumps (Table~\ref{tab:data}). It was released for the Blood Glucose Level Prediction (BGLP) challenge. It is distributed under a Data Use Agreement and is not reproduced here.
 
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{4pt}
 \input{tab_data.tex}
-\caption{The 12 patients. TIR: time in range 70--180\,mg/dL; TBR$<$70: time below 70\,mg/dL. CGM is missing in 3.5--24\% of grid points (patient-dependent); meal logging is incomplete for patients 567 and 540 (0.7 and 1.6 meals/day).}\label{tab:data}
+\caption{The 12 patients. TIR (time in range): share of readings between 70 and 180\,mg/dL. TBR$<$70: share below 70. Meal logging is clearly incomplete for patients 567 and 540.}\label{tab:data}
 \end{table}
 
-\subsection{Preprocessing}
-The XML files are parsed onto a regular 5-minute grid; per-patient sample counts match the dataset paper's Table~2 (patient 584 differs by one sample from a bin collision). Short input gaps ($\le$30 min) are linearly interpolated, \emph{for inputs only}; longer gaps break the history. \textbf{Targets are never interpolated}, so the evaluation uses only real CGM values. Implausible jumps ($>$40\,mg/dL in 5 min) are counted and reported but not removed. The insulin signal is the basal schedule overridden by temporary basal rates, with boluses as instantaneous inputs and extended boluses spread over their duration. CGM values are truncated by the sensor at 40 and 400\,mg/dL (0.3\% of samples); this is not corrected.
+\subsection{Splitting the data}
+\begin{background}{training, validation, test and leakage}
+A model that is scored on the data it learned from looks better than it is, because it can memorise. Data are therefore split in three. The \emph{training} (or \emph{fit}) part is used to learn. The \emph{validation} part is used to make choices (when to stop training, which setting is best). The \emph{test} part is used once, to report performance. Any information flowing from later parts into learning is called \emph{leakage} and makes results too optimistic.
 
-\subsection{Splits and forecast origins}
-Per patient, the training file is split chronologically: the first 80\% for fitting, the last 20\% for validation and calibration (early stopping, conformal calibration, threshold selection). The official test file is used only once for evaluation. Following the challenge rules, the first hour of each test file is not scored, and the end of the training data may serve as history. All models are scored at \emph{identical forecast origins} (28\,126 test origins), which require a complete 3-hour window. Horizons are 30 and 60 minutes (6 and 12 steps). The information set is \emph{past-only}: future meals and boluses are unknown (relaxed in E02). Glycaemic ranges follow the consensus: $<$54, 54--70, 70--180, 180--250, $>$250\,mg/dL \cite{battelino2019}.
+For time series the parts must respect time: learn from the past, test on the future. Random shuffling would let a model learn from readings a few minutes away from those it is tested on.
+\end{background}
+
+Each patient comes with an official training file and test file. We split the training file in time order: first 80\,\% for fitting, last 20\,\% for validation (D4). The test file is used for evaluation. As the challenge rules require, the first hour of each test file is not scored.
+
+\subsection{Preparing the signals}
+\begin{background}{gaps and interpolation}
+Sensors drop out. A short gap can be filled by drawing a straight line between its ends (\emph{linear interpolation}). This is acceptable for what a model \emph{reads}, but if we filled the values a model is \emph{scored} against, we would be grading it on invented data.
+\end{background}
+
+Everything is placed on a 5-minute grid. Input gaps of up to 30 minutes are interpolated; longer gaps break the history. \textbf{Targets are never interpolated.} Insulin is the basal (background) schedule, overridden by temporary rates, plus boluses (meal or correction doses). Jumps larger than 40\,mg/dL in 5 minutes are counted but kept. The sensor cannot report below 40 or above 400\,mg/dL (0.3\,\% of readings sit at these limits); we do not correct for this.
+
+\subsection{What a forecast may use}
+A forecast is made at a time called its \emph{origin} and may use only what is known then: past CGM, insulin and meals. Future meals and boluses are unknown, as they would be in a real device (D6; relaxed in E02). All models are scored at \emph{identical} origins (28\,126 on the test set), so differences between models cannot come from different test points. The horizons are 30 and 60 minutes.
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig1_design.png}
-\caption{Study design: both model families produce a predictive distribution at the same forecast origins, which is evaluated and optionally conformally calibrated.}\label{fig:design}\end{figure}
+\caption{Study design.}\label{fig:design}\end{figure}
 
-\section{Methods}\label{sec:methods}
-\subsection{Digital twin and Bayesian filtering}
-The state $x=[G,X,I_1,I_2,Q_1,Q_2,b]$ contains plasma glucose $G$, remote insulin action $X$, two subcutaneous insulin compartments $I_1,I_2$, two gut compartments $Q_1,Q_2$ and a slowly varying CGM bias $b$. With carbohydrate input $u_c$ and insulin input $u_i$ (deviation from the patient's reference basal rate):
+\subsection{Deciding before looking}
+\begin{background}{why definitions are written first}
+If many ways of measuring are tried and the best-looking one is reported, almost any method can be made to look good. Writing the question, the measure and the pass mark \emph{before} seeing results prevents this.
+\end{background}
+
+Each decision is recorded in a decision log with its justification, and marked as verified, taken from literature, or still to be checked. From E08 on, definitions were written before each run. The follow-ups are still \emph{not blind}: by then the main test results had been seen. Where something was changed after seeing results, this report says so.
+
+%=====================================================================
+\section{Models}\label{sec:methods}
+\subsection{The baseline: persistence}
+\begin{background}{baselines}
+A score means little on its own. A \emph{baseline} is a trivial method that any serious model should beat.
+\end{background}
+\emph{Persistence} predicts that glucose will stay at its current value. Its uncertainty is a constant spread estimated from its errors on validation data (D34).
+
+\subsection{The physiological model}
+\begin{background}{compartment models}
+Physiology is often modelled as connected containers (\emph{compartments}) with substance flowing between them at rates proportional to their content. Insulin injected under the skin passes through two such containers before acting; food passes through two containers in the gut before glucose appears in the blood. This produces the delays seen in real life. The rates of change are written as \emph{differential equations}. A computer solves them in small time steps (\emph{Euler integration}: new value = old value + step $\times$ rate of change).
+\end{background}
+\begin{background}{the minimal model}
+Bergman's \emph{minimal model} \cite{bergman1979} describes glucose with very few terms: glucose drifts back towards a resting level, and a ``remote insulin action'' removes extra glucose. Hovorka et al.\ \cite{hovorka2004} give the two-compartment descriptions of injected insulin and gut absorption that we add to it.
+\end{background}
+
+Our twin has seven internal quantities (its \emph{state}): plasma glucose $G$, insulin action $X$, insulin under the skin $I_1, I_2$, carbohydrate in the gut $Q_1, Q_2$, and a slowly varying sensor offset $b$. With carbohydrate input $u_c$ and insulin input $u_i$ (difference from the person's usual basal rate):
 \begin{align}
 \dot G &= -p_1\,(G-G_b) - X\,G + c\,Q_2/t_m, & \dot X &= -p_2 X + p_3 I_2,\\
 \dot I_1 &= u_i - I_1/t_i, & \dot I_2 &= (I_1-I_2)/t_i,\\
 \dot Q_1 &= u_c - Q_1/t_m, & \dot Q_2 &= (Q_1-Q_2)/t_m,
 \end{align}
-with observation $z = G + b + v$, $v\sim\mathcal N(0,R)$. The time constants $p_2=0.025\,\mathrm{min}^{-1}$, $t_i=55$\,min and $t_m=40$\,min are fixed to literature values \cite{bergman1979,hovorka2004}; free parameters per patient are $p_1$, $p_3$ (insulin sensitivity $\mathrm{SI}=p_3/p_2$), $c$, $G_b$ (mapped to the sensor range 40--400\,mg/dL) and the noise variances. The dynamics are integrated with five 1-minute Euler steps per CGM sample. The EKF linearises the dynamics; the UKF uses $\alpha=1,\beta=2,\kappa=0$. The covariance update uses the Joseph form, and the CGM noise variance is bounded below by $R\ge1\,(\mathrm{mg/dL})^2$ (a difference-based estimate of the white CGM noise gives SD 1.2--2.5\,mg/dL, so this bound is realistic). The predictive variance of a $k$-step forecast is the propagated state covariance plus $R$.
+and the sensor reads $z = G + b + v$, where $v$ is random noise with variance $R$. In words: glucose returns towards the resting level $G_b$ at speed $p_1$, is removed by insulin action $X$, and rises as carbohydrate leaves the gut with strength $c$.
 
-\paragraph{Identification.} Per patient, parameters are estimated on the fit split only, by minimising the one-step prediction-error negative log-likelihood plus the multi-step (30 and 60 min) predictive negative log-likelihood (k-step prediction-error identification \cite{ljung1999}) with Nelder--Mead. Our first version (v2) used plain maximum likelihood and was found non-identifiable (Section~\ref{sec:ident}). The final version (v3) is a \textbf{MAP estimate}: it adds the negative log-prior per observation, with independent Gaussian priors on $(\log p_1,\log p_3,\log c,\mathrm{logit}\,G_b)$ whose location and scale are a robust standard two-stage estimate over the v2 fits of the 12 patients (medians: $p_1=0.0130$\,/min, SI$=6.7\cdot10^{-4}$, $c=1.63$, $G_b=202$\,mg/dL; scale floor 0.5) \cite{pillonetto2003}, and a trust-region barrier that keeps every parameter within $\pm10$ (log-units) of its start. The UKF is initialised at the EKF optimum.
+The time constants $p_2=0.025$/min, $t_i=55$\,min and $t_m=40$\,min are fixed to published values, because CGM and logged insulin cannot determine all of them (D25). Nine numbers are fitted per person: $p_1$, $p_3$ (insulin sensitivity is $p_3/p_2$), $c$, $G_b$, and five noise variances. The pieces are established; their combination and the fixed values are our choices. We did not use an existing validated simulator or twin, such as ReplayBG \cite{cappon2023}, which was built to replay therapy decisions rather than to forecast.
 
-\subsection{Probabilistic deep learning}
-\textbf{Inputs}: CGM, lagged insulin and carbohydrates, insulin-on-board and carbs-on-board from the same compartment model as the twin, and the time of day (sine/cosine), over a history of 12 steps (1~h, selected by validation likelihood against 2~h and 3~h). \textbf{Targets}: the future CGM relative to the last observed value, scaled by the global glucose SD. Models are trained globally on all patients' fit splits.
+\subsection{Tracking the state: Kalman filters}
+\begin{background}{the Kalman filter}
+We cannot observe the state directly: only a noisy sensor value. A \emph{Bayesian filter} keeps a belief about the state, as a mean $\hat x$ and a covariance $P$ (how unsure we are, and how the uncertainties are linked). It repeats two steps. \textbf{Predict:} push the belief through the model; uncertainty grows, because the model is imperfect (\emph{process noise} $Q$). \textbf{Update:} compare the new measurement with what was expected; the difference is the \emph{innovation}. Move the belief towards the measurement by a factor $K$, the \emph{Kalman gain}, and shrink the uncertainty. With $H$ mapping state to sensor,
+\[K = PH^\top (HPH^\top + R)^{-1},\qquad \hat x \leftarrow \hat x + K\,(z - H\hat x).\]
+A noisy sensor (large $R$) gives a small gain; an uncertain model (large $P$) gives a large one.
+\end{background}
+\begin{background}{extended and unscented filters}
+The Kalman filter is exact only for linear systems. Ours is not (the product $X\,G$). The \emph{extended} Kalman filter (EKF) replaces the model locally by its straight-line approximation, using derivatives (the \emph{Jacobian}). The \emph{unscented} filter (UKF) instead picks a small set of representative states (\emph{sigma points}), pushes each through the exact equations and recomputes mean and covariance \cite{julier2004,wan2000}.
+\end{background}
+
+We implement both. To forecast, we run the prediction step alone up to the horizon, with future meals and boluses set to zero and basal insulin continuing. The forecast distribution is Gaussian, with the propagated covariance plus sensor noise $R$. Two safeguards keep the computation stable: the \emph{Joseph form} of the covariance update (D36) and a lower limit $R\ge 1$\,(mg/dL)$^2$ (D35). A check on the data puts the fast sensor noise at 1.2--2.5\,mg/dL, so the limit is realistic.
+
+\subsection{Fitting the twin to a person}\label{sec:fit}
+\begin{background}{likelihood and maximum likelihood}
+Given a set of parameters, the model assigns a probability to the data actually observed: the \emph{likelihood}. \emph{Maximum likelihood} chooses the parameters that make the data most probable. In practice we minimise the \emph{negative log-likelihood} (NLL), which is small when observations fall where the model expected them with little spread.
+\end{background}
+\begin{background}{numerical optimisation}
+There is no formula for the best parameters, so a computer searches. \emph{Nelder--Mead} keeps a small cloud of candidate solutions (a \emph{simplex}) and repeatedly replaces the worst one by reflecting, stretching or shrinking the cloud. It needs no derivatives, but it can stall, and it is usually stopped after a maximum number of evaluations.
+\end{background}
+
+We minimise the NLL of the next 5-minute reading plus the NLL of the 30- and 60-minute forecasts, on the fit part only (D24). The multi-step terms matter because a model tuned only for the next 5 minutes need not be good an hour ahead. Prediction-error identification of this kind is standard \cite{ljung1999}. The search is run, then restarted once from its end point (D28). The UKF starts from the EKF's solution.
+
+\subsubsection*{Three versions of the fit}
+\textbf{Version 1 (discarded).} A programming error capped the resting glucose $G_b$ at 40\,mg/dL for everyone and allowed the sensor noise to fall to zero, and the EKF diverged for two patients. All outputs were deleted.
+
+\textbf{Version 2 (plain maximum likelihood).} Several patients obtained values that make no physiological sense: almost no insulin effect, almost no carbohydrate effect, or an enormous gut noise that broke the UKF.
+
+\begin{background}{identifiability and Bayesian priors}
+A parameter is \emph{identifiable} if the data determine it. When very different values explain the data equally well, the fit may return any of them. Here meals and insulin often occur together, so their opposite effects are hard to separate. A \emph{prior} states, before seeing a person's data, which values are plausible, for example from other people. Combining prior and likelihood gives the \emph{maximum a posteriori} (MAP) estimate. Where the data are informative they dominate; where they are not, the prior decides. This is the established remedy for the minimal model \cite{pillonetto2003}.
+\end{background}
+
+\textbf{Version 3 (used everywhere).} MAP estimation with Gaussian priors on $p_1$, $p_3$, $c$ and $G_b$ (on a log or logit scale), whose centre and width are robust summaries of the version-2 fits of the 12 patients (D38), plus a wide barrier that stops parameters drifting to extreme values (D39). Values became plausible for all patients but one, without changing the EKF's accuracy (Section~\ref{sec:ident}). A limitation: the priors come from the training data of the same 12 people (E09 removes this).
+
+\subsection{Neural networks}
+\begin{background}{how a network learns}
+A neural network is a long chain of simple calculations with many adjustable weights. It is shown examples (past signals, true future value). A \emph{loss} measures how wrong it is; \emph{gradient descent} nudges each weight in the direction that reduces the loss, over many small batches of examples. Training stops when performance on validation data no longer improves (\emph{early stopping}), which guards against memorising (\emph{overfitting}).
+\end{background}
+\begin{background}{LSTM and Transformer}
+Two architectures for sequences. An \emph{LSTM} (long short-term memory) reads the history step by step and carries a memory, with gates that decide what to keep or forget. A \emph{Transformer} looks at all time steps at once and learns which of them to pay \emph{attention} to.
+\end{background}
+
+\textbf{Inputs:} the last hour of CGM, insulin and carbohydrates; ``insulin still on board'' and ``carbohydrates on board'', computed with the same compartment equations as the twin; and the time of day (D29). The history length of 1\,h was chosen against 2 and 3\,h on validation data. \textbf{Target:} the change of CGM from its current value. One network is trained on all patients together (D14), with the Adam optimiser and early stopping (D31).
+
+Note an asymmetry: the networks receive the time of day and the twin does not.
+
+\subsection{Making a network say how sure it is}
+\begin{background}{predicting a distribution}
+Instead of one number, the network outputs a mean $\mu$ and a spread $\sigma$, and is trained to minimise the Gaussian NLL
+\[\tfrac12\log(2\pi\sigma^2) + \frac{(y-\mu)^2}{2\sigma^2}.\]
+It is penalised both for being wrong with false confidence (small $\sigma$) and for being needlessly vague (large $\sigma$) \cite{nix1994}. A \emph{mixture} outputs several Gaussians with weights, which can describe two possible futures.
+\end{background}
+\begin{background}{two kinds of uncertainty}
+\emph{Aleatoric} uncertainty is randomness in the world that no model can remove (will the person eat?). \emph{Epistemic} uncertainty is the model's own ignorance, from limited data \cite{kendall2017}. A single network with a $\sigma$ output describes the first. To estimate the second, one asks several plausible models and sees how much they disagree. The total spread is the average of their variances plus the variance of their means.
+\end{background}
+
+We compare five (D15--D18):
 \begin{itemize}
-\item \emph{Gaussian LSTM} (2 layers, 64 units): heteroscedastic Gaussian output trained on the negative log-likelihood.
-\item \emph{MC-dropout} ($p=0.2$, $T=50$ stochastic passes).
-\item \emph{Deep ensemble} ($M=5$ Gaussian LSTMs); predictive variance = mean variance + variance of means.
-\item \emph{Bayesian LSTM} (Bayes-by-Backprop, 50 samples).
-\item \emph{Transformer-MDN}: a transformer encoder with a mixture-of-Gaussians output ($K=3$).
+\item \textbf{Gaussian LSTM}: one network with mean and spread.
+\item \textbf{MC-dropout}: \emph{dropout} randomly switches off units during training. Keeping it on while forecasting, and repeating 50 times, gives 50 slightly different models \cite{gal2016}.
+\item \textbf{Deep ensemble}: 5 networks trained from different random starts \cite{lakshminarayanan2017}.
+\item \textbf{Bayesian LSTM} (Bayes-by-Backprop): each weight is itself a distribution; forecasts average 50 random draws \cite{blundell2015}.
+\item \textbf{Transformer-MDN}: a Transformer with a mixture of 3 Gaussians as output, similar in spirit to Gluformer \cite{gluformer2023}.
 \end{itemize}
-Training uses Adam (lr $10^{-3}$, batch 512, gradient clipping 1.0, early stopping on validation likelihood, patience 10). All outputs are Gaussian mixtures. A persistence forecast with constant variance estimated from validation residuals serves as baseline.
 
 \subsection{Conformal calibration}
-\emph{Split conformal} uses normalised absolute residuals $|y-\mu|/\sigma$ on the validation split of all patients (pooled) or of the same patient. \emph{Adaptive conformal inference} adjusts the miscoverage level online along the test stream with delayed feedback and step size $\gamma\in\{0.001,0.005,0.02\}$.
+\begin{background}{conformal prediction}
+A model may be systematically over- or under-confident. \emph{Split conformal prediction} repairs this after training \cite{lei2018}. On held-out data, compute how many ``model spreads'' each truth was away from the forecast, $s=|y-\mu|/\sigma$. Take the value $q$ that 95\,\% of these stay below. The corrected 95\,\% interval is $\mu \pm q\,\sigma$. It guarantees coverage \emph{on average}, if future data behave like the held-out data. It does not guarantee coverage in every sub-situation, such as low glucose. \emph{Adaptive conformal inference} (ACI) keeps adjusting during deployment: after a miss, intervals widen; after hits, they narrow \cite{gibbs2021}.
+\end{background}
 
-\subsection{Evaluation}
-\textbf{Accuracy}: RMSE, MAE; Clarke error grid. \textbf{Uncertainty}: NLL, CRPS (closed form for Gaussian mixtures), calibration error of the reliability curve (probability-integral transform), PICP and MPIW at 50/80/95\%, interval score. \textbf{Hypoglycaemia}: coverage and error among targets $<$70\,mg/dL; the predictive probability $P(G<70)$ scored against the realised event with the Brier score and AUROC, and alarm sensitivity, false-alarm rate and precision at $p\ge0.5$. \textbf{Statistics}: patient-level means with 95\% bootstrap confidence intervals (resampling patients) and paired Wilcoxon signed-rank tests across the 12 patients (the smallest attainable $p$ is $0.0005$). \textbf{Cost}: parameters, per-forecast latency on one CPU thread, identification/training time.
+We apply split conformal using validation data from all patients together (\emph{pooled}) or from the same patient, and ACI with step sizes 0.001, 0.005 and 0.02 (D19, D33). ACI here only learns of a miss once the true value arrives, 30 or 60 minutes later.
 
-\section{Experiments and results}\label{sec:results}
-The experiments are E01 (main comparison), E02 (known future inputs), E03 (hyper-parameter sensitivity), E04 (conformal variants), E05 (twin identification objective), E06 (training seeds) and E07 (latency).
+%=====================================================================
+\section{How the models are judged}\label{sec:eval}
+\subsection{Accuracy}
+\begin{background}{error measures}
+\emph{RMSE} (root-mean-square error) is the typical size of the error in mg/dL, weighting large errors more. \emph{MAE} is the plain average error. The \emph{Clarke error grid} sorts errors by whether they would lead to a wrong clinical decision. Lower RMSE and MAE are better.
+\end{background}
 
+\subsection{Quality of the uncertainty}
+\begin{background}{coverage and sharpness}
+A 95\,\% interval should contain the truth about 95\,\% of the time. The observed share is the \emph{coverage} (PICP). Coverage alone is easy to fake with enormous intervals, so we also report their \emph{width} (MPIW). Good forecasters are \emph{sharp} (narrow) while staying \emph{calibrated} (coverage as promised). \emph{Calibration error} checks this at every probability level, not just 95\,\% \cite{kuleshov2018}.
+\end{background}
+\begin{background}{proper scores: CRPS and NLL}
+A \emph{proper score} is one a forecaster cannot improve by reporting anything other than its honest belief \cite{gneiting2007}. The \emph{continuous ranked probability score} (CRPS) measures the distance between the whole forecast distribution and the value that happened. It is in mg/dL, reduces to absolute error for a single-number forecast, and lower is better. It is our main measure in the follow-ups. NLL is another proper score, harsher on rare large misses. For mixtures, CRPS has an exact formula \cite{grimit2006}.
+\end{background}
+
+\subsection{Low glucose}
+\begin{background}{judging rare events}
+Glycaemic ranges follow the international consensus \cite{battelino2019}: below 54, 54--70, 70--180, 180--250 and above 250\,mg/dL. Low glucose is rare, so an average score hides it. The forecast distribution gives a probability of being below 70. The \emph{Brier score} is the mean squared difference between that probability and what happened (0 or 1); lower is better. \emph{AUROC} is the chance that a randomly chosen low received a higher probability than a randomly chosen non-low (0.5 is guessing, 1 is perfect). An \emph{alarm} needs a threshold; then \emph{sensitivity} is the share of lows caught, and false alarms are counted. Sensitivities can only be compared at the same false-alarm burden.
+\end{background}
+
+\subsection{Is a difference real?}
+\begin{background}{statistics used}
+With 12 people, a difference may be luck. The \emph{patient} is the unit: readings from one person are strongly related and must not be counted as independent. A \emph{bootstrap confidence interval} re-draws the 12 patients with replacement many times to see how much the average moves. The \emph{Wilcoxon signed-rank test} asks whether one model beats another consistently across patients. Its \emph{p-value} is the chance of so consistent a result if there were no difference (with 12 patients it cannot be below 0.0005). Running many tests produces some small p-values by chance; the \emph{Holm correction} raises the bar accordingly \cite{holm1979}. A non-significant result does \emph{not} show that two methods are equal.
+\end{background}
+
+\subsection{Cost}
+We report the number of parameters, the time to produce one forecast on one processor thread, and the time to fit or train (D23). A new CGM value arrives every 5 minutes.
+
+%=====================================================================
+\section{Main experiments (E01--E07)}\label{sec:results}
 \subsection{E01 --- Accuracy and uncertainty}
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{3.2pt}
 \input{tab_main.tex}
-\caption{Main results (12 patients, 28\,126 test origins). RMSE and CRPS in mg/dL; coverage is the empirical coverage of the nominal 95\% interval; calibration error is the mean absolute deviation of the reliability curve; width is the mean 95\% interval width (mg/dL).}\label{tab:main}
+\caption{Main results (12 patients, 28\,126 test origins). RMSE, CRPS and width in mg/dL; PICP95: coverage of the nominal 95\,\% interval; calibration error: mean absolute deviation of the reliability curve.}\label{tab:main}
 \end{table}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig2_accuracy.png}
-\caption{Accuracy per model with patient-level 95\% bootstrap confidence intervals. The twins (orange) are between persistence and the deep models (blue/green).}\label{fig:acc}\end{figure}
+\caption{Accuracy per model with patient-level 95\,\% bootstrap confidence intervals. The twins (orange) lie between persistence and the networks.}\label{fig:acc}\end{figure}
 
-\paragraph{Accuracy (RQ1).} The five deep models are within 1\,mg/dL of one another (60 min: 30.6--31.5; the Bayesian LSTM is systematically 0.5--0.9 behind). Both twins beat persistence (35.1--35.7 vs 38.3) but not deep learning: the deep ensemble is better than the EKF and the UKF in \textbf{all 12 patients} at both horizons (Wilcoxon $p=0.0005$ for RMSE, CRPS and NLL; Figure~\ref{fig:paired}). Hypothesis H1 is only partly supported: deep learning is better at 60 min \emph{and} at 30 min (18.5 vs 20.7--20.9), so the twin is not ``comparable at 30 min'' in this data. The UKF is slightly better than the EKF at 60 min (RMSE 35.1 vs 35.7; better in 10/12 patients, $p=0.003$; CRPS $p=0.027$), but not significantly at 30 min.
+\paragraph{Accuracy.} The five networks are within 1\,mg/dL of one another. Both twins beat persistence (60-min RMSE 35.1--35.7 against 38.3) but not deep learning. The deep ensemble is better than both twins in \textbf{all 12 patients} at both horizons ($p=0.0005$; Figure~\ref{fig:paired}). The UKF is slightly better than the EKF at 60 minutes (better in 10 of 12 patients, $p=0.003$), not clearly at 30.
 
 \begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{fig4_paired.png}
-\caption{Per-patient RMSE of the twins against the deep ensemble. Points above the diagonal mean the twin is worse; patient 544 at 30 min is a tie.}\label{fig:paired}\end{figure}
+\caption{Per-patient RMSE of the twins against the deep ensemble. Above the diagonal means the twin is worse.}\label{fig:paired}\end{figure}
 
-\paragraph{Uncertainty quality (RQ2).} All probabilistic models are close to the nominal 95\% coverage (deep models 0.936--0.953; twins 0.960--0.964, i.e.\ slightly over-covering), but at very different sharpness: the twins' intervals are 30--45\% wider (EKF 158\,mg/dL vs 109--120 for the deep models at 60 min), and their CRPS, NLL and calibration error are worse (calibration error at 60 min: Transformer 0.004, LSTM 0.018, BNN 0.020, MC-dropout 0.021, ensemble 0.025, UKF 0.041, EKF 0.060). The reliability curves (Figure~\ref{fig:rel}) show the twins below the diagonal in the lower-middle quantiles: this suggests that their predictive distributions are shifted downward relative to the observations at 60 min (a systematic under-prediction), which we have not investigated further. Hypothesis H3 is \emph{not} supported: MC-dropout is not worse calibrated than the ensemble (coverage 0.953 vs 0.952; calibration error 0.021 vs 0.025); the mixture-density Transformer is the best calibrated on average.
+\paragraph{Uncertainty.} All probabilistic models are close to 95\,\% coverage (networks 0.936--0.953, twins 0.960--0.964), but the twins need 30--45\,\% wider intervals to get there, and their CRPS, NLL and calibration error are worse. The \emph{reliability curves} in Figure~\ref{fig:rel} plot, for each stated probability, how often the truth actually fell below it; a calibrated model follows the diagonal. The twins fall below it in part of the range at 60 minutes, which suggests their forecasts tend to be too low. We have not investigated this.
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{e01_reliability.png}
-\caption{Reliability (probability-integral transform) curves, 30 and 60 min. A model on the dashed diagonal is calibrated at every quantile level. (Colour palette as produced by the evaluation script; legend at left.)}\label{fig:rel}\end{figure}
+\caption{Reliability curves, 30 and 60 min. On the dashed diagonal is perfect.}\label{fig:rel}\end{figure}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{e01_coverage_width.png}
-\caption{Coverage against interval width at 30 and 60 min (circle: native, square: split conformal, triangle: ACI). Narrower at equal coverage is better.}\label{fig:covw}\end{figure}
+\caption{Coverage against interval width (circle: as trained; square: split conformal; triangle: ACI). Narrower at equal coverage is better.}\label{fig:covw}\end{figure}
 
-\subsection{Hypoglycaemia}
-Among 765 test targets below 70\,mg/dL at 60 min (753 at 30 min), from all 12 patients but concentrated in four (567, 575, 591, 540), the picture is as follows (Table~\ref{tab:hypo}, Figure~\ref{fig:hypo}). Only 81 targets are below 54\,mg/dL, so statements about that range are low-powered.
+\subsection{Low glucose}
+There are 765 test targets below 70\,mg/dL at 60 minutes, concentrated in four patients; only 81 are below 54.
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{3.5pt}
 \input{tab_hypo.tex}
-\caption{Hypoglycaemia at 60 min (targets $<$70\,mg/dL). Coverage: 95\% interval, with patient-level bootstrap CI. Brier score and AUROC of the forecast probability $P(G<70)$; sensitivity, false-alarm rate and precision (PPV) of an alarm raised when $P(G<70)\ge0.5$. RMSE is the point error among hypoglycaemic targets.}\label{tab:hypo}
+\caption{Targets below 70\,mg/dL at 60 min. Coverage with bootstrap interval; Brier score and AUROC of $P(G<70)$; sensitivity, false-alarm rate and precision (PPV: share of alarms that were right) of an alarm at $P(G<70)\ge0.5$.}\label{tab:hypo}
 \end{table}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig5_hypo.png}
-\caption{Left: coverage of the 95\% interval for targets $<$70\,mg/dL (dashed: nominal), with bootstrap CIs. Middle: Brier score. Right: alarm sensitivity against false-alarm rate at $p\ge0.5$.}\label{fig:hypo}\end{figure}
+\caption{Left: coverage below 70 (dashed: 95\,\%). Middle: Brier score. Right: sensitivity against false-alarm rate.}\label{fig:hypo}\end{figure}
 \begin{itemize}
-\item The \textbf{Transformer-MDN} is the only model whose hypoglycaemia coverage is clearly below nominal (0.81, CI excludes 0.95), while having the best Brier score and the highest sensitivity among probabilistic models: over-confident intervals but good discrimination.
-\item The other deep models and the twins are consistent with, or above, nominal hypoglycaemia coverage. \textbf{The hypoglycaemia-event forecasts of the twins are not better than those of the deep models}: the Brier confidence intervals overlap and the deep models have the higher AUROC and, at $p\ge0.5$, higher sensitivity and precision. An early impression that the twin was ``safer'' came from a flawed first twin and from the 81-sample $<$54 stratum; it did not survive the corrected, larger analysis.
-\item The EKF has a lower point error \emph{given} that the target is below 70 (RMSE 32.3 vs 34.9--35.8). This conditions on the outcome and favours forecasts that are low on average; the clinically relevant evaluation conditions on the forecast (the alarm measures), where deep learning is at least as good.
-\item Persistence reaches nominal coverage in hypoglycaemia only through very wide intervals (162\,mg/dL vs 96--114): coverage alone is not a safety measure.
+\item The Transformer-MDN is the only model that clearly under-covers low glucose (0.81), although it ranks lows best (Brier, AUROC): good at telling which situations are risky, over-confident about the range.
+\item The twins are \textbf{not better} than the networks at predicting low-glucose events. An early impression that the twin was safer came from the flawed version~1 and from the very small below-54 group, and did not survive.
+\item The EKF has a smaller error \emph{among readings that turned out low}. This selects cases by their outcome and rewards any model that tends to predict low; judging alarms by what was forecast is the relevant view.
+\item Persistence reaches nominal coverage here only with very wide intervals: coverage alone is not safety.
 \end{itemize}
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig10_strata.png}
-\caption{95\% coverage by glycaemic range. The Transformer-MDN under-covers below 70\,mg/dL, most strongly below 54\,mg/dL.}\label{fig:strata}\end{figure}
+\caption{95\,\% coverage by glycaemic range.}\label{fig:strata}\end{figure}
 
-\subsection{E04 --- Conformal calibration (RQ4)}
+\subsection{E02 --- What would knowing the future add?}
+\begin{background}{ablation}
+An \emph{ablation} changes one ingredient and measures the effect, to learn how much that ingredient matters.
+\end{background}
+We give the models the meals and insulin that actually followed. A device could not know these; the aim is to see how much error comes from not knowing them. Overall little changes (60-min RMSE: ensemble 30.6 to 30.2, EKF 35.7 to 35.3). Where a meal falls inside the horizon (12\,\% of cases), error drops by 7--9\,\% for the LSTM-type models and both twins, not for the Transformer (Figure~\ref{fig:future}). At 30 minutes the networks became slightly \emph{worse} (+0.7 to +0.9\,mg/dL), more than training randomness explains. Unknown meals matter, but only in a minority of cases.
+\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{fig6_future.png}
+\caption{60-min RMSE when a meal falls inside the horizon. The vertical axis starts at 26, which exaggerates the difference visually.}\label{fig:future}\end{figure}
+
+\subsection{E03 and E06 --- Are the network settings fragile?}
+\begin{background}{sensitivity and seeds}
+Choices such as the number of ensemble members were made in advance; a \emph{sensitivity analysis} varies them. Training also starts from random numbers (the \emph{seed}), so repeating it gives slightly different results. Differences between models smaller than this variation mean nothing.
+\end{background}
+Results level off at 3 or more ensemble members (an ensemble widens the 95\,\% interval by about 4\,\%, its epistemic share), 10 or more dropout passes, and 3 mixture components. Across four seeds, 60-min RMSE varies with a standard deviation of 0.06--0.14\,mg/dL, far below the 4--5\,mg/dL gap to the twins.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig8_sensitivity.png}
+\caption{Sensitivity to ensemble size, dropout passes and mixture components (60 min).}\label{fig:sens}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.7\textwidth]{fig9_seeds.png}
+\caption{60-min RMSE of four training seeds per model.}\label{fig:seeds}\end{figure}
+
+\subsection{E04 --- Can calibration be repaired afterwards?}
 \begin{table}[H]\centering\small
 \input{tab_conformal.tex}
-\caption{Coverage of the 95\% interval for targets $<$70\,mg/dL at 60 min under different calibration schemes (nominal 0.95). CP: split conformal with pooled or per-patient calibration scores; ACI: adaptive conformal inference with step size $\gamma$.}\label{tab:conf}
+\caption{Coverage of the 95\,\% interval for targets below 70\,mg/dL at 60 min (nominal 0.95). CP: split conformal; ACI: adaptive.}\label{tab:conf}
 \end{table}
-Every scheme reaches 0.95--0.96 marginal coverage. With the larger pooled sample, \textbf{pooled split conformal restores nominal coverage in hypoglycaemia} for the deep models (Transformer-MDN 0.809 $\to$ 0.945), and per-patient calibration gives the highest hypoglycaemia coverage (0.952--0.969) but \emph{lowers} the worst-patient coverage (EKF 0.904, ensemble 0.932 vs 0.934 and 0.931 natively). The adaptive variant equalises patients (worst-patient coverage 0.944--0.946) but lowers hypoglycaemia coverage (ensemble 0.925, UKF 0.888 at $\gamma=0.005$); $\gamma=0.02$ makes intervals 35--50\% wider without benefit. Hypothesis H4 is therefore \emph{not} supported for the broad hypoglycaemic range (it remains inconclusive below 54\,mg/dL, where there are too few samples).
+Every scheme reaches 0.95--0.96 coverage overall. \textbf{Pooled split conformal restores coverage for low glucose} (Transformer 0.81 to 0.95). Per-patient calibration does even better there but worsens the worst patient's overall coverage; ACI evens out patients but lowers low-glucose coverage. Below 54\,mg/dL there are too few samples to conclude anything.
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig11_conformal.png}
-\caption{Coverage of the 95\% interval for targets $<$70\,mg/dL by calibration scheme, 30 and 60 min (dashed: nominal; the vertical axis starts at 0.78).}\label{fig:e04}\end{figure}
+\caption{Coverage below 70\,mg/dL by calibration scheme (axis starts at 0.78).}\label{fig:e04}\end{figure}
 
-\subsection{Identifiability of the twin}\label{sec:ident}
-The first unconstrained maximum-likelihood fit (v2) gave non-physiological parameters for several patients (Figure~\ref{fig:ident}): insulin sensitivity near zero for 544, 570 and 596; carbohydrate gain near zero for 570 and 584; zero glucose effectiveness with $G_b$ at its lower bound for 567; and, for 570, a gut process noise of order $10^{17}$ that broke the UKF (RMSE 87--95\,mg/dL against 16--28 for the EKF). The optimiser also drifted into regions where the objective is flat. Adding population priors and a trust region (v3, MAP) restored physiological values for all but patient 544, \emph{without changing the EKF's accuracy} (60-min RMSE 35.8 $\to$ 35.7) while the UKF improved from 44.0 to 35.1. For patient 544 the data reject an insulin effect even with the prior (SI $7\cdot10^{-6}$ vs prior median $6.7\cdot10^{-4}$): this is model misspecification, not a numerical problem. The standardised innovations of the twins are not white in any patient (Ljung--Box $p<0.02$; mean lag-1 autocorrelation 0.10 EKF / 0.13 UKF), i.e.\ the physiological model misses dynamics such as unannounced meals or exercise.
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig7_identifiability.png}
-\caption{Fitted twin parameters per patient (EKF; log scale). Crosses: plain maximum likelihood (v2); circles: MAP with priors (v3). Several v2 estimates collapse towards zero or explode.}\label{fig:ident}\end{figure}
-\noindent E05 additionally shows that identifying the twin by the one-step likelihood only changes accuracy modestly (60-min RMSE 36.8 vs 35.7, CRPS 20.1 vs 19.3; not significant across 12 patients, $p=0.15$ and $0.077$) but changes several parameters substantially (e.g.\ $G_b$ of patient 584: 293 vs 140\,mg/dL): forecasts are insensitive to individual parameter values, so individual parameters should not be over-interpreted.
-
-\subsection{E02 --- Value of knowing the future}
-When the models are given the logged future insulin and carbohydrates, the overall effect is small (60-min RMSE: ensemble 30.6 $\to$ 30.2, EKF 35.7 $\to$ 35.3), and the deep models become \emph{worse} at 30 min (+0.7 to +0.9\,mg/dL; a real effect, about 7--20 seed standard deviations, see E06). The benefit is concentrated where a meal actually falls inside the horizon (12\% of 60-min origins): there knowing the future reduces RMSE by 7--9\% for the LSTM-type models and for both twins (Figure~\ref{fig:future}), except for the Transformer ($-1$\%). The predictive spread does not shrink when the future is revealed; the models move their mean, not their claimed certainty. Unknown meals are therefore an important but \emph{localised} source of error at horizons up to 60 minutes, and do not explain the bulk of the remaining error.
-\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{fig6_future.png}
-\caption{60-min RMSE in forecasts with a meal inside the horizon, without (grey) and with (green) knowledge of the future inputs. Percentages: relative change. Note: the vertical axis starts at 26\,mg/dL, which exaggerates the visual difference.}\label{fig:future}\end{figure}
-
-\subsection{E03 and E06 --- Robustness of the deep models}
-Quality saturates at an ensemble size $M\ge3$ (60-min RMSE: $M=1$ 31.10, $M=10$ 30.62; coverage rises from 0.941 to 0.950 as intervals widen by about 4\%, the epistemic contribution), at $T\ge10$ MC-dropout passes (RMSE 31.09/31.06/31.06 for $T=10/50/200$) and at $K=3$ mixture components (NLL 4.772 for a single Gaussian, 4.706 for $K=3$, 4.705 for $K=5$). The defaults ($M=5$, $T=50$, $K=3$) are therefore not fragile. Across four training seeds per model, the standard deviation of the 60-min RMSE is 0.06--0.14\,mg/dL (Figure~\ref{fig:seeds}); differences between model families of at least 0.5\,mg/dL, and the 4--5\,mg/dL gap to the twins, are far above seed noise.
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig8_sensitivity.png}
-\caption{Sensitivity of the deep models to ensemble size, MC-dropout passes and mixture components (60-min horizon).}\label{fig:sens}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=0.7\textwidth]{fig9_seeds.png}
-\caption{60-min RMSE of four training seeds per model (dots) and their mean (line).}\label{fig:seeds}\end{figure}
-
-\subsection{E07 --- Cost and the accuracy trade-off (RQ5)}
+\subsection{E07 --- Cost}
 \begin{table}[H]\centering\small
 \input{tab_latency.tex}
-\caption{Size and latency of one forecast on one CPU thread of an otherwise idle 2-vCPU machine (all stochastic passes or ensemble members included). Twin: the latency covers one filter update plus the 12-step forecast.}\label{tab:lat}
+\caption{Size and time for one forecast on one processor thread. Twin: one filter update plus the 12-step forecast.}\label{tab:lat}
 \end{table}
-All models are at least four orders of magnitude below the 5-minute CGM sampling period. The twin has 9 parameters per patient against 38\,k--262\,k, and is 7--900 times faster per forecast than the neural models; but it needs a per-patient identification (about 17--22 minutes for the EKF plus 22--30 minutes for the UKF on CPU per patient), whereas the deep models are trained once for all patients (1--5 minutes on a GPU, 8--21 minutes per model on the CPU runtime). Figure~\ref{fig:trade} summarises the trade-off.
+All models are thousands of times faster than the 5-minute sensor interval, so none is too slow. The twin has 9 fitted numbers and is 7--900 times faster per forecast. But it must be fitted for each person (about 17--22 minutes for the EKF and 22--30 for the UKF), while one network is trained once for everyone (1--5 minutes on a graphics processor, 8--21 minutes per model without one).
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig3_tradeoff.png}
-\caption{Accuracy against cost. Deep models are more accurate (lower), the twin is faster and has orders of magnitude fewer parameters.}\label{fig:trade}\end{figure}
+\caption{Accuracy against cost.}\label{fig:trade}\end{figure}
 
-\section{Follow-up experiments}\label{sec:follow}
-These experiments were defined after the results of Section~\ref{sec:results} were known, so none of them is blind. Definitions were written down before each was run, except where stated. Each has a small set of primary tests with Holm correction; all other numbers are exploratory and uncorrected. E09--E11 are \textbf{provisional} until reviewed by the team.
+%=====================================================================
+\section{Follow-up experiments (E08--E11)}\label{sec:follow}
+These were designed after the results above were known. E09--E11 are \textbf{provisional} until the team has reviewed them. Only the tests named as primary are corrected for multiple comparisons; everything else is exploratory.
 
-\subsection{E08 --- Hypoglycaemia alarms and flagging unreliable forecasts}
-An episode is at least 15 minutes (3 samples) below 70\,mg/dL \cite{battelino2023}. An alarm can be raised only while CGM is at or above 70, is followed by a 30-minute lockout, and is true if an episode starts within the horizon. Thresholds are chosen on validation data for a budget of false alarms per day. The test set has 69 episodes, of which 57 (30 min) and 58 (60 min) can be scored. No retraining: the E01 predictions are used.
+\subsection{E08 --- Hypoglycaemia alarms}
+\begin{background}{from forecasts to alarms}
+Section~\ref{sec:results} scored individual readings. Clinically, what counts is an \emph{episode}: here at least 15 minutes below 70\,mg/dL \cite{battelino2023}. An alarm is useful if it comes before the episode starts. Raising the threshold's sensitivity catches more episodes and also raises more false alarms.
+\end{background}
+Alarms are only raised while glucose is still at or above 70, followed by 30 minutes of silence. Thresholds are chosen on validation data to allow a set number of false alarms per day. Of 69 test episodes, 57 (30 min) and 58 (60 min) can be scored. The forecasts of E01 are reused.
 
 \begin{table}[H]\centering\small
 \begin{tabular}{lcccc}\toprule
@@ -190,61 +319,67 @@ Transformer-MDN & 0.91 (0.94) & 0.86 (1.14) & 0.50 (0.98) & 0.70 (1.09)\\
 Deep ensemble & 0.95 (1.16) & 0.62 (1.09) & 0.48 (1.09) & 0.51 (1.09)\\
 EKF twin & 0.81 (0.85) & 0.28 (0.44) & 0.27 (0.78) & 0.14 (0.44)\\\bottomrule
 \end{tabular}
-\caption{Share of episodes detected at a validation budget of 1 false alarm per day; in brackets the false alarms per day actually obtained on test. Model alarms use the forecast probability $P(G<70)$.}\label{tab:alarms}
+\caption{Share of episodes detected when thresholds allow 1 false alarm per day on validation; in brackets, false alarms per day actually seen on test.}\label{tab:alarms}
 \end{table}
 
 \begin{itemize}
-\item None of the 6 primary comparisons (deep ensemble against UKF; probability against mean rule) is significant after correction. With this few episodes only large differences could be detected, so this is not evidence of equality.
-\item When any warning counts, no forecaster is clearly better than a threshold on the current CGM value, although the models tend to warn earlier.
-\item \textbf{Minimum warning time (E08b, defined after seeing E08).} Requiring at least 15 minutes, the deep models detect more episodes than the current-CGM rule (patient-bootstrap intervals of the difference exclude zero for the Transformer-MDN and MC-dropout in all three settings tested). This definition favours early warners by construction and needs confirmation on other data.
-\item Validation thresholds did not transfer evenly (0.48--1.37 false alarms per day on test). The EKF's low sensitivity at 60 minutes is mostly this effect: at a matched test rate it is comparable with most deep models, with the Transformer-MDN highest.
-\item \textbf{Flagging unreliable forecasts.} Discarding the 20\% of forecasts with the largest predictive SD removes more error for the deep models than ranking by the recent rate of glucose change does (11--12 of 12 patients). The twins' SD does not show this consistently.
-\item When glucose is falling fast ($\le -2$\,mg/dL/min), the twins' 95\% coverage falls to 0.75--0.80; the deep models range from 0.84 to 0.95.
+\item None of the 6 primary comparisons is significant after correction. With so few episodes only large differences could show.
+\item If a warning of any length counts, no forecaster is clearly better than simply watching the current value, although models warn earlier.
+\item \textbf{Requiring 15 minutes' warning} (E08b, \emph{defined after seeing E08}), the networks catch more episodes than the current-value rule. This definition favours early warners by construction and needs confirmation on other data.
+\item Thresholds did not carry over evenly: the actual false-alarm rate ranged from 0.48 to 1.37 per day. The EKF's low 60-minute figures are mostly this effect; at the same actual rate it is comparable with most networks, with the Transformer highest.
+\item \textbf{Knowing when not to trust.} Setting aside the 20\,\% of forecasts with the largest predicted spread removes more error for the networks than simply setting aside fast-changing moments (11--12 of 12 patients). The twins' spread does not consistently do this.
+\item When glucose falls fast (2\,mg/dL per minute or more), the twins' coverage drops to 0.75--0.80; networks range from 0.84 to 0.95.
 \end{itemize}
 
 \subsection{E09 --- Little data and new patients}
-Leave-one-patient-out: everything shared (networks, twin priors) is learned from the other 11 patients. The held-out patient contributes $k\in\{0,3,7,14\}$ days, or the whole fit split. The EKF twin is fitted by MAP on those days; networks are either fine-tuned from the population model or trained on those days alone.
+\begin{background}{leave-one-out and fine-tuning}
+To imitate a new user, everything shared is learned from the other 11 people (\emph{leave-one-patient-out}). The new person then contributes only a few days. A network can be \emph{fine-tuned}: start from the network trained on others and train it a little more on the person's days.
+\end{background}
+We expected physiology to help here, because the twin starts with knowledge and the network must learn from data. The person contributes 0, 3, 7, 14 days or everything. The twin (EKF) is fitted by MAP with priors from the other 11.
 
 \begin{table}[H]\centering\small
 \begin{tabular}{lccccc}\toprule
-Days of the patient's own data & 0 & 3 & 7 & 14 & full\\\midrule
+Days of the person's own data & 0 & 3 & 7 & 14 & all\\\midrule
 EKF twin & 19.6 & 20.9 & 21.5 & 20.0 & 19.7\\
-LSTM, population then fine-tuned & 16.5 & 16.4 & 16.3 & 15.9 & 15.7\\
+LSTM, from others then fine-tuned & 16.5 & 16.4 & 16.3 & 15.9 & 15.7\\
 LSTM, own data only & -- & 20.2 & 20.2 & 18.6 & 17.4\\
-Transformer, population then fine-tuned & 16.8 & 17.1 & 16.8 & 15.9 & 15.6\\
+Transformer, from others then fine-tuned & 16.8 & 17.1 & 16.8 & 15.9 & 15.6\\
 Persistence & 20.9 & & & &\\\bottomrule
 \end{tabular}
-\caption{E09: median over 12 patients of the 60-min CRPS (mg/dL; lower is better). Medians replace the pre-defined means because some twin fits diverged; this change was made after seeing the results.}\label{tab:e09}
+\caption{E09: median over 12 patients of 60-min CRPS (lower is better). Medians replaced the planned means because some twin fits diverged; this change was made after seeing results.}\label{tab:e09}
 \end{table}
-
 \begin{itemize}
-\item Primary tests: with 0 and with 3 days, the LSTM has the lower CRPS than the EKF twin in \textbf{12 of 12 patients} at both horizons (Holm $p=0.002$).
-\item The twin is competitive only against a network that sees the patient's own data alone (3 days, 30 min: twin better in 11 of 12), and that advantage disappears as data grow.
-\item Fitting the twin to the patient barely helps over the population priors (full fit better in 5 of 12 patients at 30 min and 7 of 12 at 60 min).
-\item 4 of 48 fitted twins produced unusable forecasts on all test points (patients 570 and 584, short windows). The cause has not been diagnosed.
+\item With 0 and 3 days, the LSTM beats the twin in \textbf{12 of 12} patients at both horizons (Holm $p=0.002$). The expectation was not met.
+\item The twin competes only against a network restricted to the person's own data (3 days, 30 min: twin better in 11 of 12). Learning from other people mattered more than the type of model.
+\item Fitting the twin to the person barely helped over the priors alone.
+\item 4 of 48 fitted twins \emph{diverged} (produced absurd values) for two patients with short windows. The cause is not diagnosed.
 \end{itemize}
 
-\subsection{E10 --- Difficult conditions}
-Test-period inputs are damaged while the targets stay unchanged, with no retraining: meal logs removed (50\% or all), autocorrelated sensor noise (SD 5 or 10\,mg/dL), sensor bias ($\pm20$\,mg/dL) and daily drift. Each model is compared with its own clean-input result. A pre-set check that saved network weights reproduce E01 within 0.15\,mg/dL failed (differences up to 0.39); the comparison rule was then changed, before any damaged condition was run.
+\subsection{E10 --- Faulty inputs}
+\begin{background}{robustness}
+Real sensors drift and people forget to log meals. \emph{Robustness} is how much performance degrades under such faults. We damage only the test inputs and do not retrain.
+\end{background}
+Faults: meal logs removed, random sensor noise, a constant sensor offset (bias) and slow drift. Each model is compared with its own result on clean data. A planned check that saved networks reproduce E01 failed by a small margin (up to 0.39\,mg/dL); the comparison rule was changed before any faulty condition was run.
 
 \begin{table}[H]\centering\small
 \begin{tabular}{lccccc}\toprule
-Condition & horizon & EKF & Deep ensemble & EKF degrades less in & Holm $p$\\\midrule
+Fault & horizon & EKF & Deep ensemble & EKF degrades less in & Holm $p$\\\midrule
 All meals unlogged & 30 & $+2.4\%$ & $+4.0\%$ & 8/12 & 0.13\\
  & 60 & $+3.2\%$ & $+5.4\%$ & 8/12 & 0.13\\
-Noise SD 10 & 30 & $+58\%$ & $+47\%$ & 3/12 & 0.11\\
+Noise SD 10\,mg/dL & 30 & $+58\%$ & $+47\%$ & 3/12 & 0.11\\
  & 60 & $+30\%$ & $+21\%$ & 5/12 & 0.35\\
-Bias $-20$ & 30 & $+51\%$ & $+61\%$ & 9/12 & \textbf{0.041}\\
+Bias $-20$\,mg/dL & 30 & $+51\%$ & $+61\%$ & 9/12 & \textbf{0.041}\\
  & 60 & $+17\%$ & $+17\%$ & 3/12 & 0.35\\\bottomrule
 \end{tabular}
-\caption{E10 primary tests: relative increase of CRPS over the clean input.}\label{tab:e10}
+\caption{E10 primary tests: increase of CRPS relative to clean inputs.}\label{tab:e10}
 \end{table}
+One of six comparisons is significant, and there the twin still has the worse score in absolute terms (16.5 against 15.1). Noise hurts the twin's coverage most (0.96 to 0.77); a positive bias hurts the networks' (down to 0.79). Sensor errors matter far more than missing meal logs. \textbf{Neither family is more robust overall.} These simple faults are not a validated model of sensor errors.
 
-Only one of six comparisons is significant: at 30 minutes under a negative bias the twin degrades less, although its absolute CRPS is still worse (16.5 vs 15.1). Noise hurts the twin's coverage most (0.96 to 0.77 at 30 min); a positive bias hurts the networks' coverage most (down to 0.79, where the twin stays at 0.95 and also has the lower CRPS). Sensor errors matter much more than missing meal logs. These are simple simulated faults, not a validated sensor-error model. \textbf{Neither family is more robust overall.}
-
-\subsection{E11 --- External test on a second data set (AZT1D)}
-AZT1D \cite{khamesian2025} contains 25 people with type~1 diabetes on automated insulin delivery. The records we could use are about 28 days long, because they start at the first basal entry. Cleaning rules were fixed after a data audit and before any model saw the data; two people were excluded for invalid basal values, leaving 23. The last 10 days are the test period. With 0 days, the OhioT1DM networks and twin priors are applied unchanged; with 3, 7 and 14 days they are adapted as in E09.
-
+\subsection{E11 --- A second data set (AZT1D)}
+\begin{background}{external validation}
+A result found on one data set may depend on its particular people and devices. Testing on a different one (\emph{external validation}) checks this.
+\end{background}
+AZT1D \cite{khamesian2025} has 25 people using automated insulin delivery. The usable records are about 28 days. Cleaning rules were fixed before any model saw the data; 23 people remain. The last 10 days are the test. With 0 days, models from OhioT1DM are applied unchanged.
 \begin{table}[H]\centering\small
 \begin{tabular}{lcccccccc}\toprule
  & \multicolumn{4}{c}{30 min} & \multicolumn{4}{c}{60 min}\\
@@ -254,66 +389,148 @@ LSTM & 10.3 & 10.2 & 9.9 & 9.7 & 16.6 & 16.3 & 16.0 & 16.0\\
 Transformer & 10.5 & 10.5 & 9.7 & 9.6 & 17.2 & 16.5 & 15.8 & 15.8\\
 Persistence & 12.4 & & & & 19.4 & & &\\\bottomrule
 \end{tabular}
-\caption{E11: median CRPS over 23 people (mg/dL). The networks are the population models at 0 days and fine-tuned otherwise.}\label{tab:e11}
+\caption{E11: median CRPS over 23 people.}\label{tab:e11}
+\end{table}
+The LSTM beats the twin in all four primary tests (Holm $p<10^{-4}$); the twin is better in only 0--3 of 23 people. Unlike on OhioT1DM, fitting the twin did help. A caveat: basal insulin in AZT1D is hourly and was read from reports by character recognition, which is coarse and may not affect both families equally.
+
+%=====================================================================
+\section{Checking the twin itself (E05, identifiability, E12, E13)}\label{sec:twin}
+Because the twin lost, we must ask whether it lost fairly.
+
+\subsection{Identifiability}\label{sec:ident}
+Version~2 gave insulin sensitivity near zero for patients 544, 570 and 596, carbohydrate effect near zero for 570 and 584, and a gut noise of order $10^{17}$ for 570 that broke the UKF (Figure~\ref{fig:ident}). Version~3 (priors) restored plausible values for all but patient 544, whose data reject an insulin effect even with the prior. The EKF's accuracy did not change (60-min RMSE 35.8 to 35.7); the UKF improved from 44.0 to 35.1.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig7_identifiability.png}
+\caption{Fitted parameters per patient. Crosses: version 2; circles: version 3.}\label{fig:ident}\end{figure}
+\begin{background}{testing for leftover structure}
+If a filter's model captured everything, its innovations would be pure unpredictable noise (\emph{white}). The \emph{Ljung--Box test} detects remaining pattern.
+\end{background}
+The innovations are not white in any patient: the twin misses real dynamics, such as unlogged meals or exercise.
+
+\subsection{E05 --- A simpler fitting objective}
+Fitting on the next reading only, without the 30- and 60-minute terms, changes accuracy modestly and not significantly (60-min RMSE 36.8 against 35.7) but changes several parameters a lot (for patient 584, $G_b$ of 293 against 140). Forecasts are insensitive to some parameters, so \textbf{individual parameter values should not be over-interpreted}. This limits the twin's claimed advantage of interpretability.
+
+\subsection{E12 --- Was the fitting stopped too early?}
+\begin{background}{convergence}
+An optimiser has \emph{converged} when further searching no longer improves the result. If it instead stops because it used up its allowance, the answer may be far from the best.
+\end{background}
+A review showed that every EKF and UKF fit in E01 had used exactly its maximum number of evaluations. This could have handicapped the twin. Before running anything we wrote down the test (D58): continue each EKF fit from where it stopped until a further round gains almost nothing, and call the handicap real if the typical (median) validation CRPS improves by 2\,\% or more.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{llcccc}\toprule
+Data & horizon & EKF before & EKF continued & Gaussian LSTM & Deep ensemble\\\midrule
+validation & 30 min & 11.82 & 11.80 & 10.46 & 10.27\\
+ & 60 min & 20.94 & 20.97 & 18.19 & 17.96\\
+test & 30 min & 10.81 & 10.69 & 9.27 & 9.16\\
+ & 60 min & 19.34 & 19.08 & 15.73 & 15.45\\\bottomrule
+\end{tabular}
+\caption{E12: median CRPS over 12 patients.}\label{tab:e12}
+\end{table}
+All fits settled within two rounds. The typical improvement was 0.18\,\% and 0.24\,\%, so the hypothesis was \textbf{not supported}. Some individuals did gain (five patients 2--7\,\% on validation; one 15--19\,\% on test), an observation made after the fact. The continued twin beats the deep ensemble in none of the 12 patients. Limits: only the EKF on this data set was checked, and a better solution far from the starting point is not ruled out. Existing results were left unchanged.
+
+\subsection{E13 --- Can the fitting recover a twin from its own data?}
+\begin{background}{simulation-based checks}
+On real data nobody knows the true parameters. If we \emph{generate} data from the twin with parameters we choose, the truth is known. A fitting procedure that works should then find a twin that forecasts about as well as the true one. This tests the fitting and filtering code, not whether the equations describe real people.
+\end{background}
+% E13-RESULTS-START
+The test is defined (D59) and was running when this version was written.
+% E13-RESULTS-END
+
+\subsection{Other possible handicaps, not tested}
+The networks receive the time of day and the twin does not. Several fitted resting-glucose values are very high (250--290\,mg/dL), which might pull forecasts upwards or hide lows. The model structure is simple and its three time constants are the same for everyone. A physiologist or a colleague with experience in these models should review these choices.
+
+%=====================================================================
+\section{Discussion}\label{sec:disc}
+\subsection{The expectations we started with}
+\begin{table}[H]\centering\small
+\begin{tabular}{p{5cm}p{2.4cm}p{7cm}}\toprule
+Hypothesis (fixed before the experiments) & Verdict & Evidence\\\midrule
+H1: networks slightly better at 60 min; twin comparable at 30 min with far fewer parameters & Partly & Networks better at both horizons (18.5 against 20.8 at 30 min); the twin is far smaller\\
+H2: UKF better calibrated than EKF & Weakly supported & At 60 min yes (calibration error 0.041 against 0.060); not at 30 min\\
+H3: MC-dropout poorly calibrated, ensembles best & Not supported & The two are similar; the Transformer-MDN is best\\
+H4: conformal calibration repairs the average but not low glucose & Not supported below 70; unclear below 54 & Pooled split conformal restores coverage below 70\\\bottomrule
+\end{tabular}
+\caption{Scorecard of the working hypotheses.}\label{tab:hyp}
 \end{table}
 
+\subsection{Why might the twin lose?}
+We expected the twin to give better uncertainty. A filter's uncertainty is only as good as its model and noise assumptions, and ours is a small model applied to daily life with unlogged meals, no information on exercise, a smoothed sensor signal and weakly determined parameters. A network trained on the likelihood learns its spread from the data, including what physiology does not capture. This is an \emph{interpretation}, consistent with the leftover structure in the innovations but not proven.
+
+\subsection{The trade-off}
 \begin{itemize}
-\item Primary tests: the LSTM beats the twin in all four (0 and 3 days, 30 and 60 min; Holm $p<10^{-4}$); the twin is better in only 0--3 of 23 people. The result holds without the three people on very high insulin doses.
-\item Both networks beat persistence in 23 of 23 people without any of their data; the twin does in 17--18.
-\item Unlike on OhioT1DM, fitting the twin to the person helps (14 days beats priors only in 18 and 16 of 23 at 30 and 60 min), but it does not catch the fine-tuned LSTM.
-\item Caveats: basal insulin is hourly and was read from PDF reports by optical character recognition, which is coarse for a closed-loop pump and may affect the two families differently (not measured); one network seed, no ensemble.
+\item \textbf{Accuracy and uncertainty quality:} deep learning.
+\item \textbf{Size and time per forecast:} the twin; but it needs fitting per person.
+\item \textbf{Interpretability:} the twin's intended advantage, limited by weak identifiability.
+\item \textbf{Robustness:} mixed.
+\item \textbf{Complexity within deep learning:} elaborate uncertainty methods were not clearly better on average than a plain Gaussian LSTM, and the most flexible model was the one that under-covered low glucose.
 \end{itemize}
 
-\section{Discussion}\label{sec:disc}
-\begin{table}[H]\centering\small
-\begin{tabular}{p{4.6cm}p{2.6cm}p{7.2cm}}\toprule
-Hypothesis & Verdict & Evidence\\\midrule
-H1 DL slightly better at 60 min; twin comparable at 30 min with far fewer parameters & Partly & DL better at both horizons (18.5 vs 20.8 at 30 min); 9 vs $\ge$38\,k parameters and lower latency hold\\
-H2 UKF better calibrated than EKF & Weakly supported & 60 min: RMSE $-0.6$ (10/12 patients, $p=0.003$), CRPS $p=0.027$, calibration error 0.041 vs 0.060; not significant at 30 min\\
-H3 MC-dropout poorly calibrated, ensembles best & Not supported & MC-dropout coverage 0.953, calibration error 0.021 vs ensemble 0.952, 0.025; Transformer-MDN best calibrated\\
-H4 conformal gives marginal but not hypoglycaemia coverage & Not supported for $<$70\,mg/dL; inconclusive for $<$54 & Pooled split CP restores 0.945--0.966 for DL; ACI lowers it\\\bottomrule
-\end{tabular}\caption{Scorecard of the working hypotheses.}\end{table}
+\subsection{How firm is each conclusion?}
+\begin{center}\small
+\begin{tabular}{p{8.4cm}p{6.2cm}}\toprule
+Conclusion & Standing\\\midrule
+Networks forecast more accurately than this twin & Consistent across patients and two data sets\\
+Networks give better uncertainty than this twin & Consistent on OhioT1DM\\
+The twin is smaller and faster per forecast & Measured\\
+Plain maximum likelihood does not identify this twin & Observed; remedy follows the literature\\
+Population learning beats the twin for new users & Provisional; not blind\\
+Neither is clearly more robust & Provisional; simple simulated faults\\
+Networks give earlier hypoglycaemia warnings & A lead only: defined after seeing results\\
+The twin is safer, or not, for low glucose & Not settled: no evidence it is safer; too few episodes\\\bottomrule
+\end{tabular}
+\end{center}
 
-\paragraph{The initial expectation.} We expected the twin to give better uncertainty. It did not: its intervals are slightly over-covering but 30--45\% wider, and its proper scores and calibration error are worse (the deep ensemble has the better CRPS and NLL in all 12 patients). This is not the general expectation in the literature or a bug: a filter's covariance is trustworthy only if the model structure and the noise levels are right, and the twin is a simple model fitted to free-living data with unannounced meals, no exercise information, a pre-smoothed sensor signal and only 12 patients (non-white innovations, weakly identifiable parameters). A network trained on the likelihood learns calibration from data, including whatever the physiology does not capture. The twin works as intended (it beats persistence, has near-nominal coverage, agrees between EKF and UKF and between two identification objectives), but it is a limited model on a hard data set.
+\subsection{Limitations}
+Twelve patients, with lows concentrated in four. Sensor limits at 40 and 400 are not modelled. Meal logging is incomplete for two patients. Twin priors come from the same patients (except E09). Network settings were chosen using all 12 patients. E01 networks come from single training runs. AZT1D records are short. Follow-ups are not blind. No systematic literature review has been done, so we make \textbf{no claim of novelty}.
 
-\paragraph{Where simple or small models are enough.} The comparison nevertheless supports a nuanced ``not always the best'' message: (i)~elaborate uncertainty methods (MC-dropout, ensemble, Bayesian LSTM, mixture head) are not clearly better than a plain heteroscedastic Gaussian LSTM at the average, (ii)~the most flexible model (Transformer-MDN) is the one that fails in hypoglycaemia, (iii)~extra information (future meals/insulin) can degrade the networks at 30 minutes, and (iv)~the twin offers a 7--900$\times$ lower latency and 9 parameters. The project's question is thus best phrased as a \textbf{trade-off}: accuracy and uncertainty quality (deep learning better) against per-forecast cost and size (twin better), interpretability (the twin's intended advantage, limited by weak identifiability) and robustness (mixed: it depends on the kind of fault).
-
-\paragraph{Where physiology was expected to help.} We expected the twin to catch up with little data, with new patients, or in unusual conditions. With little data and new patients it did not (E09, E11): pooling data from other people mattered more than the model family. In unusual conditions the picture is mixed (E10): the twin is more affected by sensor noise, the networks' coverage by a positive bias. A sanity check on data simulated from the twin's own equations, which would separate model mismatch from implementation, has not been done. These conclusions concern this particular twin, a simple one with fixed time constants; a richer or hybrid model might behave differently.
-
-\paragraph{Limitations.} Twelve patients (wide confidence intervals; hypoglycaemic events concentrated in four patients; only 81 targets below 54\,mg/dL); CGM censored at 40/400\,mg/dL (not modelled); meal logging incomplete for patients 567 and 540; twin priors estimated from the same patients' training splits (a prior from outside OhioT1DM would be a stricter test); deep-learning seeds of E06 partly trained on GPU and partly on CPU; deep-learning results in E01 from single training runs (seed variability quantified in E06). The follow-ups are not blind; their network hyper-parameters had been chosen with all 12 OhioT1DM patients; AZT1D records are short and its basal insulin coarse; the alarm analysis rests on about 57 episodes concentrated in few patients.
-
-\section{Conclusions and next steps}
+\subsection{Questions to discuss with colleagues}
 \begin{enumerate}
-\item In this data, probabilistic deep learning is more accurate and gives sharper, equally well calibrated uncertainty than a per-patient physiological twin (the deep ensemble beats both twins in all 12 patients at both horizons); the twin is much smaller and faster.
-\item We found no evidence that the twin is safer in hypoglycaemia; the exception among the deep models is the Transformer-MDN, whose hypoglycaemia coverage is repaired by split-conformal calibration.
-\item The Bergman/Hovorka twin is weakly identifiable from free-living data; MAP identification with population priors makes it physiologically plausible without loss of accuracy.
-\item With little or no data from a new person, a population-trained network remains better than the twin, on OhioT1DM and on AZT1D.
-\item Neither family is more robust to damaged inputs overall.
-\item Whether forecasting models give better hypoglycaemia alarms than the current CGM value depends on the required warning time; this needs confirmation on other data.
+\item What have others already shown when comparing physiological and data-driven forecasters, and how does our setup differ?
+\item Is this twin a fair representative, or should a validated or richer (or hybrid) model be used?
+\item Which warning time and false-alarm burden would be clinically meaningful?
+\item Do the provisional experiments (E09--E11) and the choices marked unverified in the decision log hold up?
 \end{enumerate}
-\noindent\textbf{Open points:} team review of E09--E11; diagnosis of the divergent twin fits; verification of some definitions against their original sources (marked in the decision log); and, optionally, a hybrid model (twin plus a small neural correction), a richer twin or censoring-aware likelihood, a simulation on twin-generated data, and a small real-time (edge) simulation.
 
+%=====================================================================
 \appendix
-\section{Incidents during the study}
-Reported in full in the execution log; the ones that matter for interpretation: (1)~The first twin results (v1) were discarded: a parameter clip capped the basal glucose at 40\,mg/dL for every patient and the noise variance could collapse to zero, making the EKF diverge for two patients (RMSE above $10^4$); all v1 outputs were deleted and recomputed. (2)~Twin v2 (plain ML) was audited and found non-identifiable (Section~\ref{sec:ident}); v2 results are kept as an ablation. (3)~The free Colab runtime was recycled twice (jobs were resumable per patient, no effect on values). (4)~E06 initially failed because a GPU-only latency call had no GPU; fixed and rerun. (5)~An early E07 latency pass was disturbed by other notebook activity and was repeated on an idle runtime; only the repeat is reported. (6)~In the follow-ups: E09 stopped when one 3-day window had an empty early-stopping set (patient 596), and a count-based split was added during the run; the E10 reproduction check failed as described above; the Colab runtime was recycled during E11 (finished results were kept).
+\section{Glossary}\label{app:gloss}
+\begin{description}[style=nextline,leftmargin=1cm]
+\item[ACI] adaptive conformal inference.
+\item[AUROC] ranking quality of event probabilities; 0.5 guessing, 1 perfect.
+\item[Basal / bolus] background insulin / extra dose for a meal or correction.
+\item[Brier score] mean squared error of an event probability.
+\item[CGM] continuous glucose monitor.
+\item[CRPS] score of a whole forecast distribution, in mg/dL; lower is better.
+\item[EKF / UKF] extended / unscented Kalman filter.
+\item[Horizon] how far ahead the forecast looks.
+\item[Hypoglycaemia] glucose below 70\,mg/dL.
+\item[MAP] maximum a posteriori estimate: likelihood combined with a prior.
+\item[NLL] negative log-likelihood; lower is better.
+\item[PICP / MPIW] coverage / mean width of a prediction interval.
+\item[RMSE / MAE] root-mean-square / mean absolute error.
+\item[Seed] random starting point of a training run.
+\end{description}
 
-\section{Fitted twin parameters (v3, EKF)}
+\section{Incidents and changes during the study}
+(1) Twin version~1 was wrong (see Section~\ref{sec:fit}); its outputs were deleted. (2) Version~2 was found non-identifiable; its fits are kept because version~3's priors and E09 are built from them. (3) The free cloud runtime was lost several times; jobs resume per patient. (4) E06 failed once for lack of a graphics processor and was rerun. (5) A disturbed timing run in E07 was repeated. (6) E09 stopped on an empty window and a fallback rule was added during the run. (7) E10's reproduction check failed and its rule was changed before the faulty conditions were run.
+
+\section{Fitted twin parameters (version 3, EKF)}
 \begin{table}[H]\centering\small\setlength{\tabcolsep}{4pt}
 \input{tab_twin.tex}
-\caption{Personalised parameters of the EKF twin. $q_G$, $q_Q$: process-noise variances of glucose and gut compartment. Patient 544's insulin sensitivity is essentially zero (the data reject an insulin effect).}\end{table}
+\caption{Fitted parameters per patient. $q_G$, $q_Q$: process-noise variances.}
+\end{table}
 
-\section{Decision log (summary)}
-All methodological choices are recorded with their justification and verification status in the project's decision log (57 decisions). In brief: data and protocol (D1--D10: all 12 patients; official test files; first hour not scored; chronological 80/20 split; horizons 30/60 min; past-only information; short-gap interpolation of inputs only; consensus glycaemic ranges); models (D11--D19: Bergman/Hovorka twin, EKF/UKF, global deep models, Gaussian/ensemble/BNN/mixture heads, conformal calibration); evaluation (D20--D23: RMSE/CRPS/NLL/coverage, patient-level bootstrap and Wilcoxon tests, cost); twin identification and numerical safeguards (D24--D28, D35--D39: multi-step objective, Joseph-form update, bounded basal glucose, MAP with population priors and trust region); deep-learning design and evaluation details (D29--D34); hypoglycaemia alarms (D40--D48); little data and new patients (D49--D53); difficult conditions (D54--D55); the second data set (D56--D57).
+\section{Decision log in brief}
+D1--D10: data and protocol. D11--D19: models. D20--D23: evaluation. D24--D28 and D35--D39: twin fitting and numerical safeguards. D29--D34: network design. D40--D48: alarms. D49--D53: new patients. D54--D55: faulty inputs. D56--D57: AZT1D. D58--D59: twin checks. The full log, with a justification and verification status for each, is in the repository.
 
 \section{Reproducibility}
-All code, per-experiment results and findings are in the project repository and on the project's cloud drive (code, metrics tables, figures, logs, decision log, experiment registry, run notebook). The OhioT1DM data themselves, per-sample predictions and trained weights are not included. The figures and tables of E01--E07 are generated from the saved result files by a single script; the tables of E08--E11 were transcribed by hand from the result files and findings. Nothing was recomputed for this report.
+The repository holds the code, the aggregate results of every experiment, logs, the decision log, the experiment registry and the notebook that drove the runs. It holds no patient data, per-sample predictions or trained weights. The figures and tables of E01--E07 are generated from saved result files by one script; the tables of E08--E13 were copied by hand from the result files.
 
 \begin{thebibliography}{99}\small
 \bibitem{marling2020} C.~Marling and R.~Bunescu. The OhioT1DM dataset for blood glucose level prediction: update 2020. 2020.$^\dagger$
 \bibitem{gluformer2023} R.~Sergazinov et al. Gluformer: transformer-based personalized glucose forecasting with uncertainty quantification. 2023.$^\dagger$
-\bibitem{glucobench2024} R.~Sergazinov et al. GlucoBench: curated list of continuous glucose monitoring datasets with prediction benchmarks. 2024.$^\dagger$
 \bibitem{bergman1979} R.~N. Bergman et al. Quantitative estimation of insulin sensitivity. \emph{Am. J. Physiol.}, 1979.
 \bibitem{hovorka2004} R.~Hovorka et al. Nonlinear model predictive control of glucose concentration in subjects with type 1 diabetes. \emph{Physiol. Meas.}, 2004.
+\bibitem{cappon2023} G.~Cappon et al. ReplayBG: a digital-twin-based methodology to identify a personalized model from type 1 diabetes data and simulate glucose concentrations to assess alternative therapies. \emph{IEEE Trans. Biomed. Eng.}, 2023.$^\ddagger$
 \bibitem{julier2004} S.~J. Julier and J.~K. Uhlmann. Unscented filtering and nonlinear estimation. \emph{Proc. IEEE}, 2004.
 \bibitem{wan2000} E.~A. Wan and R.~van der Merwe. The unscented Kalman filter for nonlinear estimation. 2000.
 \bibitem{nix1994} D.~A. Nix and A.~S. Weigend. Estimating the mean and variance of the target probability distribution. 1994.
@@ -326,12 +543,13 @@ All code, per-experiment results and findings are in the project repository and 
 \bibitem{gneiting2007} T.~Gneiting and A.~E. Raftery. Strictly proper scoring rules, prediction, and estimation. \emph{J. Am. Stat. Assoc.}, 2007.
 \bibitem{grimit2006} E.~P. Grimit et al. The continuous ranked probability score for circular variables and its application to mesoscale forecast ensemble verification. 2006.
 \bibitem{kuleshov2018} V.~Kuleshov, N.~Fenner, S.~Ermon. Accurate uncertainties for deep learning using calibrated regression. 2018.
-\bibitem{battelino2019} T.~Battelino et al. Clinical targets for continuous glucose monitoring data interpretation: recommendations from the international consensus on time in range. \emph{Diabetes Care}, 42:1593, 2019.
+\bibitem{holm1979} S.~Holm. A simple sequentially rejective multiple test procedure. \emph{Scand. J. Stat.}, 1979.
+\bibitem{battelino2019} T.~Battelino et al. Clinical targets for continuous glucose monitoring data interpretation. \emph{Diabetes Care}, 42:1593, 2019.
 \bibitem{pillonetto2003} G.~Pillonetto, G.~Sparacino, C.~Cobelli. Numerical non-identifiability regions of the minimal model of glucose kinetics: superiority of Bayesian estimation. \emph{Math. Biosci.}, 2003.
 \bibitem{ljung1999} L.~Ljung. \emph{System Identification: Theory for the User}. 2nd ed., 1999.
 \bibitem{battelino2023} T.~Battelino et al. Continuous glucose monitoring and metrics for clinical trials: an international consensus statement. \emph{Lancet Diabetes Endocrinol.}, 11:42--57, 2023.
-\bibitem{khamesian2025} S.~Khamesian, A.~Arefeen, B.~M. Thompson, M.~A. Grando, H.~Ghasemzadeh. AZT1D: a real-world dataset for type 1 diabetes. arXiv:2506.14789, 2025; data: Mendeley Data, doi:10.17632/gk9m674wcx.1 (CC BY 4.0).$^\dagger$
+\bibitem{khamesian2025} S.~Khamesian et al. AZT1D: a real-world dataset for type 1 diabetes. arXiv:2506.14789, 2025; data: Mendeley Data, doi:10.17632/gk9m674wcx.1 (CC BY 4.0).$^\dagger$
 \end{thebibliography}
-\noindent{\footnotesize $^\dagger$ Read during the project. The other references are standard sources cited as recorded in the project's decision log and were not re-read for this report; bibliographic details (venues, pages) should be completed before external submission.}
+\noindent{\footnotesize $^\dagger$ Read during the project. $^\ddagger$ Seen only through its database record or a search summary. The other references are standard sources cited as recorded in the decision log and were not re-read; check them and complete the bibliographic details before external submission.}
 
 \end{document}
