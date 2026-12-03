@@ -1,0 +1,141 @@
+A02 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A02 k=3: fit 80s obj 7.215 p1=0.0221 SI=0.000221 c=0.649 Gb=165
+A03 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A01 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A04 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A05 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A06 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A07 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A08 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A09 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A11 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A12 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A13 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A15 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A14 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A16 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A17 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A19 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A18 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A20 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A21 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A22 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A24 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A25 k=0: priors only p1=0.013 SI=0.000674 c=1.63 Gb=202
+A02 k=7: fit 220s obj 7.678 p1=0.0323 SI=6.81e-05 c=0.935 Gb=214
+A01 k=3: fit 118s obj 7.026 p1=0.0157 SI=0.000779 c=2.04 Gb=124
+A03 k=3: fit 124s obj 7.404 p1=0.014 SI=6.34e-05 c=1.53 Gb=92
+A05 k=3: fit 74s obj 7.413 p1=0.00736 SI=0.00582 c=3.63 Gb=169
+A04 k=3: fit 89s obj 7.451 p1=0.0239 SI=0.000489 c=7.76 Gb=189
+A06 k=3: fit 91s obj 7.314 p1=0.0403 SI=0.000198 c=3.08 Gb=169
+A07 k=3: fit 92s obj 7.941 p1=0.0331 SI=0.000607 c=2.61 Gb=179
+A09 k=3: fit 67s obj 7.551 p1=0.00706 SI=0.00059 c=4.04 Gb=179
+A08 k=3: fit 91s obj 6.804 p1=0.0123 SI=0.000353 c=3.86 Gb=145
+A11 k=3: fit 83s obj 7.814 p1=0.0185 SI=4.09e-05 c=1.27 Gb=272
+A12 k=3: fit 75s obj 7.347 p1=0.024 SI=0.00243 c=4.33 Gb=192
+A13 k=3: fit 91s obj 7.048 p1=0.027 SI=0.000291 c=1.29 Gb=164
+A14 k=3: fit 90s obj 7.355 p1=0.0287 SI=0.00692 c=5.32 Gb=182
+A15 k=3: fit 91s obj 7.006 p1=0.0293 SI=0.000138 c=2.92 Gb=139
+A16 k=3: fit 93s obj 7.269 p1=0.0193 SI=0.00208 c=2.6 Gb=162
+A17 k=3: fit 79s obj 7.955 p1=0.0128 SI=0.000217 c=0.824 Gb=141
+A18 k=3: fit 91s obj 7.166 p1=0.0142 SI=0.000282 c=3.04 Gb=149
+A19 k=3: fit 92s obj 7.469 p1=0.0509 SI=0.00031 c=3.71 Gb=137
+A20 k=3: fit 89s obj 7.493 p1=0.0171 SI=0.0017 c=1.51 Gb=137
+A21 k=3: fit 90s obj 8.229 p1=0.0174 SI=0.00246 c=10.9 Gb=172
+A22 k=3: fit 93s obj 7.522 p1=0.0333 SI=0.00481 c=1.32 Gb=159
+A24 k=3: fit 87s obj 7.780 p1=0.0334 SI=0.000255 c=2.02 Gb=154
+A25 k=3: fit 89s obj 7.680 p1=0.0133 SI=0.000843 c=3.76 Gb=177
+A01 k=7: fit 175s obj 7.390 p1=0.0168 SI=0.000288 c=1.84 Gb=227
+A03 k=7: fit 166s obj 7.769 p1=0.00945 SI=4.08e-05 c=0.866 Gb=130
+A04 k=7: fit 148s obj 7.659 p1=0.0237 SI=0.000285 c=9.18 Gb=231
+A05 k=7: fit 144s obj 7.623 p1=0.0126 SI=0.00259 c=2.39 Gb=157
+A06 k=7: fit 134s obj 7.345 p1=0.0407 SI=9.89e-05 c=5.87 Gb=178
+A07 k=7: fit 146s obj 8.150 p1=0.0501 SI=0.000291 c=5.27 Gb=196
+A08 k=7: fit 145s obj 7.051 p1=0.024 SI=0.00308 c=4.77 Gb=103
+A09 k=7: fit 130s obj 7.334 p1=0.0068 SI=0.000149 c=3.84 Gb=171
+A11 k=7: fit 145s obj 7.803 p1=0.0223 SI=4.16e-05 c=1.2 Gb=197
+A12 k=7: fit 148s obj 7.709 p1=0.0293 SI=0.00262 c=2.6 Gb=159
+A13 k=7: fit 126s obj 7.000 p1=0.0329 SI=0.000202 c=2.74 Gb=154
+A14 k=7: fit 145s obj 7.128 p1=0.0424 SI=0.00531 c=2.8 Gb=167
+A15 k=7: fit 136s obj 7.555 p1=0.0356 SI=7.59e-05 c=1.07 Gb=183
+A16 k=7: fit 145s obj 7.567 p1=0.0213 SI=0.00188 c=3.1 Gb=160
+A17 k=7: fit 142s obj 7.950 p1=0.0135 SI=0.000331 c=0.779 Gb=193
+A18 k=7: fit 148s obj 7.334 p1=0.0163 SI=0.00076 c=4.85 Gb=195
+A19 k=7: fit 149s obj 7.311 p1=0.0303 SI=0.00111 c=2.63 Gb=152
+A20 k=7: fit 148s obj 7.680 p1=0.0292 SI=0.00132 c=1.17 Gb=150
+joblib.externals.loky.process_executor._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/dist-packages/joblib/externals/loky/process_executor.py", line 490, in _process_worker
+    r = call_item()
+  File "/usr/local/lib/python3.13/dist-packages/joblib/externals/loky/process_executor.py", line 291, in __call__
+    return self.fn(*self.args, **self.kwargs)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/joblib/parallel.py", line 607, in __call__
+    return [func(*args, **kwargs) for func, args, kwargs in self.items]
+            ~~~~^^^^^^^^^^^^^^^^^
+  File "/content/drive/MyDrive/uq-diabetes/code/run_e09_twin.py", line 72, in one
+  File "/usr/local/lib/python3.13/dist-packages/numpy/lib/_npyio_impl.py", line 753, in savez_compressed
+    _savez(file, args, kwds, True, allow_pickle=allow_pickle)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/numpy/lib/_npyio_impl.py", line 779, in _savez
+    zipf = zipfile_factory(file, mode="w", compression=compression)
+  File "/usr/local/lib/python3.13/dist-packages/numpy/lib/_npyio_impl.py", line 112, in zipfile_factory
+    return zipfile.ZipFile(file, *args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/zipfile/__init__.py", line 1414, in __init__
+    self.fp = io.open(file, filemode)
+              ~~~~~~~^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/content/drive/MyDrive/uq-diabetes/runs/E11_azt1d/pred/A21_EKF_k7.npz'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/content/drive/MyDrive/uq-diabetes/code/run_e11.py", line 136, in <module>
+  File "/content/drive/MyDrive/uq-diabetes/code/run_e11.py", line 31, in stage_twin
+  File "/usr/local/lib/python3.13/dist-packages/joblib/parallel.py", line 2098, in __call__
+    return output if self.return_generator else list(output)
+                                                ~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/joblib/parallel.py", line 1704, in _get_outputs
+    yield from self._retrieve()
+  File "/usr/local/lib/python3.13/dist-packages/joblib/parallel.py", line 1806, in _retrieve
+    self._raise_error_fast()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/joblib/parallel.py", line 1885, in _raise_error_fast
+    error_job.get_result(self.timeout)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/joblib/parallel.py", line 780, in get_result
+    return self._return_or_raise()
+           ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/dist-packages/joblib/parallel.py", line 795, in _return_or_raise
+    raise self._result
+FileNotFoundError: [Errno 2] No such file or directory: '/content/drive/MyDrive/uq-diabetes/runs/E11_azt1d/pred/A21_EKF_k7.npz'
+A22 k=7: fit 216s obj 7.971 p1=0.0388 SI=0.00304 c=7.61 Gb=271
+A21 k=7: fit 268s obj 8.466 p1=0.0243 SI=0.000542 c=5.99 Gb=236
+A24 k=7: fit 171s obj 7.901 p1=0.0415 SI=0.00103 c=1.31 Gb=207
+A25 k=7: fit 270s obj 7.666 p1=0.0221 SI=0.000191 c=3.22 Gb=175
+A06 k=14: fit 541s obj 7.247 p1=0.0325 SI=6.05e-05 c=4.83 Gb=208
+A01 k=14: fit 527s obj 7.252 p1=0.0254 SI=0.000404 c=2.85 Gb=171
+A07 k=14: fit 530s obj 8.024 p1=0.0669 SI=0.000184 c=4.38 Gb=235
+A02 k=14: fit 527s obj 7.880 p1=0.0393 SI=6.2e-05 c=1.06 Gb=219
+A08 k=14: fit 528s obj 7.017 p1=0.0196 SI=0.00428 c=6.04 Gb=125
+A03 k=14: fit 493s obj 8.068 p1=0.0446 SI=6.16e-05 c=0.776 Gb=189
+A09 k=14: fit 492s obj 8.036 p1=0.00763 SI=6.49e-05 c=2.82 Gb=162
+A04 k=14: fit 525s obj 7.590 p1=0.0196 SI=7.56e-05 c=11.1 Gb=255
+A11 k=14: fit 535s obj 7.900 p1=0.0222 SI=1.54e-05 c=1.4 Gb=209
+A05 k=14: fit 512s obj 7.687 p1=0.018 SI=0.00171 c=1.16 Gb=175
+A12 k=14: fit 534s obj 7.623 p1=0.0213 SI=0.00199 c=2.44 Gb=149
+A13 k=14: fit 535s obj 7.111 p1=0.0443 SI=0.000252 c=3.97 Gb=155
+A14 k=14: fit 540s obj 7.135 p1=0.0509 SI=0.003 c=5.23 Gb=160
+A15 k=14: fit 526s obj 7.686 p1=0.0344 SI=0.000226 c=0.755 Gb=201
+A16 k=14: fit 519s obj 7.471 p1=0.0199 SI=0.0011 c=3.85 Gb=198
+A17 k=14: fit 520s obj 8.234 p1=0.0167 SI=0.000119 c=1.37 Gb=152
+A18 k=14: fit 534s obj 7.479 p1=0.0225 SI=0.000508 c=4.9 Gb=186
+A19 k=14: fit 525s obj 7.330 p1=0.0242 SI=0.000567 c=2.25 Gb=151
+A20 k=14: fit 536s obj 7.674 p1=0.0341 SI=0.000465 c=1.71 Gb=146
+A21 k=14: fit 525s obj 8.357 p1=0.0274 SI=0.00303 c=14.1 Gb=199
+A22 k=14: fit 513s obj 7.916 p1=0.0322 SI=0.00228 c=5.59 Gb=224
+A24 k=14: fit 498s obj 7.969 p1=0.0383 SI=0.002 c=1.26 Gb=205
+A25 k=14: fit 416s obj 7.906 p1=0.0303 SI=0.000106 c=4.99 Gb=180
+DONE
