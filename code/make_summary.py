@@ -6,9 +6,9 @@ import numpy as np, pandas as pd
 
 ROOT = Path(sys.argv[1]); R = ROOT / "runs"
 md = lambda df, fl=".3g": df.to_markdown(index=False, floatfmt=fl)
-out = ["# Summary — Uncertainty estimation for T1D glucose prediction: digital twins vs probabilistic deep learning (OhioT1DM)", "",
+out = ["# Summary — Uncertainty estimation for T1D glucose prediction: digital twins vs probabilistic deep learning (OhioT1DM, AZT1D)", "",
        "Auto-generated tables (this section) + interpretation (`SUMMARY_TEXT.md`, written by hand from the per-experiment `FINDINGS.md`). "
-       "Every number below is read from a CSV in `runs/`. 12 patients, official test files, identical forecast origins for all models.", ""]
+       "Every number below is read from a CSV in `runs/`. Unless stated otherwise: OhioT1DM, 12 patients, official test files, identical forecast origins for all models.", ""]
 if (ROOT / "SUMMARY_TEXT.md").exists(): out += [(ROOT / "SUMMARY_TEXT.md").read_text(encoding="utf-8"), ""]
 
 # ---- E01 headline
@@ -54,7 +54,8 @@ if p7.exists():
 
 # ---- experiment index
 idx = [("E01_baseline", "REPORT.md"), ("E02_future_inputs", "FINDINGS.md"), ("E03_sensitivity", "FINDINGS.md"), ("E04_conformal", "FINDINGS.md"),
-       ("E05_twin_onestep", "FINDINGS.md"), ("E06_seeds", "06_metrics_overall.csv"), ("E07_latency", "07_latency.csv")]
+       ("E05_twin_onestep", "FINDINGS.md"), ("E06_seeds", "06_metrics_overall.csv"), ("E07_latency", "07_latency.csv"),
+       ("E08_hypo_safety", "FINDINGS.md"), ("E09_little_data", "FINDINGS.md"), ("E10_difficult_conditions", "FINDINGS.md"), ("E11_azt1d", "FINDINGS.md")]
 out += ["## Where everything is", "", md(pd.DataFrame([dict(experiment=e, main_file=f"runs/{e}/{f}", exists=(R / e / f).exists()) for e, f in idx])), "",
-        "Top level: `DECISIONS.md` (D1–D39, each with its justification and verification status), `EXPERIMENTS.md` (registry), `uq_t1d_pipeline.ipynb` (the run notebook), `code/` (single copy of all code), `runs/PIPELINE_v3.log` (timestamps of every automated step), `HANDOFF.md` (state after the first runtime loss; superseded by this summary).", ""]
+        "Top level: `DECISIONS.md` (D1–D57, each with its justification and verification status), `EXPERIMENTS.md` (registry), `uq_t1d_pipeline.ipynb` (the run notebook), `code/` (single copy of all code), `runs/PIPELINE_v3.log` (timestamps of every automated step), `HANDOFF.md` (state after the first runtime loss; superseded by this summary).", ""]
 (ROOT / "SUMMARY.md").write_text("\n".join(out), encoding="utf-8"); print("SUMMARY.md written,", len(out), "blocks")
