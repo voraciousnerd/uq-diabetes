@@ -1,0 +1,33 @@
+08:47:46 fitted AR h 6 L 36 ridge 1e-06
+08:47:47 fitted ARX h 6 L 24 ridge 1e-06
+08:47:51 fitted Ridge h 6 L 24 ridge 1.0
+08:53:36 RLS h 6 forgetting 1.0 delta 0.0001
+08:53:37 fitted AR h 12 L 36 ridge 1e-06
+08:53:37 fitted ARX h 12 L 36 ridge 1e-06
+08:53:40 fitted Ridge h 12 L 36 ridge 10.0
+09:06:33 RLS h 12 forgetting 0.999 delta 0.0001
+09:06:37 scored AR
+09:06:40 scored ARX
+09:06:43 scored Ridge
+09:06:47 scored Ridge-patient
+09:06:51 scored RLS
+           comparison  horizon_min  CRPS_a  CRPS_b  rel_diff  median_diff  a_better_in      p  p_holm
+Ridge vs DeepEnsemble           30 10.4994  9.4266    0.1138       1.0993            0 0.0005  0.0029
+Ridge vs DeepEnsemble           60 18.0065 16.0887    0.1192       1.9813            0 0.0005  0.0029
+         Ridge vs EKF           30 10.4994 10.9556   -0.0416      -0.5958            8 0.0210  0.0210
+         Ridge vs EKF           60 18.0065 19.3492   -0.0694      -1.4843           10 0.0034  0.0068
+         RLS vs Ridge           30 10.2293 10.4994   -0.0257      -0.2425           12 0.0005  0.0029
+         RLS vs Ridge           60 17.3756 18.0065   -0.0350      -0.4871           11 0.0010  0.0029
+09:09:30 little data done 540
+09:12:11 little data done 544
+09:14:52 little data done 552
+09:17:30 little data done 559
+09:20:09 little data done 563
+09:22:51 little data done 567
+09:25:31 little data done 570
+09:28:14 little data done 575
+09:30:53 little data done 584
+09:33:30 little data done 588
+09:36:11 little data done 591
+09:38:51 little data done 596
+09:38:52 DONE
