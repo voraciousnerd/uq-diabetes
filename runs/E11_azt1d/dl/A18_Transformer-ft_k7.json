@@ -1,8 +1,0 @@
-{
- "best_val_nll": 0.5786493420600891,
- "best_epoch": 1,
- "epochs": 11,
- "train_s": 7.032920837402344,
- "n_train": 1586,
- "n_holdout": 392
-}

@@ -1,6 +1,0 @@
-k  horizon_min      comparison     CRPS_EKF  CRPS_DL  median_diff  ekf_better_in      p  p_holm
-0           30 EKF vs LSTM-pop 1.101940e+01   9.9105       1.1014              0 0.0005   0.002
-0           60 EKF vs LSTM-pop 1.986780e+01  17.0287       2.1114              0 0.0005   0.002
-3           30  EKF vs LSTM-ft 1.080424e+07   9.9064       1.3985              0 0.0005   0.002
-3           60  EKF vs LSTM-ft 1.110267e+10  16.9108       3.6395              0 0.0005   0.002
-DONE

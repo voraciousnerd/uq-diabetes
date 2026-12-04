@@ -51,4 +51,4 @@ One forecast origin in one file (A03, k = 0) fell outside 0–600 mg/dL. None of
 * Persistence variance comes from the OhioT1DM validation split.
 
 ## 7. Run notes
-The Colab runtime was recycled during the twin fits, and Drive disappeared while a result was being written (the three tracebacks in `logs/run_e11_twin.log`). The job is resumable: saved files were kept and the rest were computed after remounting, partly on a CPU runtime. A first restart command failed to launch because its process check matched itself; this delayed the run and did not affect results. All 276 result files were scored.
+The Colab runtime was recycled during the twin fits, and Drive disappeared while a result was being written (the three tracebacks in `logs/run_e11_twin.log`, git tag `full-history`). The job is resumable: saved files were kept and the rest were computed after remounting, partly on a CPU runtime. A first restart command failed to launch because its process check matched itself; this delayed the run and did not affect results. All 276 result files were scored.

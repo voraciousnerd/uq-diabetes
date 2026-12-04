@@ -39,4 +39,4 @@ So the early stop did cost some patients accuracy. It does not explain the typic
 Existing results are kept unchanged. Under D58 nothing is redone.
 
 ## Files
-`12_fit.csv`, `12_per_patient.csv`, `12_summary_median.csv`, `12_verdict.csv`, `twin/{pid}.json`, `logs/`. Code: `code/run_e12.py`.
+`12_fit.csv`, `12_per_patient.csv`, `12_summary_median.csv`, `12_verdict.csv`, `twin/{pid}.json`; logs at git tag `full-history`. Code: `code/run_e12.py`.

@@ -1,7 +1,7 @@
 # Experiment registry
 
 Each experiment answers one research question (RQ) and ablates one decision (Dxx in DECISIONS.md).
-Every run lives in `runs/<id>/` with `environment.json`, `logs/`, CSV results and, where applicable, `FINDINGS.md`. The overall account is `report/paper.pdf`.
+Every run lives in `runs/<id>/` with CSV results and, where applicable, `FINDINGS.md` (run logs are at the git tag `full-history`). The overall account is `report/paper.pdf`.
 
 | ID | Question | What changes vs E01 | Decision tested | Status |
 |---|---|---|---|---|
@@ -21,3 +21,6 @@ Every run lives in `runs/<id>/` with `environment.json`, `logs/`, CSV results an
 | E13_simulated_recovery | Can our fitting recover a good twin from data the twin itself generated? | CGM simulated from known parameters, then identified | D59 | **Done** 2026-12-03. Passes the D59 rule (median); 2 of 12 simulated patients diverge, cause not diagnosed |
 
 **Twin versions.** v1 invalid (bug, deleted). v2 = unconstrained ML; its outputs are kept in `runs/<exp>/archive_twin_v2/` as the "no prior" ablation of D38. v3 = MAP with population priors + trust region (current). Progress of all remaining steps: `runs/PIPELINE_v3.log`.
+| E14_linear | Does a linear model match the networks and the twin, and does online adaptation (RLS) help? | Linear models (AR, ARX, ridge, RLS) on the E01 protocol; little data as E09 | D60 | **Done, provisional, not blind** (2026-12-04): `runs/E14_linear/FINDINGS.md` |
+
+Statements about progress inside older rows refer to the time they were written. `runs/PIPELINE_v3.log` is now only at the tag.

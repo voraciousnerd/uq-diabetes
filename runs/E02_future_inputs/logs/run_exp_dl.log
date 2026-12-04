@@ -1,9 +1,0 @@
-01:37:12 E02_future_inputs: fit (95789, 24, 9) val (23842, 24, 9) test (28126, 24, 9)
-01:41:45 LSTM-Gauss {'best_val_nll': 1.1167176763216655, 'epochs': 25, 'train_s': 57.83124041557312, 'n_params': 52870, 'passes': 1, 'lat_cpu_ms': 2.6234458799990534, 'lat_gpu_ms': 1.5881684800024232}
-01:41:48 DeepEnsemble {'train_s': 266.907870054245, 'n_params': 264350, 'passes': 1, 'lat_cpu_ms': 12.937973280004371, 'lat_gpu_ms': 7.361924639999415}
-01:43:07 MC-Dropout {'best_val_nll': 1.088552971680959, 'epochs': 27, 'train_s': 56.659212589263916, 'n_params': 52870, 'passes': 50, 'lat_cpu_ms': 117.52934580000328, 'lat_gpu_ms': 49.556795799999236}
-01:49:08 BNN-BBB {'best_val_nll': 1.1204382181167603, 'epochs': 24, 'train_s': 296.68114137649536, 'n_params': 38920, 'passes': 50, 'lat_cpu_ms': 283.50586360000307, 'lat_gpu_ms': 575.3898360999938}
-/content/drive/MyDrive/uq-diabetes/code/uqgluc/dl.py:77: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
-  self.enc = nn.TransformerEncoder(enc, layers); self.head = Head(d, H, K)
-01:50:38 Transformer-MDN {'best_val_nll': 0.8940913379192352, 'epochs': 22, 'train_s': 88.741868019104, 'n_params': 103314, 'passes': 1, 'lat_cpu_ms': 3.6174439400019764, 'lat_gpu_ms': 3.8838411400047335}
-01:50:38 DONE

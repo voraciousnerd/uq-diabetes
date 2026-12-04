@@ -1,4 +1,4 @@
-# Decision log — UQ for T1D glucose forecasting (Thesis 4.3)
+# Decision log — UQ for T1D glucose forecasting (Project 4.3)
 
 Every methodological choice is listed here with its justification.
 **Status:** ✅ = verified by reading the source in this project · 📘 = standard textbook/peer-reviewed result (cited, not re-read here) · ⚠️ = to be verified / revisited with data.
@@ -123,3 +123,8 @@ Overnight results are provisional until reviewed with the user. If something doe
 | ID | Decision | Justification | Status |
 |---|---|---|---|
 | D59 | **Question:** if the data really come from the twin, does our identification procedure find a twin that forecasts as well as the true one? **Data:** for each of the 12 patients, CGM is simulated from the EKF twin with the E12 final parameters as the truth, using that patient's logged inputs, process noise Q, CGM noise R and the same missing samples (seed 1300 + patient index; one replicate). **Fitting:** exactly the E01 v3 EKF procedure (D24, D28, D38, D39), then the D58 continuation. **Primary quantity:** per patient, relative excess CRPS of the fitted twin over the true-parameter twin on the simulated validation part, 30 and 60 min. The v3 procedure **passes** if the median excess is <= 2 % at both horizons; the continued fit is reported alongside. **Also reported (descriptive):** test part; ratios fitted/true for every free parameter; number of patients whose fitted objective stays above the objective at the truth; EKF Jacobian against central differences; basic statistics of the simulated glucose. EKF only. | Recovery of known parameters from simulated data is a standard check of an identification procedure. It tests fitting and filtering code, **not** whether the model equations describe real physiology (the simulator uses the same equations). The fit uses the population prior, which was estimated from the real data behind the truth values, so conditions are favourable. | ⚠️ (2 % is our choice) |
+
+## M. E14 linear baselines (defined 2026-12-04, before any E14 computation; not blind)
+| ID | Decision | Justification | Status |
+|---|---|---|---|
+| D60 | AR, ARX, ridge and RLS on the E01 information set, splits and origins; settings chosen on validation; six primary CRPS tests with Holm correction; "close to deep learning" = mean CRPS within 5 % of the deep ensemble. Full definition: `runs/E14_linear/DEFINITION.md`. | Separates "data-driven beats physiological" from "deep beats simple". The 5 % margin is our own choice. | ⚠️ (awaiting team review) |

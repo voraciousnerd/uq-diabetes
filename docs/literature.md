@@ -1,6 +1,6 @@
 # Χάρτης βιβλιογραφίας
 
-Πηγή: `references/digital-twins-uq-ref.csv` (Zotero export). Η στήλη *Ρόλος* λέει πού χρησιμοποιείται κάθε εργασία στη διπλωματική.
+Πηγή: `docs/references.csv` (Zotero export). Η στήλη *Ρόλος* λέει πού χρησιμοποιείται κάθε εργασία στην εργασία.
 
 
 ## Δεδομένα & benchmarks
@@ -47,3 +47,18 @@
 - Blundell et al. 2015 — Bayes by Backprop.
 - Gibbs & Candès 2021 — Adaptive Conformal Inference.
 - Gneiting & Raftery 2007 — proper scoring rules (CRPS).
+
+## Added 2026-12-04: short targeted reading (not a systematic review)
+
+| Work | What we took from it | How far it was read |
+|---|---|---|
+| Dalla Man et al. 2014, UVA/Padova simulator S2013, doi:10.1177/1932296813514502 | Basal glucose should match the glucose target (about 120 mg/dL in virtual patients); lists physiology our twin lacks | Text read |
+| [Tran et al. 2026, PhysioSeq2Seq](https://arxiv.org/abs/2605.16860) (preprint) | Twin alone worse than repeating the last value; as input to a network it helps a little | Results read |
+| [Blampey & Rahim 2021, HAD-Net](https://arxiv.org/abs/2111.07455) | Physiological model no better than repeating the last value (type 2 diabetes) | Results read |
+| [Bunescu et al. 2013](https://webpages.charlotte.edu/rbunescu/data/ohiot1dm/pubs/ICMLA-2013.pdf) | Generic physiological model alone no better than baseline; helps as features for SVR | Results read |
+| [McShinsky & Marshall 2020](https://ceur-ws.org/Vol-2675/paper2.pdf) | Ridge RMSE close to ours (sanity check) | Results read |
+| Panta & Papaloukas 2026, Diagnostics 16:3908, doi:10.3390/diagnostics16233908 | Linear regression as good as or better than LSTM across data sets, glucose only | Text and main table read |
+| Maqsood et al. 2026, IEEE Access, doi:10.1109/ACCESS.2026.3672553 | Ideas (conformal risk control, physiology as penalty). Numbers **not** used as benchmark: reported p-values are impossible for 12 patients | Text and tables read; code not seen |
+| [Padova: individualised black-box vs white-box models](https://www.research.unipd.it/retrieve/ce76c399-14f4-4963-bc64-cf76392e0578/Individualized_Models_for_Glucose_Prediction_in_Type_1_Diabetes_Comparing_Black-box_Approaches_To_a_Physiological_White-box_One.pdf) | Closest comparison to ours | **Not read** (access refused): obtain |
+| [Zou et al. 2024, Hybrid2 neural ODE](https://arxiv.org/abs/2402.17233) | Possible route for a hybrid | **Not read** |
+
