@@ -31,6 +31,7 @@ For team members and for answering the supervisor's questions. Details and sourc
 | E12 | Was the twin's fitting stopped too early? | Not for the typical person |
 | E13 | Fit data the twin itself produced | Mostly recovers; 2 of 12 diverge, cause unknown |
 | E14 | Linear models | They beat the twin; networks beat them |
+| E15 | Same network without uncertainty output | Slightly less accurate, so uncertainty costs no accuracy |
 | Literature and twin check | What others report; compare with the UVA/Padova model | Weak physiological forecasting is not unusual; our resting glucose is suspicious |
 
 ## 3. Numbers worth remembering
@@ -61,6 +62,10 @@ The RMSE rows pool all forecasts; the CRPS row averages the 12 patients, so do n
 
 **EKF or UKF?** Two ways of handling the non-linear model. UKF was slightly better at 60 minutes.
 
+**Did you try a network without uncertainty?** Yes (E15). A point-forecast LSTM was about 1 % worse in RMSE than the Gaussian LSTM. The difference is small, similar to the variation between random seeds.
+
+**Do the models forecast too low at high glucose?** On average yes, and too high at low glucose; all networks checked behave alike. This is expected when cases are grouped by what actually happened, but it means lows are under-warned.
+
 **What is coverage?** The share of true values falling inside the stated interval. A 95 % interval should contain about 95 %. It must be read with the width.
 
 **Which model is safest for low glucose?** Not settled. There are too few low episodes. There is no evidence that the twin is safer.
@@ -77,10 +82,10 @@ The RMSE rows pool all forecasts; the CRPS row averages the 12 patients, so do n
 - "Digital twins are worse than machine learning."
 - "Deep learning is safer for hypoglycaemia."
 - "The twin's parameters describe the patient's physiology."
-- "We proved that ..." about E09–E11 or E14: they are provisional.
+- "We proved that ..." about E09–E11, E14 or E15: they are provisional.
 
 ## 6. Open items to state openly
-- E09–E11 and E14 have not been reviewed by the team.
+- E09–E11, E14 and E15 have not been reviewed by the team.
 - Several choices in `DECISIONS.md` are marked as unverified.
 - Some references in the report were not re-read (marked in its bibliography).
 - The work so far was done by one team member with an AI assistant. Be ready to say what you checked yourself, and check what your course requires you to declare.

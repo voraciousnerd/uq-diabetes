@@ -61,4 +61,6 @@
 | Maqsood et al. 2026, IEEE Access, doi:10.1109/ACCESS.2026.3672553 | Ideas (conformal risk control, physiology as penalty). Numbers **not** used as benchmark: reported p-values are impossible for 12 patients | Text and tables read; code not seen |
 | [Padova: individualised black-box vs white-box models](https://www.research.unipd.it/retrieve/ce76c399-14f4-4963-bc64-cf76392e0578/Individualized_Models_for_Glucose_Prediction_in_Type_1_Diabetes_Comparing_Black-box_Approaches_To_a_Physiological_White-box_One.pdf) | Closest comparison to ours | **Not read** (access refused): obtain |
 | [Zou et al. 2024, Hybrid2 neural ODE](https://arxiv.org/abs/2402.17233) | Possible route for a hybrid | **Not read** |
-
+| [Tan & McBeth 2026](https://arxiv.org/abs/2603.04955) (preprint, workshop track) | Evidential regression; HUPA-UCM data set. No persistence baseline, no RMSE or CRPS in the tables; very low errors that need explaining | Text and tables read |
+| [Ghimire et al. 2026](https://doi.org/10.3390/make8060145), Mach. Learn. Knowl. Extr. 8:145 | Horizon chosen by predicted uncertainty (OhioT1DM, glucose only). Gain at equal average horizon is small (about 3 %, our interpolation); no significance test | Text and main table read |
+| [HUPA-UCM data set](https://data.mendeley.com/datasets/3hbcscwz44) | 25 people with type 1 diabetes, CC BY 4.0, FreeStyle Libre 2; how 5-min values were obtained is not stated on the page | Description page only; data not downloaded |

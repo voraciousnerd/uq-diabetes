@@ -128,3 +128,8 @@ Overnight results are provisional until reviewed with the user. If something doe
 | ID | Decision | Justification | Status |
 |---|---|---|---|
 | D60 | AR, ARX, ridge and RLS on the E01 information set, splits and origins; settings chosen on validation; six primary CRPS tests with Holm correction; "close to deep learning" = mean CRPS within 5 % of the deep ensemble. Full definition: `runs/E14_linear/DEFINITION.md`. | Separates "data-driven beats physiological" from "deep beats simple". The 5 % margin is our own choice. | ⚠️ (awaiting team review) |
+
+## N. E15 point-forecast network (defined 2026-12-04, before any E15 computation; not blind)
+| ID | Decision | Justification | Status |
+|---|---|---|---|
+| D61 | Same LSTM with squared-error loss vs Gaussian loss, 5 paired seeds, retrained together; 4 primary RMSE tests with Holm correction; "about as accurate" = under 1 % difference. Full definition: `runs/E15_point_lstm/DEFINITION.md`. | Isolates the effect of the uncertainty output on accuracy. The 1 % margin is our own choice. | ⚠️ (awaiting team review) |

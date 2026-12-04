@@ -29,3 +29,4 @@ Each script states its usage at the top. Script names follow the experiment numb
 | E12 | `run_e12.py` (`fit`, `eval`) |
 | E13 | `run_e13.py` (`fit`, `eval`), `run_e13_diag.py`; needs the E12 parameters |
 | E14 | `classical/run_e14.py`; needs the E01 predictions and E09 results |
+| E15 | `run_e15.py`; needs the E01 predictions |

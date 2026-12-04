@@ -46,4 +46,4 @@ run first. The plain maximum-likelihood fits in `runs/E01_baseline/archive_twin_
 and E09 are built from them.
 
 ## Main caveats
-12 patients on OhioT1DM; follow-up experiments (E08 onwards) are not blind; E09-E11 and E14 still await team review; one particular, simple twin was tested.
+12 patients on OhioT1DM; follow-up experiments (E08 onwards) are not blind; E09-E11, E14 and E15 still await team review; one particular, simple twin was tested.
