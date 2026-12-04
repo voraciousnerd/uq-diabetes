@@ -1,0 +1,7 @@
+{
+ "set": "azt1d",
+ "numpy": "2.4.6",
+ "torch": "2.14.1+cu130",
+ "device": "cuda",
+ "moments": 2660
+}

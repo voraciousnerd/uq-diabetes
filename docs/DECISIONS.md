@@ -133,3 +133,8 @@ Overnight results are provisional until reviewed with the user. If something doe
 | ID | Decision | Justification | Status |
 |---|---|---|---|
 | D61 | Same LSTM with squared-error loss vs Gaussian loss, 5 paired seeds, retrained together; 4 primary RMSE tests with Holm correction; "about as accurate" = under 1 % difference. Full definition: `runs/E15_point_lstm/DEFINITION.md`. | Isolates the effect of the uncertainty output on accuracy. The 1 % margin is our own choice. | ⚠️ (awaiting team review) |
+
+## O. E16 response to insulin (frozen 2026-12-04 before the run; OhioT1DM not blind)
+| ID | Decision | Justification | Status |
+|---|---|---|---|
+| D62 | Half vs 1.5x one bolus; wrong = forecast rises > 2.5 mg/dL; pass = at most 5 % wrong; uncertainty called a useful warning at AUROC >= 0.70; AZT1D as confirmation. Full definition: `runs/E16_bolus_response/DEFINITION.md`. | Forecast accuracy does not test behaviour under a changed dose. All three numbers are our own choices. | ⚠️ (awaiting team review) |

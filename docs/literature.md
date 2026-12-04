@@ -64,3 +64,6 @@
 | [Tan & McBeth 2026](https://arxiv.org/abs/2603.04955) (preprint, workshop track) | Evidential regression; HUPA-UCM data set. No persistence baseline, no RMSE or CRPS in the tables; very low errors that need explaining | Text and tables read |
 | [Ghimire et al. 2026](https://doi.org/10.3390/make8060145), Mach. Learn. Knowl. Extr. 8:145 | Horizon chosen by predicted uncertainty (OhioT1DM, glucose only). Gain at equal average horizon is small (about 3 %, our interpolation); no significance test | Text and main table read |
 | [HUPA-UCM data set](https://data.mendeley.com/datasets/3hbcscwz44) | 25 people with type 1 diabetes, CC BY 4.0, FreeStyle Libre 2; how 5-min values were obtained is not stated on the page | Description page only; data not downloaded |
+| [Namazi & Shakeri 2026](https://arxiv.org/abs/2605.00645) | Forecasters can respond wrongly to changed insulin plans (simulator) | Parts of the text read |
+| [Ibrahim et al. 2026](https://doi.org/10.3389/fendo.2026.1958918) | Direction audit on real data; soft monotonicity penalty | Automated summary only |
+| [Rubin-Falcone et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11426357) | Training for control-ready forecasters | Automated summary only |

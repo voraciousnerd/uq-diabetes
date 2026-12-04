@@ -7,7 +7,8 @@ Compares **physiological digital twins with Bayesian filtering** (Bergman + Hovo
 ## Main result so far
 On OhioT1DM, probabilistic deep learning forecasts more accurately than this twin, with narrower intervals at similar
 coverage. A linear model also beats the twin and stays about 11-12 % behind the best network. This concerns one simple
-twin; it is not a verdict on physiological models in general.
+twin; it is not a verdict on physiological models in general. Forecasting better is not the same as being safe
+for dosing: the data-driven models often predict higher glucose after more insulin (E16).
 
 ## Where to start
 | You want | Read |
@@ -46,4 +47,4 @@ run first. The plain maximum-likelihood fits in `runs/E01_baseline/archive_twin_
 and E09 are built from them.
 
 ## Main caveats
-12 patients on OhioT1DM; follow-up experiments (E08 onwards) are not blind; E09-E11, E14 and E15 still await team review; one particular, simple twin was tested.
+12 patients on OhioT1DM; follow-up experiments (E08 onwards) are not blind; E09-E11 and E14-E16 still await team review; one particular, simple twin was tested.

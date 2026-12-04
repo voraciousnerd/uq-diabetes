@@ -1,0 +1,33 @@
+question,model,measure,horizon_min,n,value,subjects,pooled
+Q2a confidently wrong,10 LSTM seeds,share of wrong responses with >=9/10 seeds rising,30,176,0.9829545454545454,,
+Q2a context,10 LSTM seeds,share of all moments wrong (seed mean),30,456,0.38596491228070173,,
+Q2a confidently wrong,10 LSTM seeds,share of wrong responses with >=9/10 seeds rising,60,98,0.8979591836734694,,
+Q2a context,10 LSTM seeds,share of all moments wrong (seed mean),60,456,0.2149122807017544,,
+Q2b warning signal,Deep-ensemble,disagreement,30,456,0.42757335026019533,11.0,0.48273824080867367
+Q2c spread when dose doubled,Deep-ensemble,"disagreement, median ratio x2 / x1",30,456,1.1578344184701705,,
+Q2b warning signal,Deep-ensemble,total spread,30,456,0.48989251349887797,11.0,0.4431401320616288
+Q2c spread when dose doubled,Deep-ensemble,"total spread, median ratio x2 / x1",30,456,1.0487888345381817,,
+Q2b warning signal,Deep-ensemble,disagreement,60,456,0.4940783926328144,7.0,0.5902318122175244
+Q2c spread when dose doubled,Deep-ensemble,"disagreement, median ratio x2 / x1",60,456,1.073590393991585,,
+Q2b warning signal,Deep-ensemble,total spread,60,456,0.4735193126349589,7.0,0.3856247266365359
+Q2c spread when dose doubled,Deep-ensemble,"total spread, median ratio x2 / x1",60,456,1.0410013122254473,,
+Q2b warning signal,MC-dropout,disagreement,30,456,0.48395320815114,10.25,0.5289253333222296
+Q2c spread when dose doubled,MC-dropout,"disagreement, median ratio x2 / x1",30,456,1.0904996660611135,,
+Q2b warning signal,MC-dropout,total spread,30,456,0.5360385081469056,10.25,0.4871887283351044
+Q2c spread when dose doubled,MC-dropout,"total spread, median ratio x2 / x1",30,456,1.0419896367412118,,
+Q2b warning signal,MC-dropout,disagreement,60,456,0.49217215675262094,5.75,0.5095991271377902
+Q2c spread when dose doubled,MC-dropout,"disagreement, median ratio x2 / x1",60,456,1.083801522306903,,
+Q2b warning signal,MC-dropout,total spread,60,456,0.5177773224140043,5.75,0.44174319737050877
+Q2c spread when dose doubled,MC-dropout,"total spread, median ratio x2 / x1",60,456,1.0374252495802714,,
+Q2b warning signal,Bayes-LSTM,disagreement,30,456,0.45927331013155087,12.0,0.48624858358253853
+Q2c spread when dose doubled,Bayes-LSTM,"disagreement, median ratio x2 / x1",30,456,1.07020019714634,,
+Q2b warning signal,Bayes-LSTM,total spread,30,456,0.4301121750013001,12.0,0.4122833726498358
+Q2c spread when dose doubled,Bayes-LSTM,"total spread, median ratio x2 / x1",30,456,1.0393379604965276,,
+Q2b warning signal,Bayes-LSTM,disagreement,60,456,0.5247712726765642,8.333333333333334,0.5398676049483224
+Q2c spread when dose doubled,Bayes-LSTM,"disagreement, median ratio x2 / x1",60,456,1.0410929634361967,,
+Q2b warning signal,Bayes-LSTM,total spread,60,456,0.4433620667891971,8.333333333333334,0.39888488698839847
+Q2c spread when dose doubled,Bayes-LSTM,"total spread, median ratio x2 / x1",60,456,1.0269442965803293,,
+Q2b warning signal,Transformer-MDN,total spread,30,456,0.6478411517958906,10.25,0.5889210824354147
+Q2c spread when dose doubled,Transformer-MDN,"total spread, median ratio x2 / x1",30,456,1.0707300452638102,,
+Q2b warning signal,Transformer-MDN,total spread,60,456,0.7143126191286668,8.75,0.6418203037614774
+Q2c spread when dose doubled,Transformer-MDN,"total spread, median ratio x2 / x1",60,456,1.0779905339765028,,

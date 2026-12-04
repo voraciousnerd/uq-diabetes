@@ -23,5 +23,6 @@ Every run lives in `runs/<id>/` with CSV results and, where applicable, `FINDING
 **Twin versions.** v1 invalid (bug, deleted). v2 = unconstrained ML; its outputs are kept in `runs/<exp>/archive_twin_v2/` as the "no prior" ablation of D38. v3 = MAP with population priors + trust region (current). Progress of all remaining steps: `runs/PIPELINE_v3.log`.
 | E14_linear | Does a linear model match the networks and the twin, and does online adaptation (RLS) help? | Linear models (AR, ARX, ridge, RLS) on the E01 protocol; little data as E09 | D60 | **Done, provisional, not blind** (2026-12-04): `runs/E14_linear/FINDINGS.md` |
 | E15_point_lstm | Does asking a network for uncertainty cost accuracy? | The E01 LSTM with squared-error loss against the Gaussian LSTM, 5 seeds each | D61 | **Done, provisional, not blind** (2026-12-04): `runs/E15_point_lstm/FINDINGS.md` |
+| E16_bolus_response | Do accurate forecasters respond sensibly to insulin, and does uncertainty warn when not? | Change one bolus (or basal) and compare forecasts; OhioT1DM and AZT1D; saved models | D62 | **Done, provisional** (2026-12-04): `runs/E16_bolus_response/FINDINGS.md` |
 
 Statements about progress inside older rows refer to the time they were written. `runs/PIPELINE_v3.log` is now only at the tag.

@@ -23,7 +23,7 @@ Physiological Digital Twins versus Probabilistic Deep Learning}\\[4pt]
 \maketitle
 
 \begin{abstract}
-\noindent A forecast of blood glucose is only safe to act on if it also says how sure it is. We compare two ways of making such forecasts 30 and 60 minutes ahead for people with type~1 diabetes: a \emph{physiological digital twin} (equations of glucose and insulin, tuned to one person and updated by a Kalman filter) and \emph{probabilistic deep learning} (neural networks that output a probability distribution). On 12 people (OhioT1DM data set), deep learning was more accurate (60-min root-mean-square error 30.6--31.5 against 35.1--35.7\,mg/dL) and its uncertainty ranges were narrower at similar reliability. The twin is far smaller (9 fitted numbers against 38\,000--262\,000) and faster. Simple \emph{linear} models also forecast more accurately than the twin, while remaining about 11--12\,\% behind the best network. We found no evidence that the twin is safer when glucose is low. With little or no data from a new person the networks stayed ahead, and the main accuracy result repeated on a second data set (23 people). Neither family was clearly more robust to faulty inputs. Follow-up experiments were not blind and several still need review by the team. We also report what the published work we have read says, where our twin is questionable, and what we propose to do next. This report is written to be readable without prior knowledge of the methods.
+\noindent A forecast of blood glucose is only safe to act on if it also says how sure it is. We compare two ways of making such forecasts 30 and 60 minutes ahead for people with type~1 diabetes: a \emph{physiological digital twin} (equations of glucose and insulin, tuned to one person and updated by a Kalman filter) and \emph{probabilistic deep learning} (neural networks that output a probability distribution). On 12 people (OhioT1DM data set), deep learning was more accurate (60-min root-mean-square error 30.6--31.5 against 35.1--35.7\,mg/dL) and its uncertainty ranges were narrower at similar reliability. The twin is far smaller (9 fitted numbers against 38\,000--262\,000) and faster. Simple \emph{linear} models also forecast more accurately than the twin, while remaining about 11--12\,\% behind the best network. We found no evidence that the twin is safer when glucose is low. With little or no data from a new person the networks stayed ahead, and the main accuracy result repeated on a second data set (23 people). Neither family was clearly more robust to faulty inputs. Follow-up experiments were not blind and several still need review by the team. We also report what the published work we have read says, where our twin is questionable, and what we propose to do next. A final experiment shows that better forecasting does not mean sensible behaviour when the insulin dose is changed: the data-driven models often predict higher glucose after more insulin, and their uncertainty does not warn of it. This report is written to be readable without prior knowledge of the methods.
 \end{abstract}
 
 \tableofcontents
@@ -55,13 +55,14 @@ Which is cheaper per forecast and smaller? & The twin.\\
 Which copes better with a new person? & Deep learning trained on other people.\\
 Which copes better with faulty inputs? & Neither; it depends on the fault.\\
 Does it repeat on other data? & Yes for accuracy (AZT1D, 23 people).\\
-Does asking a network for uncertainty cost accuracy? & No; it helped slightly (E15).\\\bottomrule
+Does asking a network for uncertainty cost accuracy? & No; it helped slightly (E15).\\
+Do accurate models respond sensibly to insulin? & Often not, and their uncertainty does not warn (E16).\\\bottomrule
 \end{tabular}
 \end{center}
 These statements concern \emph{this} twin, which is a simple one. They are not statements about every physiological model.
 
 \subsection{How to read this report}
-Each part has the same pattern: a \textbf{Background} block with the theory (indented; skip it if you know it), then what we did, then the result. Section~\ref{sec:data} covers data, Section~\ref{sec:methods} the models, Section~\ref{sec:eval} how we judge them, Sections~\ref{sec:results}--\ref{sec:twin} the experiments, and Section~\ref{sec:disc} what can and cannot be concluded. A glossary is in Appendix~\ref{app:gloss}. Section~\ref{sec:linear} adds linear models, Section~\ref{sec:lit} published work, and Section~\ref{sec:future} future work. Experiments are labelled E01--E15 and design decisions D1--D61, as in the repository.
+Each part has the same pattern: a \textbf{Background} block with the theory (indented; skip it if you know it), then what we did, then the result. Section~\ref{sec:data} covers data, Section~\ref{sec:methods} the models, Section~\ref{sec:eval} how we judge them, Sections~\ref{sec:results}--\ref{sec:twin} the experiments, and Section~\ref{sec:disc} what can and cannot be concluded. A glossary is in Appendix~\ref{app:gloss}. Section~\ref{sec:linear} adds linear models, Section~\ref{sec:lit} published work, and Section~\ref{sec:future} future work. Experiments are labelled E01--E16 and design decisions D1--D62, as in the repository.
 
 \subsection{How the work unfolded}
 Each step was taken because of a question left open by the one before.
@@ -82,6 +83,7 @@ E12 & Did the twin lose because its fitting stopped early? & Not for the typical
 E13 & Can the fitting recover a twin we know the truth about? & Mostly, with two serious failures\\
 E14 & Is it \emph{deep} learning, or simply data-driven modelling, that beats the twin? & A linear model beats the twin; the networks beat the linear model\\
 E15 & Does the uncertainty output change a network's accuracy? & It does not cost accuracy\\
+E16 & Is a better forecaster safe to ask ``what if the dose were different''? & Not shown, and often wrong in direction\\
 Reading & Is a weak physiological model unusual, and is ours built reasonably? & Not unusual; our resting glucose is suspicious\\\bottomrule
 \end{tabular}
 \end{center}
@@ -578,6 +580,95 @@ Gaussian LSTM & 18.78 & 31.00 & 9.57 & 16.31 & 70 & 116\\\bottomrule
 \end{itemize}
 
 %=====================================================================
+\section{Do accurate models respond sensibly to insulin? (E16)}\label{sec:bolus}
+\subsection{The question}
+Everything before this section asked: \emph{what will glucose be?} A person dosing insulin asks something else: \emph{what will glucose be if I take this much?} The two sound alike but are not.
+\begin{background}{forecasting is not the same as answering ``what if''}
+A forecaster learns what usually follows a situation. A dosing decision asks what would follow if the dose were different. In everyday records insulin is given \emph{because} glucose is high or a meal is coming, so ``more insulin'' can go together with ``higher glucose'' (\emph{confounding}). A model can learn that association and still forecast well, because in the records it is true that glucose often rises just after a bolus.
+\end{background}
+
+\subsection{A medical example}
+\begin{quote}
+\emph{An invented illustration. No such advisor was built or tested, and the numbers are not from any patient.}
+
+A person with type~1 diabetes reads 220\,mg/dL, has not eaten, and considers a correction bolus. An advisory app asks its forecaster for glucose in 30 minutes under two doses. Physiology says the larger dose cannot raise glucose. Suppose the forecaster answers:
+
+\begin{center}
+\begin{tabular}{lcc}\toprule
+Proposed dose & 2 units & 3 units\\\midrule
+Forecast in 30 minutes (mg/dL) & 226 & 232\\\bottomrule
+\end{tabular}
+\end{center}
+
+A rule that picks the dose whose forecast is closer to the target would choose \textbf{less} insulin and leave the person high. The reverse case is more dangerous: if the forecast were \emph{below} target, the same wrong direction would make \textbf{more} insulin look like the way to raise it, increasing the risk of hypoglycaemia. And the app's uncertainty estimate would give no sign that anything is wrong.
+\end{quote}
+
+\subsection{Why it matters}
+\begin{itemize}
+\item Glucose forecasters are proposed for decision support and automated insulin delivery, where the question is exactly ``what if''.
+\item The usual measures did not reveal the problem: accuracy, calibration and the other scores of Sections~\ref{sec:results} and~\ref{sec:point} all looked good.
+\item The natural safeguard, ``do not trust the model when it is unsure'', did not work here: the members of the ensemble mostly agreed.
+\item A study that reports only forecast error cannot tell a model that is useful for warnings from one that is fit to guide doses.
+\end{itemize}
+Other work has already reported wrong insulin responses in data-driven forecasters \cite{namazi2026,ibrahim2026}; we do not claim to have found the problem. Our questions were how our models behave on one protocol, and whether their \emph{uncertainty warns} when the response is wrong.
+
+\subsection{What we did}
+\begin{enumerate}
+\item Took every real bolus of at least 1 unit in the test data.
+\item Kept everything else as recorded and changed \emph{only that dose}: none, half, as logged, one and a half times, double. The ``insulin still on board'' input was recomputed to match.
+\item Asked each model, already trained, for its forecast 30 and 60 minutes ahead, 5 minutes (and, separately, 35 minutes) after the bolus.
+\item Called a response \emph{wrong} if the forecast for 1.5 times the dose was more than 2.5\,mg/dL \emph{higher} than for half the dose.
+\end{enumerate}
+The main group is \emph{correction} boluses, with no meal logged within 30 minutes. A model passes if at most 5\,\% of its responses are wrong. The three numbers (2.5\,mg/dL, 5\,\%, and the 0.70 used below for a useful warning) are our own choices. They were fixed before the run (D62), but after an informal look at OhioT1DM, so only AZT1D is a fresh test.
+
+\subsection{Result 1: the forecasts often move the wrong way}
+\begin{table}[H]\centering\small
+\begin{tabular}{lcccc}\toprule
+ & \multicolumn{2}{c}{OhioT1DM} & \multicolumn{2}{c}{AZT1D}\\
+Share of wrong responses & 30 min & 60 min & 30 min & 60 min\\\midrule
+Deep ensemble & 38\,\% & 27\,\% & 28\,\% & 14\,\%\\
+Gaussian LSTM & 42\,\% & 28\,\% & 32\,\% & 15\,\%\\
+MC-dropout & 36\,\% & 23\,\% & 29\,\% & 13\,\%\\
+Bayesian LSTM & 46\,\% & 27\,\% & 39\,\% & 16\,\%\\
+Transformer-MDN & 60\,\% & 46\,\% & 45\,\% & 31\,\%\\
+Point LSTM & 45\,\% & 33\,\% & 25\,\% & 13\,\%\\
+Ridge & 41\,\% & 0\,\% & 9\,\% & 0\,\%\\
+ARX & 43\,\% & 0\,\% & 10\,\% & 0\,\%\\
+EKF and UKF twins & 0\,\% & 0\,\% & 0\,\% & 0\,\%\\\bottomrule
+\end{tabular}
+\caption{E16, correction boluses, 5 minutes after. Shares are computed per person and then averaged: 280 boluses from 12 people (OhioT1DM), 456 from 18 (AZT1D). \textbf{No data-driven model passed.} The twins cannot be wrong in direction because of how their equations are built.}\label{tab:e16}
+\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{e16_dose_response.png}
+\caption{Average change in the forecast as the dose is changed, relative to the logged dose. Physiology requires the line to fall from left to right. At 30 minutes the data-driven models mostly rise. At 60 minutes the average is mixed: the Transformer turns upwards above the logged dose, while others mostly fall. An average can hide many wrong individual cases.}\label{fig:e16dose}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{e16_response_histograms.png}
+\caption{Every OhioT1DM correction bolus separately. The twin's responses all lie on the correct side. The percentages here pool all boluses, so they differ from Table~\ref{tab:e16}, which averages over people.}\label{fig:e16hist}\end{figure}
+
+\paragraph{How large are the errors?} Modest in size. Among the deep ensemble's wrong responses the typical (median) rise is 5--9\,mg/dL, and one in ten exceeds 11--19\,mg/dL, depending on data set and horizon. All models, the twins included, respond weakly within an hour, since injected insulin acts slowly. The concern is the \emph{direction}, because choosing between doses depends on it.
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{e16_by_model.png}
+\caption{Wrong responses by model and by time since the bolus. The problem is much smaller 35 minutes after the dose, but a dosing decision is made at the start.}\label{fig:e16model}\end{figure}
+
+\subsection{Result 2: uncertainty does not warn}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{e16_uncertainty.png}
+\caption{Left: for each bolus, how many of 10 separately trained LSTMs raise the 30-minute forecast when the dose goes up (any rise). In over a third of boluses all 10 do. Right: how much the ensemble members disagree at the logged dose, for boluses with an acceptable or a wrong response. The two largely overlap.}\label{fig:e16unc}\end{figure}
+\begin{itemize}
+\item \textbf{Confidently wrong.} Where the average of the 10 LSTMs was wrong, 88--98\,\% of the time at least 9 of them raised the forecast.
+\item \textbf{No warning.} The ensemble's disagreement separates wrong from acceptable responses no better than chance (AUROC 0.43--0.56, where 0.5 is guessing). It grows by only 6--16\,\% when the dose is doubled.
+\item This is plausible: members trained on the same records can learn the same wrong association, and their agreement then says nothing about it. Good calibration on ordinary data (Section~\ref{sec:results}) does not cover this case.
+\end{itemize}
+
+\subsection{What this does and does not show}
+\begin{itemize}
+\item It shows that, in our setup, forecasting better did not mean responding sensibly to a changed dose.
+\item It does \textbf{not} show why. The simple association between bolus and later glucose in the training data is weak. Errors are more frequent when glucose was not yet rising at the time of the bolus, which \emph{might} mean the models treat a bolus as announcing a meal; this is untested.
+\item It does \textbf{not} show that anyone would be harmed, nor what the right forecast would have been: the true effect of a different dose is never observed.
+\item It does \textbf{not} show that the twins are safe. Their direction is guaranteed by their equations; the size of their response is unverified.
+\item Some boluses without a logged meal may have covered food.
+\end{itemize}
+
+%=====================================================================
 \section{What published work says}\label{sec:lit}
 This is a short, targeted reading, \textbf{not} a systematic review. ``Read'' means we extracted and read the relevant text.
 \subsection{Physiological models used alone}
@@ -654,35 +745,40 @@ Only one physiological model was tried, so ``the twin loses'' cannot be separate
 %=====================================================================
 \section{Future work}\label{sec:future}
 Nothing in this section has been run. The order is our suggestion. Each item should get a written definition before it is run.
+\subsection{Most important: what a forecaster says about insulin}
+\begin{description}[style=nextline,leftmargin=0.6cm]
+\item[1. A simulator study] \emph{Why:} E16 cannot show the cause or the right size of a response. In a simulator the true effect is known; vary how tightly insulin is tied to meals and high glucose in the training data and see whether wrong responses follow. \emph{Effort:} large.
+\item[2. Repair and re-test] \emph{Why:} a training penalty on wrong directions, or a hybrid with physiology, may fix the direction without losing accuracy. Success: passes the 5\,\% mark and loses at most 1\,\% in RMSE. \emph{Effort:} moderate.
+\end{description}
 \subsection{First: understand the twin}
 \begin{description}[style=nextline,leftmargin=0.6cm]
-\item[1. Hybrid: the twin's forecast as an extra input to Ridge]
+\item[3. Hybrid: the twin's forecast as an extra input to Ridge]
 \emph{Why:} the most direct test of whether physiology carries information that past values do not. Published work found its gains this way. \emph{Reading the result:} if the hybrid beats Ridge, the twin is useful as a feature; if not, it adds nothing for forecasting in this setup. \emph{Effort:} small.
-\item[2. A physiological resting glucose]
+\item[4. A physiological resting glucose]
 \emph{Why:} fitted values of 174--293\,mg/dL are suspicious and the prior inherits them. Fix $G_b$, or centre its prior on a defensible value. \emph{Reading:} if forecasts improve, the fit was the problem; if they worsen, the high $G_b$ is compensating for something missing. \emph{Effort:} moderate (refitting 12 twins).
-\item[3. Stability and identifiability checks]
+\item[5. Stability and identifiability checks]
 \emph{Why:} twins diverged in E09 and E13 and nothing detects it. Use several starting points, profile the likelihood, and reject unstable fits. \emph{Reading:} shows which parameters the data can determine at all. \emph{Effort:} moderate; fits take about 20 minutes per patient and start.
-\item[4. Add missing physiology, one piece at a time]
-\emph{Why:} the sensor delay first, then the low-glucose insulin effect (after item 2). Adding one piece at a time shows which one matters. \emph{Effort:} moderate.
-\item[5. A second physiological model]
+\item[6. Add missing physiology, one piece at a time]
+\emph{Why:} the sensor delay first, then the low-glucose insulin effect (after the resting-glucose item). Adding one piece at a time shows which one matters. \emph{Effort:} moderate.
+\item[7. A second physiological model]
 \emph{Why:} without it ``this twin loses'' cannot be separated from ``physiological twins lose''. ReplayBG's model \cite{cappon2023} is a candidate. \emph{Effort:} large.
 \end{description}
 \subsection{Second: better uncertainty, especially for low glucose}
 \begin{description}[style=nextline,leftmargin=0.6cm]
-\item[6. Intervals that change with the situation for linear models] (quantile regression with conformal calibration). \emph{Why:} the constant spread is the clearest weakness of Ridge. \emph{Effort:} small.
-\item[7. Controlling a clinical risk for lows] (conformal risk control). \emph{Why:} coverage on average does not say how many dangerous lows are missed. \emph{Effort:} moderate. Needs more low episodes than OhioT1DM offers.
-\item[8. Confirm the alarm lead from E08b on new data.] \emph{Why:} it was defined after seeing results, so it is only a lead.
+\item[8. Intervals that change with the situation for linear models] (quantile regression with conformal calibration). \emph{Why:} the constant spread is the clearest weakness of Ridge. \emph{Effort:} small.
+\item[9. Controlling a clinical risk for lows] (conformal risk control). \emph{Why:} coverage on average does not say how many dangerous lows are missed. \emph{Effort:} moderate. Needs more low episodes than OhioT1DM offers.
+\item[10. Confirm the alarm lead from E08b on new data.] \emph{Why:} it was defined after seeing results, so it is only a lead.
 \end{description}
 \subsection{Also second: ideas from recent papers}
 \begin{description}[style=nextline,leftmargin=0.6cm]
-\item[9. Horizon chosen by uncertainty] \cite{ghimire2026}. \emph{Why:} it turns uncertainty into a decision, and in E08 the networks' spread picked out large errors better than the rate of change did. Use one network that predicts all horizons. Compare against a fixed horizon, a random assignment with the same mix, and a rate-of-change rule, all at the same average horizon; judge on whole low episodes, warning time and false alarms per day. \emph{Effort:} moderate.
-\item[10. Evidential regression] \cite{tan2026}. \emph{Why:} a method we have not tried, with uncertainty in one pass. How well it separates the two kinds of uncertainty has been questioned and should be checked. \emph{Effort:} small to moderate.
+\item[11. Horizon chosen by uncertainty] \cite{ghimire2026}. \emph{Why:} it turns uncertainty into a decision, and in E08 the networks' spread picked out large errors better than the rate of change did. Use one network that predicts all horizons. Compare against a fixed horizon, a random assignment with the same mix, and a rate-of-change rule, all at the same average horizon; judge on whole low episodes, warning time and false alarms per day. \emph{Effort:} moderate.
+\item[12. Evidential regression] \cite{tan2026}. \emph{Why:} a method we have not tried, with uncertainty in one pass. How well it separates the two kinds of uncertainty has been questioned and should be checked. \emph{Effort:} small to moderate.
 \end{description}
 \subsection{Third: signal-processing methods}
 \begin{description}[style=nextline,leftmargin=0.6cm]
-\item[11. Sparse estimation of unlogged meals.] Meals are rare events, so an $\ell_1$ penalty fits the problem. \emph{Why:} unlogged meals are a known source of error. It uses only past data, so a meal shows only after glucose responds. Check the existing literature on meal detection first.
-\item[12. Detecting when the filter is surprised] (change detection on innovations, or switching between filters). \emph{Why:} the innovations are not white, so there is structure to react to.
-\item[13. Sparse ARX] (lasso, elastic net). \emph{Why:} shows which past values matter. Low cost, mainly interpretive.
+\item[13. Sparse estimation of unlogged meals.] Meals are rare events, so an $\ell_1$ penalty fits the problem. \emph{Why:} unlogged meals are a known source of error. It uses only past data, so a meal shows only after glucose responds. Check the existing literature on meal detection first.
+\item[14. Detecting when the filter is surprised] (change detection on innovations, or switching between filters). \emph{Why:} the innovations are not white, so there is structure to react to.
+\item[15. Sparse ARX] (lasso, elastic net). \emph{Why:} shows which past values matter. Low cost, mainly interpretive.
 \end{description}
 \subsection{Throughout}
 Run the linear models on AZT1D. Keep one data set untouched until the end for a blind confirmation. HUPA-UCM (25 people, CC~BY~4.0) is a candidate; first check, without running any model, how its 5-minute values were obtained, since interpolation could leak future information, and how many days each person has. Do a proper literature review before any claim of novelty.
@@ -695,7 +791,7 @@ Fitting the full UVA/Padova model to one person (many parameters, little informa
 \item Is a resting glucose of 174--293\,mg/dL defensible? How should it be constrained?
 \item Is the main question still ``twins against deep learning'', or ``what does physiology add to a data-driven forecaster''?
 \item Which warning time and false-alarm burden would be clinically meaningful?
-\item Do the provisional experiments (E09--E11, E14, E15) and the choices marked unverified in the decision log hold up?
+\item Do the provisional experiments (E09--E11, E14--E16) and the choices marked unverified in the decision log hold up?
 \end{enumerate}
 
 %=====================================================================
@@ -728,10 +824,10 @@ Fitting the full UVA/Padova model to one person (many parameters, little informa
 \end{table}
 
 \section{Decision log in brief}
-D1--D10: data and protocol. D11--D19: models. D20--D23: evaluation. D24--D28 and D35--D39: twin fitting and numerical safeguards. D29--D34: network design. D40--D48: alarms. D49--D53: new patients. D54--D55: faulty inputs. D56--D57: AZT1D. D58--D59: twin checks. D60: linear baselines. D61: point-forecast network. The full log, with a justification and verification status for each, is in the repository.
+D1--D10: data and protocol. D11--D19: models. D20--D23: evaluation. D24--D28 and D35--D39: twin fitting and numerical safeguards. D29--D34: network design. D40--D48: alarms. D49--D53: new patients. D54--D55: faulty inputs. D56--D57: AZT1D. D58--D59: twin checks. D60: linear baselines. D61: point-forecast network. D62: insulin response. The full log, with a justification and verification status for each, is in the repository.
 
 \section{Reproducibility}
-The repository holds the code, the aggregate results of every experiment, logs, the decision log, the experiment registry and the notebook that drove the runs. It holds no patient data, per-sample predictions or trained weights. The figures and tables of E01--E07 are generated from saved result files by one script; the tables of E08--E15 were copied by hand from the result files. Run logs and other intermediate files are kept outside the main branch (git tag \texttt{full-history}).
+The repository holds the code, the aggregate results of every experiment, logs, the decision log, the experiment registry and the notebook that drove the runs. It holds no patient data, per-sample predictions or trained weights. The figures and tables of E01--E07 are generated from saved result files by one script, and the E16 figures by a second; the tables of E08--E16 were copied by hand from the result files. Run logs and other intermediate files are kept outside the main branch (git tag \texttt{full-history}).
 
 \begin{thebibliography}{99}\small
 \bibitem{marling2020} C.~Marling and R.~Bunescu. The OhioT1DM dataset for blood glucose level prediction: update 2020. 2020.$^\dagger$
@@ -766,6 +862,8 @@ The repository holds the code, the aggregate results of every experiment, logs, 
 \bibitem{maqsood2026} S.~Maqsood et al. Trustworthy glucose forecasting with physiology-constrained neural dynamics, conformal risk control, and risk-sensitive reinforcement learning. \emph{IEEE Access}, 14, 2026.$^\dagger$
 \bibitem{tan2026} H.~S. Tan and R.~McBeth. Uncertainty quantification in neural network-based glucose prediction for diabetes. arXiv:2603.04955, 2026.$^\dagger$
 \bibitem{ghimire2026} S.~Ghimire, T.~Celik, M.~Gerdes, C.~W. Omlin. Looking ahead when it is safe: an uncertainty-aware paradigm for blood glucose prediction with dynamic horizon control. \emph{Mach. Learn. Knowl. Extr.}, 8:145, 2026.$^\dagger$
+\bibitem{namazi2026} A.~Namazi and H.~Shakeri. From prediction to practice: a task-aware evaluation framework for blood glucose forecasting. arXiv:2605.00645, 2026.$^\dagger$
+\bibitem{ibrahim2026} A.~Ibrahim et al. Forecasting accuracy is not enough: safety-oriented evaluation of neural digital twins prior to in-silico insulin and carbohydrate intervention in type 1 diabetes. \emph{Front. Endocrinol.}, 17, 2026.$^\ddagger$
 \end{thebibliography}
 \noindent{\footnotesize $^\dagger$ Read during the project. $^\ddagger$ Seen only through its database record or a search summary. The other references are standard sources cited as recorded in the decision log and were not re-read; check them and complete the bibliographic details before external submission.}
 

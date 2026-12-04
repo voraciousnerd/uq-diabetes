@@ -8,7 +8,8 @@ For team members and for answering the supervisor's questions. Details and sourc
 > deep learning. On OhioT1DM (12 people) the networks were more accurate and gave narrower intervals at similar
 > coverage. The accuracy result repeated on AZT1D. A linear model also beats our twin, and stays about 11–12 %
 > behind the best network. So the open question is no longer only "twins or deep learning" but why this twin is
-> weak, and whether physiology adds information to a data-driven model.
+> weak, and whether physiology adds information to a data-driven model. A final check shows that forecasting better
+> is not the same as being safe for dosing: data-driven models often predict higher glucose after more insulin.
 
 ## 2. The story, step by step
 | Step | In plain words | If asked "so what?" |
@@ -32,6 +33,7 @@ For team members and for answering the supervisor's questions. Details and sourc
 | E13 | Fit data the twin itself produced | Mostly recovers; 2 of 12 diverge, cause unknown |
 | E14 | Linear models | They beat the twin; networks beat them |
 | E15 | Same network without uncertainty output | Slightly less accurate, so uncertainty costs no accuracy |
+| E16 | Change the insulin dose and see how forecasts move | Data-driven models often move the wrong way, confidently |
 | Literature and twin check | What others report; compare with the UVA/Padova model | Weak physiological forecasting is not unusual; our resting glucose is suspicious |
 
 ## 3. Numbers worth remembering
@@ -66,6 +68,10 @@ The RMSE rows pool all forecasts; the CRPS row averages the 12 patients, so do n
 
 **Do the models forecast too low at high glucose?** On average yes, and too high at low glucose; all networks checked behave alike. This is expected when cases are grouped by what actually happened, but it means lows are under-warned.
 
+**So are the networks safe for dosing?** We cannot say they are; the evidence points the other way. After a correction bolus, 14-38 % of the deep ensemble's responses to more insulin went the wrong way (two data sets), and ensemble disagreement did not warn (E16). This has been reported by others too.
+
+**Then are the twins safe?** Not shown. Their direction is fixed by their equations; the size of their response is unverified.
+
 **What is coverage?** The share of true values falling inside the stated interval. A 95 % interval should contain about 95 %. It must be read with the width.
 
 **Which model is safest for low glucose?** Not settled. There are too few low episodes. There is no evidence that the twin is safer.
@@ -82,10 +88,11 @@ The RMSE rows pool all forecasts; the CRPS row averages the 12 patients, so do n
 - "Digital twins are worse than machine learning."
 - "Deep learning is safer for hypoglycaemia."
 - "The twin's parameters describe the patient's physiology."
-- "We proved that ..." about E09–E11, E14 or E15: they are provisional.
+- "We discovered that networks get insulin wrong" (others reported it first), or "we showed it is caused by confounding".
+- "We proved that ..." about E09–E11 or E14–E16: they are provisional.
 
 ## 6. Open items to state openly
-- E09–E11, E14 and E15 have not been reviewed by the team.
+- E09–E11 and E14–E16 have not been reviewed by the team.
 - Several choices in `DECISIONS.md` are marked as unverified.
 - Some references in the report were not re-read (marked in its bibliography).
 - The work so far was done by one team member with an AI assistant. Be ready to say what you checked yourself, and check what your course requires you to declare.
