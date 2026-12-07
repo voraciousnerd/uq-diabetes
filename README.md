@@ -14,6 +14,7 @@ for dosing: the data-driven models often predict higher glucose after more insul
 | You want | Read |
 |---|---|
 | The whole project, explained for a newcomer, with future work | [`report/report.pdf`](report/report.pdf) |
+| The experiments grouped by goal | [`runs/README.md`](runs/README.md) |
 | The list of experiments | [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) |
 | Why each choice was made | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 | The details of one experiment | `runs/<experiment>/FINDINGS.md` |
