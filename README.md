@@ -13,8 +13,7 @@ for dosing: the data-driven models often predict higher glucose after more insul
 ## Where to start
 | You want | Read |
 |---|---|
-| To prepare for a meeting (summary, likely questions) | [`docs/PROGRESS_QA.md`](docs/PROGRESS_QA.md) |
-| The whole project, explained for a newcomer, with future work | [`report/paper.pdf`](report/paper.pdf) |
+| The whole project, explained for a newcomer, with future work | [`report/report.pdf`](report/report.pdf) |
 | The list of experiments | [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) |
 | Why each choice was made | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 | The details of one experiment | `runs/<experiment>/FINDINGS.md` |
@@ -23,8 +22,8 @@ for dosing: the data-driven models often predict higher glucose after more insul
 
 ## Layout
 ```
-report/      the report (paper.tex, paper.pdf), its tables and figures, and make_figs.py (E01-E07)
-docs/        meeting guide, experiment registry, decision log, literature, reference list
+report/      report.pdf; its LaTeX source, figures, tables and figure scripts are in report/src/
+docs/        experiment registry, decision log, literature, reference list
 code/        all code that produced the results; shared modules in code/uqgluc/
 runs/        results per experiment: findings, CSV tables, fitted parameters
 notebooks/   Colab notebook that drove E01-E07 (historical record)

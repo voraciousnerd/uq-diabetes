@@ -1,4 +1,4 @@
-"""Builds the figures and LaTeX tables of the paper-style report from the saved CSV/JSON results in ../runs.
+"""Builds the figures and LaTeX tables of the paper-style report from the saved CSV/JSON results in ../../runs.
 Nothing is recomputed: this script only reads results files (aggregate metrics, fitted twin parameters) and plots/formats them."""
 import json
 from pathlib import Path
@@ -7,7 +7,7 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
-R = Path(__file__).resolve().parent.parent / "runs"; OUT = Path(__file__).resolve().parent; FIG = OUT / "figs"; FIG.mkdir(exist_ok=True)
+R = Path(__file__).resolve().parents[2] / "runs"; OUT = Path(__file__).resolve().parent; FIG = OUT / "figs"; FIG.mkdir(exist_ok=True)
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 150, "savefig.bbox": "tight"})
 COL = {"Persistence": "#8c8c8c", "EKF": "#d95f02", "UKF": "#f0a35e", "LSTM-Gauss": "#1b6ca8", "MC-Dropout": "#5aa9e6",
        "DeepEnsemble": "#0b3c5d", "BNN-BBB": "#7b6fb0", "Transformer-MDN": "#2a9d8f"}

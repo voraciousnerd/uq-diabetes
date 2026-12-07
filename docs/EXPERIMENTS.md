@@ -1,7 +1,7 @@
 # Experiment registry
 
 Each experiment answers one research question (RQ) and ablates one decision (Dxx in DECISIONS.md).
-Every run lives in `runs/<id>/` with CSV results and, where applicable, `FINDINGS.md` (run logs are at the git tag `full-history`). The overall account is `report/paper.pdf`.
+Every run lives in `runs/<id>/` with CSV results and, where applicable, `FINDINGS.md` (run logs are at the git tag `full-history`). The overall account is `report/report.pdf`.
 
 | ID | Question | What changes vs E01 | Decision tested | Status |
 |---|---|---|---|---|
