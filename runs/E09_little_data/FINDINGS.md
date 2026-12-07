@@ -1,6 +1,6 @@
 # Findings — E09_little_data (little data and new patients; decisions D49–D52)
 
-*Written 2026-12-02 (overnight run, PROVISIONAL until reviewed). Leave-one-patient-out over 12 patients, official test files, same origins as E01. From `09_*.csv`. Not blind: E01 results had been seen. Only the 4 tests in §1 are primary.*
+*Written 2026-12-02 (overnight run). Leave-one-patient-out over 12 patients, official test files, same origins as E01. From `09_*.csv`. Not blind: E01 results had been seen. Only the 4 tests in §1 are primary.*
 
 ## 1. Primary tests (CRPS, Wilcoxon over 12 patients, Holm)
 | k (days of own data) | horizon | comparison | median difference EKF − DL | EKF better in | p (Holm) |
@@ -34,9 +34,9 @@ Exploratory readings (no multiplicity correction):
 4 of the 48 fitted twins (k > 0) produced unusable forecasts on **all** test origins: patient 570 with k = 3, 7, 14 and patient 584 with k = 7 (predictions up to about 10^6 mg/dL). 3 more produced a single out-of-range forecast (`09_twin_divergence.csv`). Full-data fits and priors-only twins are unaffected. These are kept in the results as they are. Possible cause (hypothesis, not tested): a small p1 together with a reference basal taken from a short window lets the effective glucose clearance p1 + X become negative, so the model grows without bound.
 
 ## 4. Twin check (D53)
-At 60 min the EKF with k = 14 is worse than with k = 0 in **6 of 12** patients. The trigger was "more than 6", so the diagnosis step is **not triggered**. This is a borderline outcome, and §3 and the weak benefit of fitting (§2) are reasons to look anyway; that is left to the user to decide.
+At 60 min the EKF with k = 14 is worse than with k = 0 in **6 of 12** patients. The trigger was "more than 6", so the diagnosis step is **not triggered**. This is a borderline outcome, and §3 and the weak benefit of fitting (§2) are reasons to look anyway; this was not done as part of E09.
 
 ## 5. Deviations and limitations
-* D51 (update) was added during the run: one k-day window (patient 596, k = 3) had an empty hold-out; its fine-tuned LSTM was regenerated. To be confirmed by the user.
+* D51 (update) was added during the run: one k-day window (patient 596, k = 3) had an empty hold-out; its fine-tuned LSTM was regenerated.
 * Network hyper-parameters and history length were chosen earlier with all 12 patients; single training seed per arm; EKF only (no UKF).
 * k days end where the fit split ends, so about 9 days separate them from the test period.

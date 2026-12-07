@@ -1,6 +1,6 @@
 # E16: do accurate forecasters respond sensibly to insulin? (definition)
 
-Frozen 2026-12-04, **before any run under it**, with the user's go-ahead (revised to ask whether uncertainty warns of wrong responses).
+Frozen 2026-12-04, **before any run under it** (revised to ask whether uncertainty warns of wrong responses).
 
 ## What is already known to us (so this is not blind)
 An unofficial probe on the **OhioT1DM test** boluses (no dose vs double dose; one saved version of most networks) showed

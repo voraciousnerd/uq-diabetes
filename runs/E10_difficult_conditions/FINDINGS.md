@@ -1,8 +1,8 @@
 # Findings — E10_difficult_conditions (damaged test inputs; decisions D54–D55)
 
-*Written 2026-12-02 (PROVISIONAL until reviewed). 12 patients, E01 test origins, targets unchanged, no retraining or refitting. EKF = E01 v3 parameters; networks = E03 saved weights; each model compared with ITS OWN clean-input results. From `10_*.csv`.*
+*Written 2026-12-02. 12 patients, E01 test origins, targets unchanged, no retraining or refitting. EKF = E01 v3 parameters; networks = E03 saved weights; each model compared with ITS OWN clean-input results. From `10_*.csv`.*
 
-**Rule change:** the pre-set check "saved weights reproduce E01 within 0.15 mg/dL" failed (single LSTM and Transformer up to 0.39; ensemble 0.04; EKF and persistence exact). The user approved continuing with own-clean baselines, before any damaged condition was run (D54 update 2).
+**Rule change:** the pre-set check "saved weights reproduce E01 within 0.15 mg/dL" failed (single LSTM and Transformer up to 0.39; ensemble 0.04; EKF and persistence exact). It was decided to continue with own-clean baselines, before any damaged condition was run (D54 update 2).
 
 ## 1. Primary tests: relative increase of CRPS, EKF vs deep ensemble
 | condition | horizon | EKF | ensemble | EKF degrades less in | p (Holm) |

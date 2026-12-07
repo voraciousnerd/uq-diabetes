@@ -15,7 +15,7 @@
 
 \title{\textbf{Uncertainty Estimation in Glucose Forecasting for Type~1 Diabetes:\\
 Physiological Digital Twins versus Probabilistic Deep Learning}\\[4pt]
-\large Project 4.3 --- progress report, working draft for team review}
+\large Project 4.3}
 \author{}
 \date{4 December 2026}
 
@@ -23,7 +23,7 @@ Physiological Digital Twins versus Probabilistic Deep Learning}\\[4pt]
 \maketitle
 
 \begin{abstract}
-\noindent A forecast of blood glucose is only safe to act on if it also says how sure it is. We compare two ways of making such forecasts 30 and 60 minutes ahead for people with type~1 diabetes: a \emph{physiological digital twin} (equations of glucose and insulin, tuned to one person and updated by a Kalman filter) and \emph{probabilistic deep learning} (neural networks that output a probability distribution). On 12 people (OhioT1DM data set), deep learning was more accurate (60-min root-mean-square error 30.6--31.5 against 35.1--35.7\,mg/dL) and its uncertainty ranges were narrower at similar reliability. The twin is far smaller (9 fitted numbers against 38\,000--262\,000) and faster. Simple \emph{linear} models also forecast more accurately than the twin, while remaining about 11--12\,\% behind the best network. We found no evidence that the twin is safer when glucose is low. With little or no data from a new person the networks stayed ahead, and the main accuracy result repeated on a second data set (23 people). Neither family was clearly more robust to faulty inputs. Follow-up experiments were not blind and several still need review by the team. We also report what the published work we have read says, where our twin is questionable, and what we propose to do next. A final experiment shows that better forecasting does not mean sensible behaviour when the insulin dose is changed: the data-driven models often predict higher glucose after more insulin, and their uncertainty does not warn of it. This report is written to be readable without prior knowledge of the methods.
+\noindent A forecast of blood glucose is only safe to act on if it also says how sure it is. We compare two ways of making such forecasts 30 and 60 minutes ahead for people with type~1 diabetes: a \emph{physiological digital twin} (equations of glucose and insulin, tuned to one person and updated by a Kalman filter) and \emph{probabilistic deep learning} (neural networks that output a probability distribution). On 12 people (OhioT1DM data set), deep learning was more accurate (60-min root-mean-square error 30.6--31.5 against 35.1--35.7\,mg/dL) and its uncertainty ranges were narrower at similar reliability. The twin is far smaller (9 fitted numbers against 38\,000--262\,000) and faster. Simple \emph{linear} models also forecast more accurately than the twin, while remaining about 11--12\,\% behind the best network. We found no evidence that the twin is safer when glucose is low. With little or no data from a new person the networks stayed ahead, and the main accuracy result repeated on a second data set (23 people). Neither family was clearly more robust to faulty inputs. Follow-up experiments were not blind. We also report what the published work we have read says, where our twin is questionable, and what we propose to do next. A final experiment shows that better forecasting does not mean sensible behaviour when the insulin dose is changed: the data-driven models often predict higher glucose after more insulin, and their uncertainty does not warn of it. This report is written to be readable without prior knowledge of the methods.
 \end{abstract}
 
 \tableofcontents
@@ -335,7 +335,7 @@ All models are thousands of times faster than the 5-minute sensor interval, so n
 
 %=====================================================================
 \section{Follow-up experiments (E08--E11)}\label{sec:follow}
-These were designed after the results above were known. E09--E11 are \textbf{provisional} until the team has reviewed them. Only the tests named as primary are corrected for multiple comparisons; everything else is exploratory.
+These were designed after the results above were known. Only the tests named as primary are corrected for multiple comparisons; everything else is exploratory.
 
 \subsection{E08 --- Hypoglycaemia alarms}
 \begin{background}{from forecasts to alarms}
@@ -446,7 +446,7 @@ Fitting on the next reading only, without the 30- and 60-minute terms, changes a
 \begin{background}{convergence}
 An optimiser has \emph{converged} when further searching no longer improves the result. If it instead stops because it used up its allowance, the answer may be far from the best.
 \end{background}
-A review showed that every EKF and UKF fit in E01 had used exactly its maximum number of evaluations. This could have handicapped the twin. Before running anything we wrote down the test (D58): continue each EKF fit from where it stopped until a further round gains almost nothing, and call the handicap real if the typical (median) validation CRPS improves by 2\,\% or more.
+A check showed that every EKF and UKF fit in E01 had used exactly its maximum number of evaluations. This could have handicapped the twin. Before running anything we wrote down the test (D58): continue each EKF fit from where it stopped until a further round gains almost nothing, and call the handicap real if the typical (median) validation CRPS improves by 2\,\% or more.
 
 \begin{table}[H]\centering\small
 \begin{tabular}{llcccc}\toprule
@@ -521,7 +521,7 @@ Loss of glucose through the kidneys when high & High glucose\\\bottomrule
 The low-glucose correction depends on $G_b$, so $G_b$ should be settled first. The authors also note that the simulator was accepted for single-meal scenarios only and has no parameters that change over time, so multi-meal simulations would not be realistic. Our twin's parameters are constant too, while our data are weeks of daily life.
 
 \subsection{Other possible handicaps, not tested}
-The networks receive the time of day and the twin does not. The three time constants are the same for everyone, and no other physiological model was compared with ours. A physiologist or a colleague with experience in these models should review these choices.
+The networks receive the time of day and the twin does not. The three time constants are the same for everyone, and no other physiological model was compared with ours. These choices have not been checked by a specialist in these models.
 
 %=====================================================================
 \section{Linear models (E14)}\label{sec:linear}
@@ -732,8 +732,8 @@ A linear model forecasts better than this twin & Tested; not blind; one data set
 Networks forecast better than Ridge regression & Consistent (12 of 12); one data set\\
 Physiological twins in general forecast poorly & \textbf{Not shown}\\
 Why this twin falls behind & \textbf{Unknown}\\
-Population learning beats the twin for new users & Provisional; not blind\\
-Neither is clearly more robust & Provisional; simple simulated faults\\
+Population learning beats the twin for new users & Not blind\\
+Neither is clearly more robust & Not blind; simple simulated faults\\
 Networks give earlier hypoglycaemia warnings & A lead only: defined after seeing results\\
 The twin is safer, or not, for low glucose & Not settled: no evidence it is safer; too few episodes\\\bottomrule
 \end{tabular}

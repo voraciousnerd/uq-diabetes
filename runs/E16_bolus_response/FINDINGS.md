@@ -1,7 +1,7 @@
 # E16: response to insulin, and whether uncertainty warns of wrong responses (findings)
 
 Run on Colab (GPU) on 2026-12-04. Definition: `DEFINITION.md`, frozen before the run. Code: `code/run_e16.py`.
-**Provisional** (awaiting review). OhioT1DM is **not blind**; AZT1D had not been probed; the uncertainty questions were new.
+OhioT1DM is **not blind**; AZT1D had not been probed; the uncertainty questions were new.
 
 **Change during the run.** The first OhioT1DM run stopped at its twin check: UKF forecasts differed from the saved E01 ones
 by up to 0.07 mg/dL. The unchanged E01 filter, rerun on the same machine, differed by up to 0.23, so the cause is the

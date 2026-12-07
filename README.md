@@ -45,5 +45,7 @@ Trained weights and per-sample predictions are not versioned, so later experimen
 run first. The plain maximum-likelihood fits in `runs/E01_baseline/archive_twin_v2/` are **needed**: the twin priors
 and E09 are built from them.
 
-## Main caveats
-12 patients on OhioT1DM; follow-up experiments (E08 onwards) are not blind; E09-E11 and E14-E16 still await team review; one particular, simple twin was tested.
+## Limitations
+- **Small sample:** the main results come from 12 people (OhioT1DM).
+- **Follow-up experiments are exploratory:** from E08 onwards, they were designed after some earlier results had been seen.
+- **One twin:** a single, simple physiological model was tested, so the results do not apply to physiological models in general.

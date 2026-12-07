@@ -1,7 +1,7 @@
 # E15: point-forecast LSTM against the Gaussian LSTM (findings)
 
 Run on Colab (GPU) on 2026-12-04, about 4 minutes. Definition: `DEFINITION.md`, written before the run.
-**Provisional** (awaiting review) and **not blind**. Code: `code/run_e15.py`.
+**Not blind**. Code: `code/run_e15.py`.
 
 **Change during the run:** the first attempt stopped at its own check, before any training, because the script ordered
 the patients differently from E01. It was changed to E01's order. No result had been produced.

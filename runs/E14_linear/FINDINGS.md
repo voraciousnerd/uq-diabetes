@@ -1,7 +1,7 @@
 # E14: linear baselines and RLS (findings)
 
 Run on Colab (2 CPUs) on 2026-12-04, about 51 minutes. Definition: `DEFINITION.md`, written before the run.
-**Provisional** (awaiting review) and **not blind**. Code: `code/classical/run_e14.py`.
+**Not blind**. Code: `code/classical/run_e14.py`.
 
 ## 1. Full data (mean per-patient values, native distributions, mg/dL)
 | Model | CRPS 30 | CRPS 60 | RMSE 30 | RMSE 60 | 95 % width 60 | 95 % coverage 60 |

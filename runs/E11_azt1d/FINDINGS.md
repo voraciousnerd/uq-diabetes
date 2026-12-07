@@ -1,6 +1,6 @@
 # Findings — E11_azt1d (external test on a second dataset; decisions D56–D57)
 
-*Written 2026-12-03 (PROVISIONAL until reviewed). AZT1D: 25 subjects, 23 kept (10 and 23 excluded by D57). Test = last 10 days of each person (2240–2848 forecast origins). From `11_*.csv`. Not blind: all OhioT1DM results had been seen, and subject A02 was scored alone as a sanity check before the full run. Only the tests in §1 are primary.*
+*Written 2026-12-03. AZT1D: 25 subjects, 23 kept (10 and 23 excluded by D57). Test = last 10 days of each person (2240–2848 forecast origins). From `11_*.csv`. Not blind: all OhioT1DM results had been seen, and subject A02 was scored alone as a sanity check before the full run. Only the tests in §1 are primary.*
 
 ## 1. Primary tests (CRPS, Wilcoxon over subjects, Holm within each set)
 Median difference = median over subjects of (EKF − network); positive means the network is better.
