@@ -31,5 +31,5 @@ Worst-patient coverage and interval width (60 min, 95 %):
 * **Twins vs DL after calibration:** after CP the twin and DL hypo coverages are equal within noise; the EKF's native hypo over-coverage (0.982) reflects its wider native intervals (158 vs 118 mg/dL for the ensemble), not better uncertainty.
 * **30 min:** hypo coverage is ≥ 0.92 for all variants (lowest: ACI γ=0.005 with the UKF, 0.923); the only native deficit is the Transformer-MDN (0.837 → 0.952–0.965 after CP or ACI).
 
-## Recommendation (for the thesis discussion)
+## Recommendation
 Use **pooled split conformal** as the default post-hoc calibration; add **ACI with γ ≤ 0.005** when worst-patient (individual) coverage is the objective, accepting lower coverage in rare hypoglycaemia; do not use γ = 0.02 here. Neither scheme replaces model-specific hypoglycaemia validation.

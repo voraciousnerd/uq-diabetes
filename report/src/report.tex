@@ -273,7 +273,7 @@ We report the number of parameters, the time to produce one forecast on one proc
 \begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{fig4_paired.png}
 \caption{Per-patient RMSE of the twins against the deep ensemble. Above the diagonal means the twin is worse.}\label{fig:paired}\end{figure}
 
-\paragraph{Uncertainty.} All probabilistic models are close to 95\,\% coverage (networks 0.936--0.953, twins 0.960--0.964), but the twins need 30--45\,\% wider intervals to get there, and their CRPS, NLL and calibration error are worse. The \emph{reliability curves} in Figure~\ref{fig:rel} plot, for each stated probability, how often the truth actually fell below it; a calibrated model follows the diagonal. The twins fall below it in part of the range at 60 minutes, which suggests their forecasts tend to be too low. We have not investigated this.
+\paragraph{Uncertainty.} All probabilistic models are close to 95\,\% coverage (networks 0.936--0.953, twins 0.960--0.964), but the twins need 25--45\,\% wider intervals to get there, and their CRPS, NLL and calibration error are worse. The \emph{reliability curves} in Figure~\ref{fig:rel} plot, for each stated probability, how often the truth actually fell below it; a calibrated model follows the diagonal. The twins fall below it in part of the range at 60 minutes, which suggests their forecasts tend to be too low. We have not investigated this.
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{e01_reliability.png}
 \caption{Reliability curves, 30 and 60 min. On the dashed diagonal is perfect.}\label{fig:rel}\end{figure}
@@ -823,7 +823,7 @@ Fitting the full UVA/Padova model to one person (many parameters, little informa
 D1--D10: data and protocol. D11--D19: models. D20--D23: evaluation. D24--D28 and D35--D39: twin fitting and numerical safeguards. D29--D34: network design. D40--D48: alarms. D49--D53: new patients. D54--D55: faulty inputs. D56--D57: AZT1D. D58--D59: twin checks. D60: linear baselines. D61: point-forecast network. D62: insulin response. The full log, with a justification and verification status for each, is in the repository.
 
 \section{Reproducibility}
-The repository holds the code, the aggregate results of every experiment, the decision log, the experiment registry and the notebook that drove the runs. It holds no patient data, per-sample predictions or trained weights. The figures and tables of E01--E07 are generated from saved result files by one script, and the E16 figures by a second; the tables of E08--E16 were copied by hand from the result files. Run logs and other intermediate files are kept outside the main branch (git tag \texttt{full-history}).
+The repository holds the code, the aggregate results of every experiment, the decision log, the experiment registry and the notebook that drove the runs. It holds no patient data, per-sample predictions or trained weights. The figures and tables of E01--E07 are generated from saved result files by one script (the E01 reliability and coverage-width figures by the E01 evaluation script), and the E16 figures by a second; the tables of E08--E16 were copied by hand from the result files. Run logs and other intermediate files are kept outside the main branch (git tag \texttt{full-history}).
 
 \begin{thebibliography}{99}\small
 \bibitem{marling2020} C.~Marling and R.~Bunescu. The OhioT1DM dataset for blood glucose level prediction: update 2020. 2020.$^\dagger$

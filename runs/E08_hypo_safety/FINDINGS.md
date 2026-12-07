@@ -30,7 +30,7 @@ For **raising an alarm before an episode**, none of the forecasters is clearly b
 | UKF (prob) | 0.81 / 0.83 / 10 min | 0.35 / 0.48 / 20 min |
 
 * The persistence model gives exactly the same alarms as the current-CGM rule.
-* The models warn **earlier** (at 60 min, median 30–35 min for the DL models vs 10 min) but at 60 min detect **fewer** episodes. D42 counts any warning inside the window, however short, so it rewards late alarms; a clinically more useful comparison would require a minimum warning time. That analysis was **not** pre-defined and has not been run.
+* The models warn **earlier** (at 60 min, median 30–35 min for the DL models vs 10 min) but at 60 min detect **fewer** episodes. D42 counts any warning inside the window, however short, so it rewards late alarms; a clinically more useful comparison would require a minimum warning time. That analysis was **not** pre-defined; it was run afterwards as E08b (§7).
 * The alarm score uses the forecast at exactly t+H (D43). An episode "somewhere within 60 min" is a different quantity from "low at t+60"; this probably handicaps all forecasters at 60 min (interpretation, not tested).
 * Fixed p ≥ 0.5 is far too conservative (sensitivity 0.14–0.54). p ≥ 0.2 gives sensitivity ≥ 0.86 at about 1–3 FA/day for the forecasters other than persistence.
 * Lockout 0 or 60 min changes the numbers but not the picture (`08_alarms.csv`).

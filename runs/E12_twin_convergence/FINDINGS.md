@@ -33,7 +33,7 @@ So the early stop did cost some patients accuracy. It does not explain the typic
 * A round that gains nothing is not a proof of convergence; some stopping rounds (e.g. 575 round 2, 596 round 1) used all 2000 evaluations.
 * EKF on OhioT1DM only. The UKF and the twin fits in E05, E09 and E11, which also often hit their limits, were not re-checked.
 * Not blind (E01 test results were known). The 0.001 and 2 % thresholds are our choices.
-* Other possible handicaps are untested: no time-of-day input, high fitted basal glucose in several patients, model structure. No simulated-data recovery test yet.
+* Other possible handicaps are untested: no time-of-day input, high fitted basal glucose in several patients, model structure. A simulated-data recovery test was run afterwards as E13.
 
 ## Consequence
 Existing results are kept unchanged. Under D58 nothing is redone.

@@ -57,6 +57,10 @@ comparisons and should not be relied on.
 - **Size:** responses are small for every model, including the twins (about 1 mg/dL per unit or less within 60 min).
 - **Accuracy on the same moments** is similar across models (OhioT1DM RMSE 24-26 at 30 min; repeat-last-value 32).
 
+## Not run
+Part 2 of the definition (repairing the response) was not run, although its condition was met; it is listed as
+future work in the report. Part 3 was future work by definition.
+
 ## What this does not show
 The true effect of a different dose, which is never observed. That any model is safe: a correct direction says nothing about
 size or about dose choice. The cause. AZT1D is an automated-delivery cohort with different logging, and some boluses

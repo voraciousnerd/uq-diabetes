@@ -1,22 +1,16 @@
-# OhioT1DM is distributed under a Data Use Agreement: NEVER commit it
+# Patient data: OhioT1DM is under a Data Use Agreement. NEVER commit data or per-sample outputs.
 OhioT1DM/
 data/
-*.xml
 synthetic_ohio/
-# python
+*.xml
+*.zip
+# per-sample predictions and trained weights (kept on Drive; per-sample targets are patient data)
+*.npz
+*.pt
+# outputs of the superseded local prototype
+results/
+# Python
 __pycache__/
 *.egg-info/
 .ipynb_checkpoints/
 .venv/
-# large run artefacts (keep the summary CSV/figures)
-results/**/*.npz
-results/**/*.pt
-results/smoke/
-results/*.log
-# model weights / per-sample predictions / archives (kept on Drive; per-sample targets are OhioT1DM data)
-*.npz
-*.pt
-*.zip
-# superseded local-prototype outputs
-results/
-notebooks/01_uq_ohio_colab.ipynb
