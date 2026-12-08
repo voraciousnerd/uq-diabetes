@@ -1,12 +1,12 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.2cm]{geometry}
+\usepackage[margin=2.1cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage{amsmath,graphicx,booktabs,caption,float,microtype,array,enumitem,url}
+\usepackage{amsmath,graphicx,booktabs,caption,float,microtype,array,enumitem,url,multicol}
 \usepackage[hidelinks]{hyperref}
 \captionsetup{font=small,labelfont=bf}
-\setlist{itemsep=2pt,topsep=3pt}
-\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt}
+\setlength{\parskip}{3pt}
 \setlength{\parindent}{0pt}
 \graphicspath{{figs/}}
 % the three parts of every step
@@ -29,6 +29,16 @@
 
 \textbf{Layout.} Each step gives the setup, why it was chosen, and what we found. D-numbers refer to \texttt{docs/DECISIONS.md}, E-numbers to \texttt{runs/}. Experiments E08 to E16 are \emph{not blind}: they were designed after main test results had been seen. This includes E10 and E15, which appear early below. Their definitions were written before each run unless stated.
 
+\textbf{Models assessed (14 forecasters).} The first three groups are the main comparison; the last two answer later questions.
+\begin{itemize}
+\item \textbf{Baseline:} persistence (glucose stays where it is).
+\item \textbf{Physiological twin:} one model with two filters, EKF and UKF.
+\item \textbf{Probabilistic networks:} Gaussian LSTM, MC-dropout, deep ensemble, Bayesian LSTM, Transformer with mixture output.
+\item \textbf{Point network:} LSTM giving a single number (E15).
+\item \textbf{Linear models:} AR, ARX, Ridge (one for all, or one per person), recursive least squares (E14).
+\end{itemize}
+Calibration on top: split conformal and adaptive conformal inference.
+
 %=====================================================================
 \section{Data and protocol}
 \setup OhioT1DM \cite{marling2020}: 12 people on insulin pumps, CGM every 5 minutes, insulin and self-reported meals. Official train and test file per person; the training file is split chronologically into 80\,\% fit and 20\,\% validation. The first hour of each test file is not scored. Horizons: 30 and 60 minutes. All models are scored at the same 28\,126 origins.
@@ -47,8 +57,6 @@ Person as the unit of replication (D22) & Readings of one person are strongly co
 \textbf{Metrics.} RMSE and MAE; CRPS (main score of the whole distribution, in mg/dL) and NLL, both proper scores \cite{gneiting2007}; PICP and MPIW (coverage and width of intervals); calibration error \cite{kuleshov2018}; for lows, Brier score and AUROC of $P(G<70)$. Glycaemic ranges follow the consensus \cite{battelino2019}. For mixtures, CRPS is computed in closed form \cite{grimit2006}.
 
 %=====================================================================
-\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{fig1_design.png}
-\caption{Study design.}\end{figure}
 \section{Models}
 \subsection{Digital twin}
 \setup Bergman minimal model \cite{bergman1979} with two-compartment insulin and meal absorption \cite{hovorka2004} and a sensor-offset state (7 states):
@@ -128,17 +136,13 @@ Transformer-MDN & 18.8 & 30.8 & 16.1 & 0.936 & 109\\\bottomrule
 \item Below 70\,mg/dL (765 targets at 60 min) the twins are not better at predicting events. The Transformer ranks risk best (Brier, AUROC) but under-covers (0.81).
 \end{itemize}
 
-\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{fig2_accuracy.png}
+\begin{figure}[H]\centering\includegraphics[width=0.72\textwidth]{fig2_accuracy.png}
 \caption{Accuracy per model with patient-level 95\,\% bootstrap intervals. Twins (orange) lie between persistence and the networks.}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{e01_coverage_width.png}
-\caption{Coverage against interval width (circle: as trained; square: split conformal; triangle: ACI). Narrower at equal coverage is better.}\end{figure}
 \subsection{E04 --- Conformal calibration}
 \setup Calibration set pooled or per person; ACI step $\gamma\in\{0.001, 0.005, 0.02\}$.
 \why Average coverage can hide failures in the dangerous range.
 \found Pooled split conformal restores coverage below 70 (Transformer 0.81 to 0.95). Per-person calibration helps lows a little more for most models but worsens the worst person overall; ACI evens out people but mostly gives lower coverage on lows than pooled calibration. Too few readings below 54 to conclude.
 
-\begin{figure}[H]\centering\includegraphics[width=0.9\textwidth]{fig11_conformal.png}
-\caption{Coverage below 70\,mg/dL by calibration scheme (axis starts at 0.78).}\end{figure}
 \subsection{E07 --- Cost}
 \setup Parameters and time per forecast on one processor thread.
 \why A forecast must fit within the 5-minute sensor cycle.
@@ -195,7 +199,7 @@ Transformer-MDN & 18.8 & 30.8 & 16.1 & 0.936 & 109\\\bottomrule
 \why To test the multi-step terms of D24.
 \found Accuracy changes little and not significantly (60-min RMSE 36.8 against 35.7) but parameters change a lot ($G_b$ 293 against 140 for one person). Individual parameters should not be over-interpreted.
 
-\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{fig7_identifiability.png}
+\begin{figure}[H]\centering\includegraphics[width=0.8\textwidth]{fig7_identifiability.png}
 \caption{Fitted twin parameters per person. Crosses: without priors; circles: with priors.}\end{figure}
 \subsection{E12 --- Did fitting stop too early?}
 \setup Continue each EKF fit until a round gains almost nothing; supported if median validation CRPS improves by at least 2\,\% (D58).
@@ -242,9 +246,9 @@ EKF and UKF twins & 0\,\% & 0\,\% & 0\,\% & 0\,\%\\\bottomrule
 \item The true effect of another dose is never observed, so harm is not shown.
 \end{itemize}
 
-\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{e16_dose_response.png}
+\begin{figure}[H]\centering\includegraphics[width=0.66\textwidth]{e16_dose_response.png}
 \caption{Average forecast change as the dose is changed. Physiology requires a falling line.}\end{figure}
-\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{e16_uncertainty.png}
+\begin{figure}[H]\centering\includegraphics[width=0.66\textwidth]{e16_uncertainty.png}
 \caption{Left: how many of 10 LSTMs raise the 30-minute forecast when the dose goes up (any rise). Right: ensemble disagreement for acceptable and wrong responses; the two overlap.}\end{figure}
 
 %=====================================================================
@@ -266,7 +270,9 @@ Physiological twins in general forecast poorly & Not shown\\\bottomrule
 
 \textbf{Next steps} (none run): (1) simulator study of the insulin response, where the true effect is known; (2) repair the networks' response and re-test; (3) the twin's forecast as an input to Ridge; (4) physiological resting glucose, stability checks and a second physiological model; (5) a data set kept untouched for blind confirmation.
 
-\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\begin{multicols}{2}[\section*{References}]
+\renewcommand{\section}[2]{}
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{0pt}
 \bibitem{marling2020} C.~Marling and R.~Bunescu. The OhioT1DM dataset for blood glucose level prediction: update 2020. 2020.$^\dagger$
 \bibitem{glucobench} R.~Sergazinov et al. GlucoBench: curated list of continuous glucose monitoring datasets with prediction benchmarks. 2024.$^\dagger$
 \bibitem{holm1979} S.~Holm. A simple sequentially rejective multiple test procedure. \emph{Scand. J. Stat.}, 1979.
@@ -294,5 +300,6 @@ Physiological twins in general forecast poorly & Not shown\\\bottomrule
 \bibitem{namazi2026} A.~Namazi and H.~Shakeri. From prediction to practice: a task-aware evaluation framework for blood glucose forecasting. arXiv:2605.00645, 2026.$^\dagger$
 \bibitem{ibrahim2026} A.~Ibrahim et al. Forecasting accuracy is not enough: safety-oriented evaluation of neural digital twins prior to in-silico insulin and carbohydrate intervention in type 1 diabetes. \emph{Front. Endocrinol.}, 17, 2026.$^\ddagger$
 \end{thebibliography}
+\end{multicols}
 {\footnotesize $^\dagger$ Read during the project (some only in part). $^\ddagger$ Seen only through a database record or summary. Unmarked: standard sources, cited without re-reading. The full report (\texttt{report/report.pdf}) has the theory, figures and further literature.}
 \end{document}
