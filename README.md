@@ -2,23 +2,12 @@
 
 Compares **physiological digital twins with Bayesian filtering** (Bergman + Hovorka model, EKF and UKF, fitted per patient) with **probabilistic deep learning** (Gaussian LSTM, MC-dropout, deep ensemble, Bayesian LSTM, Transformer-MDN, with conformal calibration), and with linear baselines, on accuracy, quality of the uncertainty and cost.
 
-## Main result so far
+## Results (so far)
 On OhioT1DM, probabilistic deep learning forecasts more accurately than this twin, with narrower intervals at similar
 coverage. A linear model also beats the twin and stays about 11-12 % behind the best network. This concerns one simple
 twin; it is not a verdict on physiological models in general. Forecasting better is not the same as being safe
 for dosing: the data-driven models often predict higher glucose after more insulin (E16).
 
-## Where to start
-| You want | Read |
-|---|---|
-| The whole project, including background, with future work | [`report/report.pdf`](report/report.pdf) |
-| A short technical summary of every step | [`report/summary.pdf`](report/summary.pdf) |
-| The experiments grouped by goal | [`runs/README.md`](runs/README.md) |
-| The list of experiments | [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) |
-| Why each choice was made | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
-| The details of one experiment | `runs/<experiment>/FINDINGS.md` |
-| Related literature | [`docs/literature.md`](docs/literature.md) |
-| What each script does | [`code/README.md`](code/README.md) |
 
 ## Layout
 ```
