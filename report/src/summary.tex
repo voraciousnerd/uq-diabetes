@@ -361,7 +361,7 @@ EKF and UKF twins & 0\,\% & 0\,\% & 0\,\% & 0\,\%\\\bottomrule
 \begin{itemize}
 \item Prendin et al.\ \cite{prendin2023}: two LSTMs on one OhioT1DM person (588) had almost equal RMSE, but SHAP showed that only one had learnt that insulin lowers glucose. Only that one gave useful correction doses in a replay simulation.
 \item Their remedy was to give the network insulin and carbohydrates on board in place of the raw doses. Our networks receive the on-board values \emph{together with} the raw doses and still often respond wrongly. The two studies differ too much to say why; testing this is a concrete next step.
-\item Rodriguez-Almeida et al.\ \cite{rodriguez2025} combine uncertainty estimates and interpretability in one Transformer; in the parts we read we found no check of the direction of the insulin response.
+\item Annuzzi et al.\ \cite{annuzzi2024}: SHAP on feed-forward networks predicting glucose after meals (15 people used, closed-loop pumps, detailed food records). At 60 min a larger bolus lowered the prediction and more carbohydrate raised it; the direction plots shown are for one person. No uncertainty estimates. Their setting (meal moments only, rich meal information) differs from our correction boluses.
 \end{itemize}
 
 \begin{figure}[H]\centering\includegraphics[width=0.66\textwidth]{e16_dose_response.png}
@@ -430,7 +430,7 @@ Physiological twins in general forecast poorly & Not shown\\\bottomrule
 \bibitem{dallaman2014} C.~Dalla Man et al. The UVA/PADOVA type 1 diabetes simulator: new features. \emph{J. Diabetes Sci. Technol.}, 8(1):26--34, 2014.$^\dagger$
 \bibitem{battelino2023} T.~Battelino et al. Continuous glucose monitoring and metrics for clinical trials: an international consensus statement. \emph{Lancet Diabetes Endocrinol.}, 11:42--57, 2023.
 \bibitem{prendin2023} F.~Prendin, J.~Pavan, G.~Cappon, S.~Del Favero, G.~Sparacino, A.~Facchinetti. The importance of interpreting machine learning models for blood glucose prediction in diabetes: an analysis using SHAP. \emph{Sci. Rep.}, 13:16865, 2023.$^\dagger$
-\bibitem{rodriguez2025} A.~J. Rodriguez-Almeida et al. Incorporating uncertainty estimation and interpretability in personalized glucose prediction using the Temporal Fusion Transformer. \emph{Sensors}, 25(15):4647, 2025.$^\dagger$
+\bibitem{annuzzi2024} G.~Annuzzi et al. Exploring nutritional influence on blood glucose forecasting for type 1 diabetes using explainable AI. \emph{IEEE J. Biomed. Health Inform.}, doi:10.1109/JBHI.2023.3348334 (author's accepted version).$^\dagger$
 \bibitem{namazi2026} A.~Namazi and H.~Shakeri. From prediction to practice: a task-aware evaluation framework for blood glucose forecasting. arXiv:2605.00645, 2026.$^\dagger$
 \bibitem{ibrahim2026} A.~Ibrahim et al. Forecasting accuracy is not enough: safety-oriented evaluation of neural digital twins prior to in-silico insulin and carbohydrate intervention in type 1 diabetes. \emph{Front. Endocrinol.}, 17, 2026.$^\ddagger$
 \end{thebibliography}
