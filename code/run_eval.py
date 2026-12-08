@@ -138,3 +138,4 @@ for ax, n in zip(np.atleast_1d(axs), show):
     ax.axhline(70, c="r", lw=.6); ax.axhline(180, c="orange", lw=.6); ax.set_title(f"{n}: 60-min forecast, 95% PI, patient {pid0}", fontsize=9)
 plt.tight_layout(); plt.savefig(FIG / "06_example_forecasts.png", dpi=130); plt.close()
 print("DONE")
+

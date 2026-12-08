@@ -33,3 +33,4 @@ cols = ["n_episodes", "scorable_30", "scorable_60", "monitored_days"]
 print(res.pivot_table(index="pid", columns=["threshold", "split"], values="n_episodes", aggfunc="sum").to_string())
 print(res.groupby(["threshold", "split"])[cols].sum().round(1).to_string())
 print("DONE")
+

@@ -53,3 +53,4 @@ def _selftest():
     assert on.tolist() == [0] and og[7]                                                 # short gap does not
     assert scorable(np.array([10]), np.array([4]), 6).tolist() == [True]
     assert scorable(np.array([10]), np.array([3, 10]), 6).tolist() == [False]
+

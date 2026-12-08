@@ -215,3 +215,4 @@ def sci(v):
 tex(pd.DataFrame(pr), ["pid", "p1", "SI", "c", "Gb", "qG", "qQ", "fit"], [str, lambda v: f"{v:.4f}", lambda v: f"{v:.3f}", f2, f0, sci, sci, f1], "tab_twin.tex",
     header=["Patient", "$p_1$ (1/min)", "SI ($10^{-3}$)", "$c$", "$G_b$ (mg/dL)", "$q_G$", "$q_Q$", "Fit time (min)"])
 print("figures:", sorted(p.name for p in FIG.glob("*.png"))); print("tables:", sorted(p.name for p in OUT.glob("tab_*.tex")))
+

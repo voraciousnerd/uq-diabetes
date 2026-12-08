@@ -56,3 +56,4 @@ A possible reason, **not tested**: the gut compartments are not allowed to go be
 
 ## Questions for later
 Why do 584 and 588 diverge? Should identification include a stability check? Is clipping inside the model acceptable?
+

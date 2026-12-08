@@ -27,3 +27,4 @@ res = pd.DataFrame(rows)
 res.to_csv(OUT / "13_divergence.csv", index=False)
 print(res[res.share_impossible > 0].to_string(index=False))
 print("DIAG DONE")
+

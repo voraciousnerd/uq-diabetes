@@ -1,3 +1,4 @@
 horizon_min,median_rel_improvement_val,improved_in,supported,median_rel_improvement_test,new_beats_ensemble_test,new_beats_lstm_test
 30,0.0017731969163235315,9,False,0.006154698975366123,0,0
 60,0.0023757844316804498,8,False,0.003968254968288604,0,0
+

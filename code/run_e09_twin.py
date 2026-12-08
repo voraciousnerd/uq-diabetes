@@ -100,3 +100,4 @@ if __name__ == "__main__":
             jobs.append(delayed(one)(P[q], k, np.array([V2[r] for r in sorted(P) if r != q]), test_o, OUT))
     Parallel(n_jobs=A.n_jobs)(jobs)
     print("DONE", flush=True)
+

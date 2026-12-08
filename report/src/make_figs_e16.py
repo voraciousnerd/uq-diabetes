@@ -138,3 +138,4 @@ fig.suptitle("Share of wrong responses; dashed line: the 5 % pass mark", fontsiz
 fig.tight_layout(); fig.savefig(OUT / "e16_by_model.png"); plt.close(fig)
 print(pd.DataFrame(stats).round(3).to_string(index=False))
 print("figures:", sorted(p.name for p in OUT.glob("e16_*.png")))
+

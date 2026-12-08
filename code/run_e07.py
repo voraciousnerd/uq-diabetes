@@ -61,3 +61,4 @@ for name, g in tw.groupby("model"):
                      gpu_ms=None, step_ms=float(g.step_ms.median()), forecast_ms=float(g.forecast_ms.median())))
 pd.DataFrame(rows).to_csv(OUT / "07_latency.csv", index=False); tw.to_csv(OUT / "07_twin_latency_per_patient.csv", index=False)
 print(pd.DataFrame(rows).to_string()); print("DONE")
+

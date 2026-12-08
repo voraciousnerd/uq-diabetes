@@ -1631,3 +1631,4 @@ level,horizon_min,model,rule,budget,pid,detected,n_episodes,false_alarms,days
 54,60,CurrentCGM,current,1.0,588,0,0,0,9.302083333333334
 54,60,CurrentCGM,current,1.0,591,1,1,16,9.159722222222221
 54,60,CurrentCGM,current,1.0,596,0,0,8,8.48263888888889
+

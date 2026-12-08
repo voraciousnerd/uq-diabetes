@@ -623,3 +623,4 @@ horizon_min,metric,model_a,model_b,median_diff,a_better_in,p_value
 60,IS95,Transformer-MDN-seed1,Transformer-MDN-seed2,-1.2756150897919554,8,0.9697265625
 60,IS95,Transformer-MDN-seed1,Transformer-MDN-seed3,0.2335026649121943,6,0.791015625
 60,IS95,Transformer-MDN-seed2,Transformer-MDN-seed3,0.11340868432793627,6,0.90966796875
+

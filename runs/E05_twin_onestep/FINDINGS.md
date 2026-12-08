@@ -11,3 +11,4 @@
 * **Not statistically distinguishable with 12 patients:** E01 is better in 8/12 (RMSE) and 9/12 (CRPS, NLL) patients at 60 min; Wilcoxon p = 0.15 (RMSE), 0.077 (CRPS), 0.077 (NLL); at 30 min p = 0.34 / 0.11 / 0.47. D24 is therefore supported in direction, not conclusively.
 * The two objectives lead to **noticeably different parameters for several patients** (Gb of patient 584: 293 vs 140 mg/dL; carb gain c of 559: 2.8 vs 1.6, of 588: 3.6 vs 1.2; SI of 584: 6·10⁻⁴ vs 2.3·10⁻³) while giving similar accuracy: further evidence that the Bergman/Hovorka parameters are only weakly identified from free-living CGM data, even with the v3 priors (see FINDINGS of E01 §0 and DECISIONS D38).
 * Because the forecast metrics are almost insensitive to these parameter differences, parameter values should not be interpreted physiologically at the individual level without additional information (e.g. clinical ISF / carb ratio).
+

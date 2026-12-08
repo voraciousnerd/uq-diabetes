@@ -31,3 +31,4 @@ for j, h in enumerate(D.HORIZONS):
 df = pd.DataFrame(rows); df.to_csv(ROOT / "E02_future_inputs/02_meal_subset.csv", index=False)
 piv = df.pivot_table(index=["horizon_min", "subset", "model"], columns="run", values=["RMSE", "CRPS", "mean_sd"])
 print(piv.round(2).to_string()); print("DONE")
+

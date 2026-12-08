@@ -151,3 +151,4 @@ def paired_wilcoxon(a, b):
 def score(y, w, mu, sd, intervals=None):
     ps = per_sample(y, w, mu, sd)
     return aggregate(ps, None, intervals), ps["pit"]
+

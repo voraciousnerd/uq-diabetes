@@ -138,3 +138,4 @@ for hm in (30, 60):
     for m in ("rel_CRPS", "CRPS", "PICP95"):
         log(f"--- {m} {hm} min"); log(g.pivot(index="model", columns="condition", values=m).round(3).to_string())
 log("DONE")
+

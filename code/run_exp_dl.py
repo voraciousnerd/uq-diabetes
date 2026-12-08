@@ -100,3 +100,4 @@ elif EXP.startswith("E06"):
         m, i = trained(f"bnn_s{1200+s}", lambda: M.BayesLSTM(C, H), 1200 + s, True); save(f"BNN-BBB-seed{s}", m, M.predict(m, Xva, 50), M.predict(m, Xte, 50), i, 50)
         m, i = trained(f"tfm_s{1300+s}", lambda: M.TransformerMDN(C, H, K=3, L=L), 1300 + s); save(f"Transformer-MDN-seed{s}", m, M.predict(m, Xva), M.predict(m, Xte), i)
 log("DONE")
+

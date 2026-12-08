@@ -18836,3 +18836,4 @@ horizon_min,min_warning_min,model,rule,sensitivity,fa_per_day
 60,30,Transformer-MDN,mean,0.6909090909090909,2.9490151461281373
 60,30,Transformer-MDN,mean,0.6909090909090909,2.9694944179762497
 60,30,Transformer-MDN,mean,0.6909090909090909,2.9899736898243616
+

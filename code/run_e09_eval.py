@@ -68,3 +68,4 @@ else:
     print(res[res.horizon_min == 60].pivot_table(index="arm", columns="k", values="CRPS").round(2).to_string())
     print(res[res.horizon_min == 30].pivot_table(index="arm", columns="k", values="CRPS").round(2).to_string())
 print("DONE")
+

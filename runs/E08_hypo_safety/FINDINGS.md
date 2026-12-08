@@ -81,3 +81,4 @@ Episode sensitivity at the 1 false alarm/day validation budget (probability rule
 * **The absolute level is modest:** at 1 FA/day and ≥ 15 min warning, only about half of the episodes (30 min) and at best about 70 % (60 min, Transformer-MDN) are caught.
 * At 2 FA/day and W = 15 the differences from current CGM are small (current 0.64–0.70, models 0.64–0.82); at W = 30 current CGM falls to 0.33 and models reach 0.53–0.71.
 * Limitation: this definition was introduced because of what E08 showed and favours earlier warners by construction; a confirmation on other data would be needed.
+

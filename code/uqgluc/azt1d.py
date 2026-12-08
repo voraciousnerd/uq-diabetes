@@ -50,3 +50,4 @@ def load_all(root):
                    key=lambda f: int(f.stem.split()[-1]))
     out = [load_one(f) for f in files]
     return [p for p, _ in out if p is not None], pd.DataFrame([a for _, a in out])
+

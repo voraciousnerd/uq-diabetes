@@ -223,3 +223,4 @@ def latency_ms(model, x1, passes=1, train_mode=False, device="cpu", reps=50):
 
 def n_params(model):
     return int(sum(p.numel() for p in model.parameters()))
+

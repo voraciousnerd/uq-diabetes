@@ -87,3 +87,4 @@ if __name__ == "__main__":
     print(f"{len(todo)} patients to process; args={vars(A)}", flush=True)
     Parallel(n_jobs=A.n_jobs, verbose=0)(delayed(one)(p) for p in todo)
     print("DONE", flush=True)
+

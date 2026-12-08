@@ -33,3 +33,4 @@ Worst-patient coverage and interval width (60 min, 95 %):
 
 ## Recommendation
 Use **pooled split conformal** as the default post-hoc calibration; add **ACI with γ ≤ 0.005** when worst-patient (individual) coverage is the objective, accepting lower coverage in rare hypoglycaemia; do not use γ = 0.02 here. Neither scheme replaces model-specific hypoglycaemia validation.
+

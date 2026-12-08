@@ -65,3 +65,4 @@ future work in the report. Part 3 was future work by definition.
 The true effect of a different dose, which is never observed. That any model is safe: a correct direction says nothing about
 size or about dose choice. The cause. AZT1D is an automated-delivery cohort with different logging, and some boluses
 without a logged meal may have covered food. Twelve and eighteen people.
+

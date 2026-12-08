@@ -138,3 +138,4 @@ If something does not fit these definitions, that step stops and is reported.
 | ID | Decision | Justification | Status |
 |---|---|---|---|
 | D62 | Half vs 1.5x one bolus; wrong = forecast rises > 2.5 mg/dL; pass = at most 5 % wrong; uncertainty called a useful warning at AUROC >= 0.70; AZT1D as confirmation. Full definition: `runs/E16_bolus_response/DEFINITION.md`. | Forecast accuracy does not test behaviour under a changed dose. All three numbers are our own choices. | ⚠️ |
+

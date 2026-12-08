@@ -82,3 +82,4 @@ save("BNN-BBB", M.predict(m, Xva, 50), M.predict(m, Xte, 50), info, m, 50, False
 m, info = M.train(M.TransformerMDN(Xtr.shape[-1], H, K=3, L=L), Xtr, Ytr, Xva, Yva, seed=300)
 save("Transformer-MDN", M.predict(m, Xva), M.predict(m, Xte), info, m, 1, False)
 log("DONE")
+

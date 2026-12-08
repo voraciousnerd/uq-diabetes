@@ -37,3 +37,4 @@ step E06        $R/E06_seeds/logs/run_exp_dl.log       python -u run_exp_dl.py $
 step E06_eval   $R/E06_seeds/logs/run_eval.log         python -u run_eval.py $DATA $R/E06_seeds
 step E07_rerun  $R/E07_latency/logs/run_e07.log        python -u run_e07.py $DATA $R
 echo "$(date -u '+%F %T') ===== pipeline_v3 DONE =====" >> $PL
+

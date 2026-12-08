@@ -223,3 +223,4 @@ horizon_min,metric,model_a,model_b,median_diff,a_better_in,p_value
 60,IS95,LSTM-Gauss,MC-Dropout,-1.1786185567640928,8,0.30126953125
 60,IS95,LSTM-Gauss,Transformer-MDN,-0.1475265286016878,6,1.0
 60,IS95,MC-Dropout,Transformer-MDN,0.4497528883833013,6,0.5185546875
+

@@ -24,3 +24,4 @@ Every run lives in `runs/<id>/` with CSV results and, where applicable, `FINDING
 | E16_bolus_response | Do accurate forecasters respond sensibly to insulin, and does uncertainty warn when not? | Change one bolus (or basal) and compare forecasts; OhioT1DM and AZT1D; saved models | D62 | **Done** (2026-12-04): `runs/E16_bolus_response/FINDINGS.md`. Part 1 only; the repair (Part 2) was not run |
 
 **Twin versions.** v1 invalid (bug, deleted). v2 = unconstrained ML; its fitted parameters are kept in `runs/E01_baseline/archive_twin_v2/` as the "no prior" ablation of D38 and as the source of the priors (D38, D50). v3 = MAP with population priors + trust region, used in every experiment.
+

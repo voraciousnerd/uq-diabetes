@@ -50,3 +50,4 @@ Pooled over 765 test targets below 70 mg/dL from all 12 patients at 60 min (four
 
 ## 4. Limitations
 12 patients (wide CIs, low power for small differences); hypoglycaemia events are few and concentrated in four patients; CGM values are censored at 40/400 mg/dL (≈0.3 % of samples), which the Gaussian likelihood ignores; DL results come from single training seeds in E01 (E06 quantifies seed variability); twin priors were derived from the same 12 patients' fit splits (not test data), so a population prior from outside OhioT1DM would be a stricter test; patient 544 shows the Bergman/Hovorka structure is misspecified for some individuals.
+

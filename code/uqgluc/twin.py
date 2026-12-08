@@ -214,3 +214,4 @@ def objective(v, kind, z, ui, uc, bd, origins, horizons, w_ms=1.0, prior=True, v
         ms += np.mean(0.5 * (np.log(2 * np.pi * s2) + (y - m) ** 2 / s2))
     f = nll1 + w_ms * ms / len(horizons) + pen
     return f if np.isfinite(f) else 1e9
+

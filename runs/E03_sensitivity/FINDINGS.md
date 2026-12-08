@@ -29,3 +29,4 @@ A single Gaussian is clearly worse in likelihood (ΔNLL = 0.066) than a mixture;
 * D31's defaults (M = 5, T = 50, K = 3) are not fragile: M ≥ 3, T ≥ 10 and K = 3 already give the final quality.
 * The cheapest configurations with essentially full quality are M = 3 ensemble members or MC-dropout with T = 10.
 * The variability between neighbouring settings is small compared with the gap to the twins (≈ 4–5 mg/dL RMSE), so conclusions of E01 do not depend on these hyper-parameters.
+

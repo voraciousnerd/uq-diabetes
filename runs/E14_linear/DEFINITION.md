@@ -49,3 +49,4 @@ Everything else is exploratory.
 ## Limits known in advance
 Constant variance cannot widen intervals in difficult situations. Linear coefficients are not physiological effects
 (boluses and meals are confounded).
+

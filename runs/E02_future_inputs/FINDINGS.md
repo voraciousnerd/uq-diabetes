@@ -28,3 +28,4 @@ In 60-min origins **without** a future meal the twins are identical (EKF 35.59 �
 * The **predictive spread does not shrink** when the future is revealed (mean predictive SD in meal windows 31.7 → 31.6 for the ensemble; EKF 37.9 → 38.4); the models use the information to move the mean, not to claim more certainty. Coverage in meal windows rises from 0.93–0.95 to 0.96 for all models except the Transformer-MDN (0.93 → 0.93), i.e. most E02 intervals become slightly conservative.
 * Since meals fall in only 12 % of 60-min windows (and meal logging is incomplete for patients 567 and 540 — data audit), unknown future meals are an important but *localised* source of error at horizons ≤ 60 min; they do not explain the bulk of the remaining ~30 mg/dL RMSE.
 * Limitations: only carbohydrate entries define the subset (future boluses are not isolated); one training seed per DL model; self-reported meals are noisy.
+
