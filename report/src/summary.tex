@@ -333,7 +333,11 @@ Transformer-MDN & 18.8 & 30.8 & 16.1 & 0.936 & 109\\\bottomrule
 
 \subsection{E16 --- Response to a changed insulin dose}
 \setup Every test bolus of at least 1\,U; only that dose changed (0.5$\times$ against 1.5$\times$), insulin on board recomputed; forecast 5 min after. \emph{Wrong:} forecast rises by more than 2.5\,mg/dL. \emph{Pass:} at most 5\,\% wrong at both horizons. Main group: no meal within 30 min (D62). AZT1D is the only fresh test.
-\why Forecast error does not test behaviour under a different dose, which is what dosing support would ask. In records, insulin is given because glucose is high or food is coming. The problem has been reported before \cite{namazi2026,ibrahim2026}; we asked in addition whether uncertainty warns.
+\why Forecast error does not test behaviour under a different dose, which is what dosing support would ask. In records, insulin is given because glucose is high or food is coming. The problem has been reported before \cite{prendin2023,namazi2026,ibrahim2026}; we asked in addition whether uncertainty warns.
+
+\textbf{Why it can happen (a hypothesis from the literature, not tested by us).} Most boluses come with meals and their size follows the amount of food. A network can then learn the combined effect of the two and associate insulin with rising glucose \cite{prendin2023}.
+
+\textbf{Invented example.} At 220\,mg/dL a person asks about 2 or 3 units. If the model forecasts 226 for 2 units and 232 for 3, a rule aiming at a target would pick \emph{less} insulin. No such advisor was built or tested here.
 \begin{table}[H]\centering\small
 \begin{tabular}{lcccc}\toprule
  & \multicolumn{2}{c}{OhioT1DM} & \multicolumn{2}{c}{AZT1D}\\
@@ -351,6 +355,13 @@ EKF and UKF twins & 0\,\% & 0\,\% & 0\,\% & 0\,\%\\\bottomrule
 \item Ensemble disagreement does not flag wrong cases (AUROC 0.43--0.56). Where the average of 10 LSTMs was wrong, at least 9 of them raised the forecast in 88--98\,\% of cases.
 \item The twins are right in direction by construction; the size of their response is unverified.
 \item The true effect of another dose is never observed, so harm is not shown.
+\end{itemize}
+
+\textbf{Closest related work.}
+\begin{itemize}
+\item Prendin et al.\ \cite{prendin2023}: two LSTMs on one OhioT1DM person (588) had almost equal RMSE, but SHAP showed that only one had learnt that insulin lowers glucose. Only that one gave useful correction doses in a replay simulation.
+\item Their remedy was to give the network insulin and carbohydrates on board in place of the raw doses. Our networks receive the on-board values \emph{together with} the raw doses and still often respond wrongly. The two studies differ too much to say why; testing this is a concrete next step.
+\item Rodriguez-Almeida et al.\ \cite{rodriguez2025} combine uncertainty estimates and interpretability in one Transformer; in the parts we read we found no check of the direction of the insulin response.
 \end{itemize}
 
 \begin{figure}[H]\centering\includegraphics[width=0.66\textwidth]{e16_dose_response.png}
@@ -418,6 +429,8 @@ Physiological twins in general forecast poorly & Not shown\\\bottomrule
 \bibitem{khamesian2025} S.~Khamesian et al. AZT1D: a real-world dataset for type 1 diabetes. arXiv:2506.14789, 2025.$^\dagger$
 \bibitem{dallaman2014} C.~Dalla Man et al. The UVA/PADOVA type 1 diabetes simulator: new features. \emph{J. Diabetes Sci. Technol.}, 8(1):26--34, 2014.$^\dagger$
 \bibitem{battelino2023} T.~Battelino et al. Continuous glucose monitoring and metrics for clinical trials: an international consensus statement. \emph{Lancet Diabetes Endocrinol.}, 11:42--57, 2023.
+\bibitem{prendin2023} F.~Prendin, J.~Pavan, G.~Cappon, S.~Del Favero, G.~Sparacino, A.~Facchinetti. The importance of interpreting machine learning models for blood glucose prediction in diabetes: an analysis using SHAP. \emph{Sci. Rep.}, 13:16865, 2023.$^\dagger$
+\bibitem{rodriguez2025} A.~J. Rodriguez-Almeida et al. Incorporating uncertainty estimation and interpretability in personalized glucose prediction using the Temporal Fusion Transformer. \emph{Sensors}, 25(15):4647, 2025.$^\dagger$
 \bibitem{namazi2026} A.~Namazi and H.~Shakeri. From prediction to practice: a task-aware evaluation framework for blood glucose forecasting. arXiv:2605.00645, 2026.$^\dagger$
 \bibitem{ibrahim2026} A.~Ibrahim et al. Forecasting accuracy is not enough: safety-oriented evaluation of neural digital twins prior to in-silico insulin and carbohydrate intervention in type 1 diabetes. \emph{Front. Endocrinol.}, 17, 2026.$^\ddagger$
 \end{thebibliography}
