@@ -23,6 +23,14 @@
 \maketitle
 \vspace{-0.8cm}
 
+{\small\setlength{\parskip}{0pt}\setlength{\columnsep}{1cm}
+\noindent\textbf{Contents}\par\smallskip\hrule\smallskip
+\begin{multicols}{2}
+\setcounter{tocdepth}{1}\makeatletter\@starttoc{toc}\makeatother
+\end{multicols}
+\hrule}
+\medskip
+
 \textbf{Question.} For 30- and 60-minute glucose forecasts, how do a physiological digital twin and probabilistic deep learning compare in accuracy, quality of uncertainty and cost?
 
 \textbf{Main result.} The networks were more accurate and gave narrower ranges at similar coverage; the twin was far smaller and cheaper per forecast. A linear model also beat the twin. Data-driven models often responded in the wrong direction to a changed insulin dose. This concerns one simple twin, not physiological models in general.
