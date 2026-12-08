@@ -1,6 +1,4 @@
-# uq-diabetes: uncertainty estimation in glucose forecasting for type 1 diabetes
-
-*Εκτίμηση αβεβαιότητας στην πρόβλεψη γλυκόζης για ΣΔ1 με Ψηφιακά Δίδυμα* (project 4.3)
+# Uncertainty estimation in glucose forecasting for type 1 diabetes
 
 Compares **physiological digital twins with Bayesian filtering** (Bergman + Hovorka model, EKF and UKF, fitted per patient) with **probabilistic deep learning** (Gaussian LSTM, MC-dropout, deep ensemble, Bayesian LSTM, Transformer-MDN, with conformal calibration), and with linear baselines, on accuracy, quality of the uncertainty and cost.
 
@@ -13,7 +11,7 @@ for dosing: the data-driven models often predict higher glucose after more insul
 ## Where to start
 | You want | Read |
 |---|---|
-| The whole project, explained for a newcomer, with future work | [`report/report.pdf`](report/report.pdf) |
+| The whole project, including background, with future work | [`report/report.pdf`](report/report.pdf) |
 | A short technical summary of every step | [`report/summary.pdf`](report/summary.pdf) |
 | The experiments grouped by goal | [`runs/README.md`](runs/README.md) |
 | The list of experiments | [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) |
@@ -33,7 +31,7 @@ notebooks/   Colab notebook that drove E01-E07 (historical record)
 Run logs, per-fit outputs and other intermediate files were removed from the main branch on 2026-12-04.
 They remain at the git tag `full-history`.
 
-## Data are not in this repository
+## Data NOT available
 OhioT1DM is distributed under a **Data Use Agreement** and must not be redistributed. There is no raw data here, no per-sample predictions (`*.npz`) and no figures of raw glucose traces. Request OhioT1DM from its authors (Marling and Bunescu, 2020). AZT1D (second data set) is on Mendeley Data, doi:10.17632/gk9m674wcx.1, CC BY 4.0.
 
 ## Reproducing
