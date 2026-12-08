@@ -1,4 +1,4 @@
-# Uncertainty estimation in glucose forecasting for type 1 diabetes
+# Uncertainty Estimation in Glucose Prediction for T1DM
 
 Compares **physiological digital twins with Bayesian filtering** (Bergman + Hovorka model, EKF and UKF, fitted per patient) with **probabilistic deep learning** (Gaussian LSTM, MC-dropout, deep ensemble, Bayesian LSTM, Transformer-MDN, with conformal calibration), and with linear baselines, on accuracy, quality of the uncertainty and cost.
 
