@@ -56,13 +56,17 @@ Which copes better with a new person? & Deep learning trained on other people.\\
 Which copes better with faulty inputs? & Neither; it depends on the fault.\\
 Does it repeat on other data? & Yes for accuracy (AZT1D, 23 people).\\
 Does asking a network for uncertainty cost accuracy? & No; it helped slightly (E15).\\
-Do accurate models respond sensibly to insulin? & Often not, and their uncertainty does not warn (E16).\\\bottomrule
+Do accurate models respond sensibly to insulin? & Often not, and their uncertainty does not warn (E16).\\
+Does the linear result repeat on other data? & Yes (AZT1D, 23 people, E17).\\
+Do \emph{more complex} published twins do better? & They are stable, and Kanderian improves on ours in all 4 pilot patients, but none reaches the pass mark and their parameters are not identifiable (E18, pilot).\\
+Does a twin plus a network beat either alone? & Defined, not yet run (E19).\\\bottomrule
 \end{tabular}
 \end{center}
 These statements concern \emph{this} twin, which is a simple one. They are not statements about every physiological model.
+Section~\ref{sec:richer} adds three further published twins, which widens that caveat without removing it.
 
 \subsection{How to read this report}
-Each part has the same pattern: a \textbf{Background} block with the theory (indented; skip it if you know it), then what we did, then the result. Section~\ref{sec:data} covers data, Section~\ref{sec:methods} the models, Section~\ref{sec:eval} how we judge them, Sections~\ref{sec:results}--\ref{sec:twin} the experiments, and Section~\ref{sec:disc} what can and cannot be concluded. A glossary is in Appendix~\ref{app:gloss}. Section~\ref{sec:linear} adds linear models, Section~\ref{sec:point} asks whether uncertainty outputs cost accuracy, Section~\ref{sec:bolus} tests the response to insulin, Section~\ref{sec:lit} covers published work, and Section~\ref{sec:future} future work. Experiments are labelled E01--E16 and design decisions D1--D62, as in the repository.
+Each part has the same pattern: a \textbf{Background} block with the theory (indented; skip it if you know it), then what we did, then the result. Section~\ref{sec:data} covers data, Section~\ref{sec:methods} the models, Section~\ref{sec:eval} how we judge them, Sections~\ref{sec:results}--\ref{sec:twin} the experiments, and Section~\ref{sec:disc} what can and cannot be concluded. A glossary is in Appendix~\ref{app:gloss}. Section~\ref{sec:richer} adds three further published twins, Section~\ref{sec:linear} adds linear models, Section~\ref{sec:point} asks whether uncertainty outputs cost accuracy, Section~\ref{sec:bolus} tests the response to insulin, Section~\ref{sec:hybrid} asks whether combining the two families helps, Section~\ref{sec:lit} covers published work, and Section~\ref{sec:future} future work. Experiments are labelled E01--E20 and design decisions D1--D70, as in the repository.
 
 \subsection{How the work unfolded}
 Each step was taken because of a question left open by the one before.
@@ -84,7 +88,13 @@ E13 & Can the fitting recover a twin we know the truth about? & Mostly, with two
 E14 & Is it \emph{deep} learning, or simply data-driven modelling, that beats the twin? & A linear model beats the twin; the networks beat the linear model\\
 E15 & Does the uncertainty output change a network's accuracy? & It does not cost accuracy\\
 E16 & Is a better forecaster safe to ask ``what if the dose were different''? & Not shown, and often wrong in direction\\
-Reading & Is a weak physiological model unusual, and is ours built reasonably? & Not unusual; our resting glucose is suspicious\\\bottomrule
+Reading & Is a weak physiological model unusual, and is ours built reasonably? & Not unusual; our resting glucose is suspicious\\
+E13b & Why exactly did those two fits diverge? & An unobservable split between the glucose and sensor-bias states\\
+E17 & Does the linear-model ordering hold on the second data set? & Yes, on all tests but one\\
+E18 & Is the twin's weakness its numerics, its missing physiology, or the model family? & Pilot: not the numerics; richer physiology buys little\\
+E18b & Does a fitted twin still respond to insulin by a physiological \emph{amount}? & Defined, not yet run\\
+E19 & Does giving a network the twin's forecast help? & Defined, not yet run\\
+E20 & Can a never-touched data set give a blind confirmation? & Audited: HUPA-UCM's 5-min glucose is interpolated, so it needs care\\\bottomrule
 \end{tabular}
 \end{center}
 
@@ -521,7 +531,54 @@ Loss of glucose through the kidneys when high & High glucose\\\bottomrule
 The low-glucose correction depends on $G_b$, so $G_b$ should be settled first. The authors also note that the simulator was accepted for single-meal scenarios only and has no parameters that change over time, so multi-meal simulations would not be realistic. Our twin's parameters are constant too, while our data are weeks of daily life.
 
 \subsection{Other possible handicaps, not tested}
-The networks receive the time of day and the twin does not. The three time constants are the same for everyone, and no other physiological model was compared with ours. These choices have not been checked by a specialist in these models.
+The networks receive the time of day and the twin does not. The three time constants are the same for everyone. These choices have not been checked by a specialist in these models. The remaining handicap --- that only one, rather simple, physiological model was ever tried --- is addressed in Section~\ref{sec:richer}.
+
+%=====================================================================
+\section{Richer physiological twins (E18)}\label{sec:richer}
+Every result so far concerns \emph{one} twin: a Bergman minimal model with Hovorka insulin and gut compartments. A fair reading of ``deep learning beats the physiological model'' therefore has to ask whether a \emph{better} physiological model would have done better. Our supervisor asked the same question. E18 answers it by building three further twins, each taken from its primary paper, and running them through the identical protocol.
+
+The experiment separates three candidate explanations for the twin's weakness: that it is merely \emph{numerically fragile} (E13b found a real instability), that it \emph{lacks physiology} the others have, or that the whole \emph{model family} is the wrong tool for this task.
+
+\paragraph{The five arms.}
+\begin{center}\small
+\begin{tabular}{p{1.3cm}p{13.4cm}}\toprule
+Arm & What it is\\\midrule
+S & Our twin (continued from E12) plus the E13b repair: glucose projected into $[20,600]$ and the sensor-bias state into $\pm 40$\,mg/dL after every filter update. Tests the ``numerics'' explanation.\\
+B & S plus a physiological prior on resting glucose, $G_b \sim \mathcal{N}(119.13, 7.11)$ bounded to $[70,180]$, taken from the ReplayBG code. Tests the implausible resting glucose of Section~\ref{sec:ident}.\\
+MVP & Kanderian \emph{et al.} 2009, the Medtronic ``identifiable virtual patient'' (7 states, 10-min sensor lag, no bias state).\\
+H04 & Hovorka \emph{et al.} 2004 in full (11 states), rather than only its insulin and gut chains.\\
+RBG & The ReplayBG model (Cappon \emph{et al.} 2023, 9 states): delayed subcutaneous insulin, a three-compartment gut, a hypoglycaemia risk term that strengthens insulin action below $G_b$, and a 7-min plasma-to-interstitial lag.\\\bottomrule
+\end{tabular}
+\end{center}
+
+Each model was implemented from its own paper with the equation numbers written into the code, never from memory, and each was checked \emph{before} any fitting by simulating a constant basal rate, a 50\,g meal and a bolus and confirming the responses were physiologically sensible. Definitions, arms and pass marks were frozen in advance (D65, D67). Two honest caveats carry through: OhioT1DM does not record body weight --- every file states 99, a placeholder --- so a weight of 70\,kg is assumed and the input scaling is absorbed into the fitted parameters; and running these models recursively inside a filter over eight weeks is our departure from their authors, who used short windows and Markov-chain Monte Carlo.
+
+\paragraph{Pass marks, set before looking (D65).} \emph{Stability}: no impossible forecasts, meaning no 60-min prediction below 0 or above 700\,mg/dL, in any split. \emph{Accuracy}: validation CRPS at 30 and 60 min at most the midpoint between our continued twin and the deep ensemble --- that is, the new twin must close at least half the gap. Test results are reported afterwards and never decide.
+
+\paragraph{A defect in our own optimiser, found mid-experiment (D66).} The first Kanderian fit produced parameters that were plainly unphysical, and reading the logs showed why: three parameters had never moved from their starting values. SciPy's Nelder--Mead builds its initial simplex by displacing each coordinate by 5\,\% of its value, but a coordinate that is exactly zero is displaced by only $0.00025$. Three of our parameters start at $\log 1 = 0$ and were therefore frozen. This was a bug in our search, not in Kanderian's model, and it is worth recording because it would have been easy to publish the first result as ``the Kanderian model performs poorly''. All arms were refitted with an explicit initial simplex; both versions are reported below.
+
+\paragraph{Pilot result (4 patients).} The pilot uses patients 584, 588, 570 and 559 --- the two with the largest sensor-bias state and two controls. Four patients permit direction counts only, never a significance claim. Medians of CRPS in mg/dL, lower better:
+
+\begin{center}\small
+\begin{tabular}{llccccccc}\toprule
+Split & Horizon & Our twin & S & B & Kanderian v1 & Kanderian v2 & Hovorka & Deep ens.\\\midrule
+val  & 30 & 12.11 & 11.81 & 11.79 & 13.56 & \textbf{11.99} & 12.44 & 10.41\\
+val  & 60 & 21.67 & 20.46 & 20.48 & 23.48 & \textbf{20.33} & 21.59 & 17.95\\
+test & 30 & 10.97 & 10.76 & 10.77 & 11.80 & \textbf{10.15} & 10.09 & 8.96\\
+test & 60 & 19.45 & 18.65 & 18.95 & 19.59 & \textbf{17.09} & 17.73 & 15.45\\\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Every arm passed the stability mark} --- not one impossible forecast, on any patient, in any split. \textbf{No arm reached the accuracy mark}, which stood at 11.26 (30 min) and 19.81 (60 min) on validation. The repaired twin S and the resting-glucose prior B each improve on the continued twin by 3--8\,\% on validation in all four patients, so bounding the bias state costs nothing, but the ReplayBG-style prior on resting glucose adds nothing beyond it. Kanderian, once fitted properly, is the best twin in this project: it beats our continued twin in all four patients at every horizon on both splits, and at 60 min on test it is 12\,\% better. It still finishes about 11\,\% behind the deep ensemble.
+
+\textbf{The full Hovorka model is the clearest negative result here.} It has eleven states, four more than Kanderian and the most physiological detail of anything we built, and on validation it is \emph{worse than the twin we started with} at 30 minutes (12.44 against 12.11) and level with it at 60. Only 2 of 4 patients improve at any horizon, which is a coin flip. It is also the sharpest illustration of why this project fixes its pass marks on validation: on \emph{test} Hovorka beats our twin at both horizons (10.09 and 17.73), so a report that quoted the test column alone would have presented it as a success. Its validation RMSE is much worse than its CRPS suggests (27.9 against 22.8 at 30 minutes, 44.6 against 41.0 at 60) and its interval coverage is the lowest of any twin arm, so it makes occasional large errors while staying reasonable on average. Its parameters tell the same story as Kanderian's, more loudly: an insulin peak time of 227 minutes for one patient against a published 55, an insulin sensitivity of essentially zero for another, glucose process noise between 173 and 1868, and again sensor noise at its floor for all four.
+
+ReplayBG was still fitting when this section was written; its results, and a final table generated from the collected per-patient files rather than quoted, will be added when it finishes.
+
+\paragraph{What the parameters say, and why it matters more than the CRPS.} The fitted Kanderian parameters are not identifiable. Insulin sensitivity $p_2$ is now plausible (0.0044--0.0256\,min$^{-1}$ against a published 0.0102), but the meal time constant runs 62, 197, 483 and 2132 minutes, and 35 hours is not a physiological quantity. More revealing, the sensor-noise term sits at its floor for all four patients while the glucose process-noise term runs 86--157. Read together, those two say the filter trusts the sensor almost completely and its own physiology hardly at all. \textbf{A twin fitted this way forecasts by tracking the sensor, not by simulating the body} --- which would explain both why the parameters are meaningless and why four extra states buy so little. We therefore make no physiological claim from any of these fitted values, and we designed E18b to test the reading directly.
+
+\subsection{Does a fitted twin still respond to insulin? (E18b)}
+E16 (Section~\ref{sec:bolus}) showed that the twins always move glucose the right way when a dose increases, because the sign is built into their equations. Its definition noted that for twins only the \emph{size} of the response is informative, and measured it at about 1\,mg/dL per unit of insulin within 60 minutes for every model tested --- roughly an order of magnitude smaller than clinical expectation. E18b (D68) asks whether fitting is what destroys the response: it scales a single correction bolus to $0.5\times$ and $1.5\times$ and measures each arm's forecast change per unit, at its fitted parameters and at the published population values of the same model. Using the model as its own reference avoids needing an external simulator. The pass mark, set in advance, is that the fitted response retains at least half of the published-value response at both horizons. The code is written and the experiment has not been run.
 
 %=====================================================================
 \section{Linear models (E14)}\label{sec:linear}
@@ -556,6 +613,13 @@ Deep ensemble & 9.43 & 16.09 & 18.39 & 30.47 & 0.952 & 118\\\bottomrule
 \item RLS improves on Ridge by about 3\,\% (Holm $p=0.003$). The chosen initial step size is the smallest tried, so the best value may lie outside the tested range.
 \item With little data from a new person (as in E09), RLS started from other people's data beats the twin in 9--12 of 12 patients; population-trained and fine-tuned networks beat RLS in at least 9 of 12 (exploratory).
 \end{itemize}
+
+\subsection{Does the ordering hold on the second data set? (E17)}
+E14 was run on OhioT1DM only, so its central claim --- that the ranking is \emph{networks, then linear, then twin} --- rested on twelve people. E17 repeats it on the 23 AZT1D people, with the linear models trained on OhioT1DM and applied externally, and with the twin and network values taken from E11 (D63). The run is not blind.
+
+The ordering holds. Ridge beats the EKF twin at both horizons (Holm $p=0.013$ and $p=0.0075$), and the networks beat Ridge (Holm $p=2\times10^{-5}$ and $p=0.0017$). The single exception is linear against twin at 30 minutes when the person contributes three days of their own data, which is not significant.
+
+This matters more than a routine replication, because it rules out the most comfortable explanation of E14. If a linear model beating the twin were an artefact of OhioT1DM --- its particular twelve people, its sensor, its logging --- it should not survive a different cohort, a different device and an automated-delivery setting. It does.
 
 %=====================================================================
 \section{Do uncertainty outputs cost accuracy? (E15)}\label{sec:point}
@@ -669,6 +733,18 @@ EKF and UKF twins & 0\,\% & 0\,\% & 0\,\% & 0\,\%\\\bottomrule
 \end{itemize}
 
 %=====================================================================
+\section{Can the two families be combined? (E19)}\label{sec:hybrid}
+E16 leaves the project in an uncomfortable position. The networks forecast better; the twins are the only models that respond to insulin in the right direction. Neither family is satisfactory on its own, and E16's own definition proposed the obvious remedy --- combining the twin's forecast with a data-driven model --- without ever running it. E19 runs it, reusing E16's pass marks unchanged rather than inventing new ones after the fact.
+
+\paragraph{The residual hybrid.} The change is deliberately minimal, so that nothing but the hybrid idea is being tested. Our networks are trained to predict the \emph{change from the last sensor value}; here they are trained to predict \emph{the twin's error} instead. The forecast is then the twin's prediction plus the network's correction. Features, window length, splits, forecast origins, horizons, architecture, seeds and early stopping are all unchanged from E01, and the E01 feature scaling and history length are loaded rather than refitted, so the only difference is what the network is asked to predict. The base twin is our continued twin from E12, the one used as the reference everywhere else in this report.
+
+\paragraph{Pass marks, from E16 unchanged.} The hybrid succeeds if \emph{both} hold: at most 5\,\% wrong directions at both horizons under the E16 protocol, and a mean per-patient RMSE no more than 1\,\% worse than the plain network.
+
+\paragraph{A prediction recorded before running.} We do \emph{not} expect the residual hybrid to guarantee a correct insulin response. The twin's response is present in the base forecast, but nothing prevents the network's correction from cancelling it, and E16 found that the training data itself contains a positive association between bolus size and the glucose that follows. Should the cancellation happen, that is a result rather than a failure: it would show that the wrong responses come from the data rather than from a missing physiological prior, and would argue for a model \emph{constrained} to be monotonic in insulin instead of merely informed by physiology.
+
+The code is written and the experiment has not been run; training requires a GPU session that the E18 fits are currently occupying.
+
+%=====================================================================
 \section{What published work says}\label{sec:lit}
 This is a short, targeted reading, \textbf{not} a systematic review. ``Read'' means we extracted and read the relevant text.
 \subsection{Physiological models used alone}
@@ -753,7 +829,7 @@ Nothing in this section has been run. The order is our suggestion. Each item sho
 \subsection{Most important: what a forecaster says about insulin}
 \begin{description}[style=nextline,leftmargin=0.6cm]
 \item[1. A simulator study] \emph{Why:} E16 cannot show the cause or the right size of a response. In a simulator the true effect is known; vary how tightly insulin is tied to meals and high glucose in the training data and see whether wrong responses follow. \emph{Effort:} large.
-\item[2. Repair and re-test] \emph{Why:} a training penalty on wrong directions, or a hybrid with physiology, may fix the direction without losing accuracy. Success: passes the 5\,\% mark and loses at most 1\,\% in RMSE. \emph{Effort:} moderate.
+\item[2. Repair and re-test] \emph{Why:} a training penalty on wrong directions, or a hybrid with physiology, may fix the direction without losing accuracy. Success: passes the 5\,\% mark and loses at most 1\,\% in RMSE. \emph{Effort:} moderate. \emph{Status:} the hybrid half of this is now E19 (Section~\ref{sec:hybrid}), defined and awaiting a run; the training-penalty half is still untouched, and is the better option if the hybrid's correction turns out to cancel the twin's response.
 \end{description}
 \subsection{First: understand the twin}
 \begin{description}[style=nextline,leftmargin=0.6cm]
@@ -786,7 +862,11 @@ Nothing in this section has been run. The order is our suggestion. Each item sho
 \item[15. Sparse ARX] (lasso, elastic net). \emph{Why:} shows which past values matter. Low cost, mainly interpretive.
 \end{description}
 \subsection{Throughout}
-Run the linear models on AZT1D. Keep one data set untouched until the end for a blind confirmation. HUPA-UCM (25 people, CC~BY~4.0) is a candidate; first check, without running any model, how its 5-minute values were obtained, since interpolation could leak future information, and how many days each person has. Do a proper literature review before any claim of novelty.
+Running the linear models on AZT1D is done (E17, Section~\ref{sec:linear}). A proper literature review before any claim of novelty is still outstanding, and matters most for E16, whose own definition lists four prior works on the same problem, three of them read only as automated summaries.
+
+\paragraph{A genuinely blind confirmation (E20).} Everything from E08 onwards was designed after test results had been seen, which is the deepest methodological weakness in this project and cannot be repaired on data already used. It requires a cohort never touched here, pre-registered and run once. HUPA-UCM (25 people, CC~BY~4.0) was audited for this purpose \emph{before} any model run and before any file was downloaded (D70), and the audit found the problem it was looking for: the data paper states that glucose was subsampled to 15-minute intervals and then \emph{linearly interpolated} back to a 5-minute grid. With readings at $T$ and $T+15$, the published value at $T+5$ is $\tfrac{2}{3}g(T)+\tfrac{1}{3}g(T+15)$, so a forecast made at $T+5$ would have a value from ten minutes into its own future sitting in its most recent input. Two origins in three are affected, and the contamination is in the current glucose --- the most informative input any of these models has. The set remains usable if forecast origins are restricted to the real 15-minute readings, which costs two thirds of the origins and changes nothing else, since 30 and 60 minutes are both multiples of 15 and both targets then land on real readings.
+
+Two further points from that audit. The remaining eight OhioT1DM patients outside the E18 pilot are \emph{not} a free substitute: they were inspected in E13b, the pilot deliberately selected the two worst cases, and the pass-mark thresholds are already known for all twelve, so a twelve-patient run is a generalisation check and not a blind one. And the large consolidated collections now available, such as MetaboNet and DiaData, are unions of fifteen or more existing data sets and very probably contain OhioT1DM and AZT1D; using one as a blind confirmation would quietly destroy the property it was chosen for. DiaTrend (54 people, roughly 5-minute sampling, pump and carbohydrate logs) is the most promising external candidate and has not yet been examined at first hand.
 \subsection{Considered and not recommended for now}
 Fitting the full UVA/Padova model to one person (many parameters, little information); compressed sensing, independent component analysis and tensor methods (no natural role with one glucose sensor); more elaborate networks (the five we tried are within 1\,mg/dL of each other).
 

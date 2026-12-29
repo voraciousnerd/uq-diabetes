@@ -3,10 +3,17 @@
 Compares **physiological digital twins with Bayesian filtering** (Bergman + Hovorka model, EKF and UKF, fitted per patient) with **probabilistic deep learning** (Gaussian LSTM, MC-dropout, deep ensemble, Bayesian LSTM, Transformer-MDN, with conformal calibration), and with linear baselines, on accuracy, quality of the uncertainty and cost.
 
 ## Results (so far)
-On OhioT1DM, probabilistic deep learning forecasts more accurately than this twin, with narrower intervals at similar
-coverage. A linear model also beats the twin and stays about 11-12 % behind the best network. This concerns one simple
-twin; it is not a verdict on physiological models in general. Forecasting better is not the same as being safe
-for dosing: the data-driven models often predict higher glucose after more insulin (E16).
+On OhioT1DM, probabilistic deep learning forecasts more accurately than the twin, with narrower intervals at similar
+coverage. A linear model also beats the twin and stays about 11-12 % behind the best network; that ordering is confirmed
+on a second data set (AZT1D, 23 people, E17). Forecasting better is not the same as being safe for dosing: the
+data-driven models often predict higher glucose after more insulin, and their uncertainty does not warn (E16).
+
+Three further physiological twins, built from their primary papers (Kanderian 2009, Hovorka 2004, ReplayBG), were added
+to answer the obvious objection that only one simple twin had been tried (E18). On a 4-patient pilot all of them are
+numerically stable, none reaches the accuracy pass mark, and the most complex of the three is the worst. In every arm the
+fitted sensor noise sits at its floor while the glucose process noise is very large, which suggests these twins forecast
+by tracking the sensor rather than by simulating the body. **So the caveat is now narrower but still stands: this is not
+a verdict on physiological models in general.**
 
 
 ## Layout

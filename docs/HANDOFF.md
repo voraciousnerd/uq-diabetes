@@ -19,7 +19,7 @@ Repo: `C:\Users\30698\OneDrive\Desktop\9th-semester\uq-diabetes` (public on GitH
 `main`, last pushed commit a8136f5 of 2026-12-08). Windows, PowerShell and Bash both available.
 
 ## Read first, in this order
-1. `README.md`, `docs/EXPERIMENTS.md` (E01-E18b), `docs/DECISIONS.md` (D1-D68, every decision with its reason and status).
+1. `README.md`, `docs/EXPERIMENTS.md` (E01-E20), `docs/DECISIONS.md` (D1-D70, every decision with its reason and status).
 2. `report/src/report.tex` (2026-12-04, does **not** yet cover E17, E18, E18b) and `runs/*/FINDINGS*.md`.
 3. `runs/E18_richer_twins/FINDINGS_pilot.md` and `runs/E18b_response_size/DEFINITION.md` for the current work.
 
@@ -43,14 +43,20 @@ Repo: `C:\Users\30698\OneDrive\Desktop\9th-semester\uq-diabetes` (public on GitH
    published models (Kanderian 2009, Hovorka 2004, ReplayBG) implemented from their primary papers and fitted. The
    12-patient run and AZT1D are not done.
 2. *"Test on an additional dataset for comparative evaluation and generalisability."* **Done** with AZT1D (E11, E17).
-   A third set (HUPA-UCM, CC BY 4.0, 25 people) is optional; before using it, check how its 5-minute values were made,
-   because interpolation could leak the future.
+   A third set, HUPA-UCM (25 people, CC BY 4.0), has now been **audited** (D70): its published 5-minute glucose is
+   linearly interpolated from 15-minute sensor readings, so two origins in three would see 10 minutes of their own
+   future. It is still usable, but only with origins restricted to the real readings. See
+   `runs/E20_blind_hupaucm/AUDIT.md` before touching it.
 
 ## Open tasks
 - Finish the E18 pilot (H04, RBG), then propose — do not start — the 12-patient run for the surviving arms.
 - Run E18b (D68): does a fitted twin still respond to a dose change by a physiological **amount**? Defined, not run.
 - Hypoglycaemia-restricted scoring of the E18 arms. E08 already did event-level hypo alarms on the E01 models
   (69 episodes < 70 mg/dL on test), so check E08 before designing anything new. Probably needs the full 12 patients.
+- E20, the blind confirmation on HUPA-UCM: audited (D70) but not defined and not run. Next steps are to download the
+  files (ask the user first), confirm from the data that the real 15-minute grid is recoverable by collinearity, and
+  resolve the carbohydrate-servings, basal-units and zero-versus-missing questions. None of that spends the blindness.
+  The pre-registration is written only once E18 and E19 settle.
 - `TEAM_PLAN.md`: one page of plain language plus a results table for the team. Not written.
 - Update `report/src/report.tex` and `summary.tex` with E17, E18, E18b once results exist.
 - Unread: the MI-OMM parameter tables (`literature_pdfs/faggionato2024_miomm.pdf`, pages 10+). MI-OMM is not built.
