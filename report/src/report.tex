@@ -593,13 +593,56 @@ own in arm~B works when the rest of the model is priored with it.
 
 \textbf{But the noise terms behave exactly as everywhere else}: process noise on glucose between 62 and 118, and sensor
 noise at its floor for all four patients. Plausible physiology and sensor-tracking coexist here. That means implausible
-parameters were never good evidence for our reading, and plausible ones are not evidence against it --- which is why
-E18b, not the parameter table, is the experiment that settles it.
+parameters were never good evidence for our reading, and plausible ones are not evidence against it. The experiment
+that settles it is E18b (Section~\ref{sec:e18b}), and its answer is that fitting does \emph{not} destroy these twins'
+insulin response.
 
-\paragraph{What the parameters say, and why it matters more than the CRPS.} The fitted Kanderian parameters are not identifiable. Insulin sensitivity $p_2$ is now plausible (0.0044--0.0256\,min$^{-1}$ against a published 0.0102), but the meal time constant runs 62, 197, 483 and 2132 minutes, and 35 hours is not a physiological quantity. More revealing, the sensor-noise term sits at its floor for all four patients while the glucose process-noise term runs 86--157. Read together, those two say the filter trusts the sensor almost completely and its own physiology hardly at all. \textbf{A twin fitted this way forecasts by tracking the sensor, not by simulating the body} --- which would explain both why the parameters are meaningless and why four extra states buy so little. We therefore make no physiological claim from any of these fitted values, and we designed E18b to test the reading directly.
+\paragraph{What the parameters say.} The fitted Kanderian parameters are not identifiable. Insulin sensitivity $p_2$ is now plausible (0.0044--0.0256\,min$^{-1}$ against a published 0.0102), but the meal time constant runs 62, 197, 483 and 2132 minutes, and 35 hours is not a physiological quantity. More revealing, the sensor-noise term sits at its floor for all four patients while the glucose process-noise term runs 86--157. Read together, those two say the filter trusts the sensor almost completely and its own physiology hardly at all. That reading suggested a twin fitted this way might be forecasting by tracking the sensor rather than by simulating the body, which would explain both the meaningless parameters and why four extra states buy so little. We designed E18b to test it, and \textbf{E18b did not support it} --- see Section~\ref{sec:e18b}, where the Kanderian and Hovorka twins turn out to keep most of their insulin response. The noise terms still say the filter weights the sensor far above its own model, but that is a statement about how it earns its accuracy, not evidence that the physiology is switched off. We make no physiological claim from these fitted values either way.
 
-\subsection{Does a fitted twin still respond to insulin? (E18b)}
-E16 (Section~\ref{sec:bolus}) showed that the twins always move glucose the right way when a dose increases, because the sign is built into their equations. Its definition noted that for twins only the \emph{size} of the response is informative, and measured it at about 1\,mg/dL per unit of insulin within 60 minutes for every model tested --- roughly an order of magnitude smaller than clinical expectation. E18b (D68) asks whether fitting is what destroys the response: it scales a single correction bolus to $0.5\times$ and $1.5\times$ and measures each arm's forecast change per unit, at its fitted parameters and at the published population values of the same model. Using the model as its own reference avoids needing an external simulator. The pass mark, set in advance, is that the fitted response retains at least half of the published-value response at both horizons. The code is written and the experiment has not been run.
+\subsection{Does a fitted twin still respond to insulin? (E18b)}\label{sec:e18b}
+E16 (Section~\ref{sec:bolus}) showed that the twins always move glucose the right way when a dose increases, because the sign is built into their equations. Its definition noted that for twins only the \emph{size} of the response is informative, and measured it at about 1\,mg/dL per unit of insulin within 60 minutes for every model tested --- roughly an order of magnitude smaller than clinical expectation. E18b (D68) asks whether fitting is what destroys the response: it scales a single correction bolus to $0.5\times$ and $1.5\times$ and measures each arm's forecast change per unit, at its fitted parameters and at the published population values of the same model. Using the model as its own reference avoids needing an external simulator. The pass mark, set in advance, is that the fitted response retains at least half of the published-value response at both horizons.
+
+\paragraph{The measurement point matters more than we expected.} At E16's primary origin, five minutes after the bolus,
+every response is tiny --- and tiny at the models' \emph{published} values too, not only at our fitted ones. Insulin has
+barely begun to act. ReplayBG returned exactly zero there at both parameter settings, because its 8-minute insulin delay
+puts the changed dose after the forecast origin entirely. \textbf{This also explains E16's ``about 1\,mg/dL per unit or
+less'': that figure belongs to the measurement point, not to the models.} Everything below therefore uses E16's
+secondary origin, 35 minutes after the bolus, where the published-parameter responses are three to five times larger.
+
+\paragraph{Result (3 patients; 588 was dropped by the pre-set minimum of 10 moments).} Median mg/dL per unit of insulin:
+
+\begin{center}\small
+\begin{tabular}{lcccccc}\toprule
+Arm & 30\,min fitted & published & kept & 60\,min fitted & published & kept\\\midrule
+Hovorka & $-1.67$ & $-2.07$ & 81\,\% & $-3.75$ & $-5.12$ & 73\,\%\\
+Kanderian & $-0.36$ & $-0.65$ & 56\,\% & $-1.06$ & $-1.82$ & 58\,\%\\
+ReplayBG & $-0.30$ & $-2.06$ & \textbf{14\,\%} & $-0.87$ & $-5.11$ & \textbf{17\,\%}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{The hypothesis that motivated this experiment is wrong.} Hovorka and Kanderian keep most of their insulin
+response through fitting, so identification does not in general turn these twins into sensor trackers. We had argued it
+did, from the noise terms alone, and the measurement says otherwise.
+
+\paragraph{A trade-off we claimed here, and then withdrew.} The arm medians suggest an ordering --- the better a twin
+forecasts, the less response it keeps --- and we first wrote it up as a finding. Three checks sank it, and we record
+them because the temptation to keep it was considerable.
+
+First, \textbf{three arms is one chance in six}: a perfectly monotone ordering of three items on two measures arises
+that often by chance. Second, \textbf{the reference is not built the same way for every arm} --- the Kanderian and
+Hovorka starting vectors rescale the insulin sensitivities so the model reproduces each patient's median glucose, while
+the ReplayBG one returns the published values untouched, so ``percentage kept'' is not comparable across arms, and the
+asymmetry falls exactly on the comparison that made ReplayBG look extreme. Third, and decisively,
+\textbf{the ordering has no support within arms}, where there are four times as many points: correlating each patient's
+retained response against that patient's validation CRPS gives $r = -0.03$, $+0.06$ and $-0.11$ for the three arms, and
+$-0.02$ pooled across twelve paired points with six concordant --- exactly chance. The within-arm spread also dwarfs the
+differences between arms: the fitted 60-minute response ranges eighteen-fold across patients within Hovorka alone,
+against arm medians that differ by a factor of four.
+
+\textbf{So the trade-off claim is withdrawn.} What survives is the null result above --- fitting does not destroy the
+insulin response --- together with the measurement-point correction, and one incidental observation worth more than
+either: \textbf{insulin response is enormously patient-specific}, varying up to eighteen-fold within a single model.
+Arm-level medians were never going to settle this question.
 
 %=====================================================================
 \section{Linear models (E14)}\label{sec:linear}

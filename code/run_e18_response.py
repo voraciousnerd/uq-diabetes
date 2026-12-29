@@ -19,7 +19,7 @@ import uqgluc.data as D, uqgluc.twin2 as W2, uqgluc.twin3 as W3
 HMAX = max(D.HORIZONS)
 ARMS = {"MVP": (W2, 1, "MVP_v2"), "H04": (W2, 0, "H04_v2"), "RBG": (W3, 0, "RBG")}
 MEAL_WIN = int(round(30 / D.DT))        # carbohydrate exclusion window, 30 min either side of the bolus
-LAG = 1                                 # forecast origin one 5-min step after the bolus (E16 primary)
+LAG = 1                                 # forecast origin in 5-min steps after the bolus: 1 = E16 primary, 7 = E16 secondary (35 min)
 SEP_BINS = int(round(360 / D.DT))       # 6 h: boluses scaled in the same filter run are at least this far apart
 MIN_MOMENTS = 10                        # a patient with fewer moments is reported but left out of the medians
 DOSE_LO, DOSE_HI = 0.5, 1.5
@@ -103,7 +103,7 @@ def main(A):
 
     counts = [dict(pid=p.pid, moments=len(moments(p)), batches=len(batches(moments(p)))) for p in P]
     cnt = pd.DataFrame(counts)
-    print("Moments per patient (test correction boluses >= 1 U, origin 5 min after):")
+    print(f"Moments per patient (test correction boluses >= 1 U, origin {LAG * D.DT} min after):")
     print(cnt.to_string(index=False), flush=True)
     keep = set(cnt[cnt.moments >= MIN_MOMENTS].pid)
     if len(keep) < len(P):
@@ -165,4 +165,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("ohio"); ap.add_argument("root"); ap.add_argument("out")
     ap.add_argument("--arms", default="MVP,H04,RBG"); ap.add_argument("--pids", default=None)
-    main(ap.parse_args())
+    ap.add_argument("--lag", type=int, default=LAG)
+    A = ap.parse_args(); LAG = A.lag          # rebinding the module global, which moments() reads
+    print(f"forecast origin: {LAG} step(s) = {LAG * D.DT} min after the bolus", flush=True)
+    main(A)

@@ -88,11 +88,16 @@ predictive uncertainty anywhere.**
    10 members agreeing, and disagreement separates wrong from acceptable responses at AUROC 0.43--0.56 against a 0.70
    mark set in advance. A forecaster that is *confidently* wrong about insulin is a sharper statement than one that is
    merely wrong, and uncertainty is this project's entire subject.
-2. **Why the physiological model loses.** Cappon says rigidity; we say the identification abandons the physiology, and
-   we can point at the fitted noise terms to show it. The two are compatible and describe different failure modes. The
-   difference in what each study leaves free --- they fix the filter's noise, we fit it --- is a concrete, testable
-   explanation for why we see different behaviour, and it is the kind of methodological finding a small study can
-   legitimately contribute.
+2. **~~Why the physiological model loses.~~ Withdrawn — we do not have this.** Cappon explains their white-box's
+   failure by structural rigidity. We proposed that *our* identification abandons the physiology instead, and **E18b
+   refuted it** (Hovorka keeps 73 % of its insulin response, Kanderian 58 %). A replacement claim — an
+   accuracy-versus-physiology trade-off across the three arms — was then written up and **withdrawn the same day**,
+   because it has no support within arms (pooled r = −0.02 over 12 paired points), the reference is not comparable
+   across arms, and three arms order monotonically by chance one time in six.
+   So on the question Cappon leaves open we currently have **no answer of our own**. The methodological difference
+   between the studies — they fix the filter's noise, we fit it — is still the most promising lead, and the
+   noise-override experiment is still the test. It has not been run, and until it is, this is a hypothesis and not a
+   contribution. Claim 1 above is unaffected and remains the project's result.
 3. **Breadth on one protocol.** Five uncertainty-aware networks with conformal calibration, four linear models and five
    filter-based twins on identical splits, origins and metrics, across two cohorts. No other paper here has a
    filter-based twin and uncertainty-aware networks side by side.

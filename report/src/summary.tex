@@ -321,9 +321,19 @@ Transformer-MDN & 18.8 & 30.8 & 16.1 & 0.936 & 109\\\bottomrule
 \item \textbf{ReplayBG is the best twin in the project and the only arm to come under a mark} --- validation CRPS 19.58 at 60 min against a mark of 19.81. It misses at 30 min (11.47 against 11.26), and the mark needs both, so no arm passes outright. It beats our twin on all 4 patients at every horizon.
 \item \textbf{Complexity is not what helps.} The 11-state Hovorka model is the worst of the three published twins and the 9-state ReplayBG the best. What separates ReplayBG is that every parameter carries a prior from its authors' published code, rather than widths we chose.
 \item A defect in \emph{our own} optimiser, not in Kanderian's model, caused the first version to look much worse: three parameters starting at $\log 1 = 0$ were never moved by the search. Both versions are reported.
-\item In every arm, sensor noise sits at its floor while glucose process noise is very large, which together say the filter trusts the sensor and not its own physiology. \textbf{The twin appears to forecast by tracking the sensor rather than by simulating the body.}
-\item \textbf{ReplayBG's physiological parameters are believable} --- resting glucose 107--132\,mg/dL against 174--293 for the original twin --- yet its noise terms show the same tracking. So the parameter table cannot settle the question either way; E18b, which measures how much insulin response survives fitting, is the experiment that can.
+\item In every arm, sensor noise sits at its floor while glucose process noise is very large, so the filter weights the sensor far above its own model. We took that to mean the twins forecast by tracking rather than by simulating; \textbf{E18b tested it and showed we were wrong} (below).
+\item \textbf{ReplayBG's physiological parameters are believable} --- resting glucose 107--132\,mg/dL against 174--293 for the original twin --- yet E18b shows it has lost most of its insulin response. The parameter table cannot be trusted on its own.
 \item \textbf{The full Hovorka model --- eleven states, the most detailed we built --- is worse than the twin we started with} on validation at 30 min (12.44 against 12.11), level at 60, and improves only 2 of 4 patients at any horizon. It does beat our twin on \emph{test}, which is precisely why the pass marks are fixed on validation: quoting the test column alone would have made it look like a success.
+\end{itemize}
+
+\subsection{E18b --- does a fitted twin still respond to insulin?}
+\head{Why:} if fitting had switched the physiology off, that would explain the twins' weakness. \textbf{How:} scale one correction bolus to $0.5\times$ and $1.5\times$ and measure the forecast change per unit, at the fitted parameters and at the model's published ones. Pass mark set in advance: keep at least half.
+\head{Result} (3 patients; one dropped by the pre-set minimum of 10 moments)
+\begin{itemize}
+\item \textbf{The hypothesis is wrong.} Hovorka keeps 73\,\% of its insulin response and Kanderian 58\,\%. Fitting does not turn these twins into sensor trackers, and our earlier argument from the noise terms alone was too strong.
+\item We then claimed a trade-off --- ReplayBG forecasts best and keeps only 17\,\% --- and \textbf{withdrew it the same day}. Three arms order themselves monotonically by chance one time in six; the reference is built differently for ReplayBG than for the other two; and within a single model, patients who keep more response do \emph{not} forecast worse ($r = -0.02$ over 12 paired points, 6 concordant). The within-patient spread is up to 18-fold, far larger than the gaps between arms.
+\item What does survive: \textbf{insulin response is enormously patient-specific}, which is why arm-level medians settle nothing.
+\item The measurement point matters: at 5 min after a bolus every response is tiny, \emph{including at published parameters}. E16's ``about 1\,mg/dL per unit'' is a property of that measurement point, not of the models. These numbers use 35 min.
 \end{itemize}
 
 %=====================================================================

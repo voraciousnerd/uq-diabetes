@@ -61,6 +61,16 @@ Repo: `C:\Users\30698\OneDrive\Desktop\9th-semester\uq-diabetes` (public on GitH
 - Update `report/src/report.tex` and `summary.tex` with E17, E18, E18b once results exist.
 - Unread: the MI-OMM parameter tables (`literature_pdfs/faggionato2024_miomm.pdf`, pages 10+). MI-OMM is not built.
 
+## Read this before trusting any mechanism claim
+`docs/METHODOLOGY_AUDIT.md` (2026-12-29) checked the protocol against the code. **The foundation is sound** — no
+leakage into forecast origins, chronological splits, proper scoring rules, correct split conformal, identical origin
+sets across model families. **One real defect was found**: every twin puts priors on its physiological parameters and
+none on the filter's noise parameters, so the fitted CGM noise variance sits on its floor (a sensor accurate to
+±1 mg/dL) in every arm and every patient. E21 (D73) corrects it.
+The audit was prompted by two mechanistic claims being made and withdrawn in one session. The experiments and their
+pass marks were fine; the narration ran ahead of them. Treat mechanism stories as hypotheses until a pre-registered
+test has run.
+
 ## Process rules of this project
 - **Definition before running.** Question, arms and pass marks go into `docs/DECISIONS.md` and `runs/<id>/DEFINITION.md`
   **before** any run, and a bad result is reported as it came out.
