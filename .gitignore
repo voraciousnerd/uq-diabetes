@@ -15,3 +15,6 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 
+
+# copyrighted papers fetched by hand for reading (never commit)
+literature_pdfs/
