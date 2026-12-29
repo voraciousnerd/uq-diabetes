@@ -18,6 +18,14 @@ were written after seeing that. AZT1D has not been probed and serves as the conf
 These must be read properly before any claim of novelty. What this study can add: the comparison of our uncertainty-aware
 networks, linear models and a Kalman-filter twin on one protocol, and the link between forecast accuracy and response.
 
+**Read properly on 2026-12-29 (D71). The table above is superseded by `docs/PRIOR_WORK_RESPONSE.md`.** In short: Ibrahim
+et al. 2026 performs this same direction audit on OhioT1DM's own 12 participants and implements the monotonicity remedy;
+Namazi & Shakeri 2026 does it on 643 subjects across four cohorts and tests the confounding explanation further than we
+did; PhyNet does it on 848. **Our Q1 is therefore a replication, not a discovery, and the report must say so.** Every one
+of those papers is point-forecast only, and the two read in full list uncertainty quantification as future work, so
+**Q2 --- whether a model's own uncertainty warns that its response is wrong --- is what this experiment contributes.**
+The Rubin-Falcone entry above could not be verified at all and should not be cited until someone reads it.
+
 ## Part 1: audit (no retraining of the saved models)
 **Moments.** Every test bolus of at least 1 U with a valid E01 forecast origin. Forecast made 5 min after it (primary) or
 35 min after (secondary).

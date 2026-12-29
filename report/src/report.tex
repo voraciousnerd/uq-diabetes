@@ -732,6 +732,30 @@ EKF and UKF twins & 0\,\% & 0\,\% & 0\,\% & 0\,\%\\\bottomrule
 \item Some boluses without a logged meal may have covered food.
 \end{itemize}
 
+\subsection{What is ours here, and what is not}
+The prior work was read properly on 2026-12-29, before this claim was written, and it changes what we may say. The
+direction result above is a \textbf{replication, not a discovery}. Ibrahim \emph{et al.} (2026) ran the same audit on
+OhioT1DM's own twelve participants, found five of twelve with a wrong-signed insulin response, and implemented the
+monotonicity remedy; their paper is titled \emph{``Forecasting accuracy is not enough''}. Namazi and Shakeri (2026) ran it
+across four clinical cohorts totalling 643 subjects and report the wrong direction in over 90\,\% of cases when basal
+insulin changes, and they test the treatment-confounding explanation further than we did. PhyNet (Calzavara \emph{et al.}
+2026) reports zero unsafe recommendations against up to 64.3\,\% for unconstrained baselines on 848 subjects. Against
+those cohort sizes our twelve and twenty-three are small, and we do not claim otherwise.
+
+What remains ours is the second question, and it happens to be the one this project exists to ask. \textbf{Every one of
+those papers evaluates point forecasts.} The two we read in full state plainly that they do not propagate predictive
+uncertainty and list uncertainty quantification as future work. So the finding that a model's \emph{own uncertainty does
+not warn} --- that 88--98\,\% of wrong responses have at least nine of ten members agreeing, and that disagreement
+separates wrong from acceptable responses no better than chance --- is, as far as this reading goes, unaddressed
+elsewhere. A forecaster that is \emph{confidently} wrong about insulin is a sharper statement than one that is merely
+wrong about it.
+
+Our secondary additions are the breadth of model families on a single protocol --- five uncertainty-aware networks with
+conformal calibration, four linear models and five filter-based physiological twins, on identical splits and origins ---
+and the question of response \emph{size} rather than direction (Section~\ref{sec:richer}). A fuller account, including
+how far each paper was read, is in \texttt{docs/PRIOR\_WORK\_RESPONSE.md}; three of the five are paywalled and were seen
+only as abstracts, so the last of those claims is the least secure.
+
 %=====================================================================
 \section{Can the two families be combined? (E19)}\label{sec:hybrid}
 E16 leaves the project in an uncomfortable position. The networks forecast better; the twins are the only models that respond to insulin in the right direction. Neither family is satisfactory on its own, and E16's own definition proposed the obvious remedy --- combining the twin's forecast with a data-driven model --- without ever running it. E19 runs it, reusing E16's pass marks unchanged rather than inventing new ones after the fact.
@@ -759,7 +783,25 @@ Bunescu et al.\ \cite{bunescu2013} & 5, untuned generic model & \multicolumn{2}{
 \end{tabular}
 \caption{Compare only within a row: people, data, models and fitting differ.}\label{tab:lit}
 \end{table}
-So a physiological model that is weak at forecasting is not unusual. Where physiology helped, it was as an \emph{input} to a data-driven model: significantly in \cite{bunescu2013}, by about 2--3\,\% in RMSE in \cite{tran2026}. Evidence in the other direction exists: related work cited in \cite{bunescu2013} reports physiological models doing better than autoregressive ones at 45 minutes or more (we have not read that study). A University of Padova study comparing an individualised physiological model with data-driven ones could not be opened and should be obtained.
+So a physiological model that is weak at forecasting is not unusual. Where physiology helped, it was as an \emph{input} to a data-driven model: significantly in \cite{bunescu2013}, by about 2--3\,\% in RMSE in \cite{tran2026}. Evidence in the other direction exists: related work cited in \cite{bunescu2013} reports physiological models doing better than autoregressive ones at 45 minutes or more (we have not read that study).
+
+\paragraph{A published study that already reports our central result.} The University of Padova comparison that earlier
+versions of this report listed as ``could not be opened'' is Cappon \emph{et al.} (2023), \emph{IEEE TBME} 70(11).
+On twelve people with type 1 diabetes in free-living, open-loop conditions over ten weeks, it compares black-box
+forecasters against a personalised nonlinear white-box model inspired by the UVA/Padova simulator, identified by Bayesian
+MCMC and run inside a \emph{particle filter}. Its conclusion, from the abstract: \emph{``Black-box strategies remain
+preferable for glucose prediction even when compared to a white-box model with sound physiological structure and
+individualized parameters.''} A non-parametric Gaussian regression wins and significantly beats LSTM, GRU, TCN, rARX and
+the physiological model.
+
+That is this report's accuracy finding, published three years earlier, on a comparable cohort size, with a more
+sophisticated twin and a better inference method than any of ours. It should be read as corroboration rather than as a
+loss: two independent groups, different models, different cohorts, the same answer. Note also that its authors are the
+group behind ReplayBG, which we implemented as arm RBG in Section~\ref{sec:richer}, so our E18 result corroborates a
+published finding by that model's own authors. We have only the abstract --- the IEEE text is paywalled and the
+open-access copy fails to download --- so \emph{why} their white-box lost, and whether their explanation matches our
+``the filter tracks the sensor'' reading, is the single most valuable thing still to obtain
+(\texttt{docs/FETCH\_LIST.md}, item 1).
 \subsection{Other studies we examined}
 \begin{itemize}
 \item McShinsky and Marshall \cite{mcshinsky2020}: on 6 OhioT1DM patients, ridge regression has RMSE 20.5 / 33.4, close to ours (19.4 / 32.7), which is a useful sanity check.
