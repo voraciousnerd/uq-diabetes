@@ -72,6 +72,52 @@ None of that touches model performance, so it can all be done now without spendi
 The pre-registration itself stays unwritten until E18 and E19 settle, because a blind check is only worth running on a
 comparison that is final.
 
+## Addendum, 2026-12-29: the data was downloaded and audited
+The whole record (77.7 MB, CC BY 4.0, `Download All` from the Mendeley page) was fetched to Colab and backed up to
+Drive as `HUPA_UCM.zip`. It holds two trees: `Preprocessed/` with 25 per-patient CSVs, and `Raw_Data/` with
+per-patient folders for the sensor, the pump and Fitbit. **The claims above, made from the paper, are now confirmed or
+corrected from the files themselves.**
+
+### Confirmed: the 5-minute glucose really is interpolated
+A series interpolated from 15 minutes onto a 5-minute grid has two of every three consecutive triples exactly
+collinear. Measured across the 25 preprocessed files, the median collinear fraction is **69.9 %**, against the
+predicted 66.7 %. The interpolation is real and the restriction-to-real-readings fix in this audit is necessary.
+
+The same test doubles as a data-quality screen, as hoped. Two patients come out far above the rest — **HUPA0009P at
+98.2 % and HUPA0010P at 92.4 %** — meaning their series is almost entirely straight lines through very few real
+points. The raw tree explains why: both have **zero** historic sensor rows, and HUPA0009P's file is a placeholder
+whose contents read *"HUPA0009P está vacío · Este fichero es para evitar errores en el preprocesado"*. One patient,
+**HUPA0001P, is anomalous in the other direction at 13 %**, so its preprocessed glucose does not appear to come from a
+15-minute source at all; it is the only such case and the reason is not established.
+
+### Confirmed: the raw sensor data is genuinely 15-minute, and usable
+The FreeStyle exports carry a record-type column — **type 0 is the automatic historic reading, type 1 a manual scan**.
+Filtering to type 0 gives a clean **modal 15-minute interval for all 19 patients whose files parse**, with 728 to 5,949
+readings each. So the raw tree does allow the interpolation to be avoided entirely rather than worked around.
+
+### Corrected: the cost is a multi-device ETL, not "a loader"
+This is the part the paper does not prepare you for:
+- **Delimiters differ between patients** — some files are semicolon-separated, others tab-separated.
+- **Encoding is latin-1 with Spanish headers** (`Hora`, `Tipo de registro`, `Histórico glucosa (mg/dL)`).
+- **Four patients' sensor exports do not match that header layout at all** (HUPA0025P, 0026P, 0027P, 0028P) and need
+  separate handling; they are probably a newer export format rather than broken.
+- **One patient is on Dexcom G6** (HUPA0027P), a completely different quoted-CSV format — and natively 5-minute, so it
+  would not need the restriction the others do.
+- **Insulin comes from two different pump exports**, Medtronic and Roche, and **several patients have no pump folder
+  at all**.
+
+### The usable cohort is smaller than 25
+From the preprocessed files: **HUPA0011P, HUPA0015P and HUPA0018P have no insulin whatsoever** (0 % of rows), and
+HUPA0014P has 1.1 %. HUPA0011P's raw pump file is even named `..._no_insulin.csv`. Three patients have no carbohydrate
+entries either. Counting both failure modes, **roughly 17 to 19 of the 25 are usable for an insulin-aware model**, not
+25.
+
+### One more trap: the record lengths are wildly unequal
+Preprocessed rows per patient run from **2,290 to 165,306**. Three patients (HUPA0026P, 0027P, 0028P) hold 40k–165k
+rows against 2–4k for everyone else, because their collection spans months or years rather than the advertised two
+weeks. Any pooled training would be dominated by three people. Per-patient weighting or truncation is mandatory, and
+this is not mentioned in the data paper.
+
 ## Alternatives considered (2026-12-29, from search summaries only — primary pages not yet read)
 HUPA-UCM has a second weakness beyond the interpolation: at 15-minute native resolution it is a different sensor regime
 from OhioT1DM's 5 minutes, so a difference in results could come from the sensor rather than from the cohort.
