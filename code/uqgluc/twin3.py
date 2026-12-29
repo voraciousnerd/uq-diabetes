@@ -124,10 +124,14 @@ def start_vector(model=0, z=None, ui=None):
     return np.concatenate([v, np.log([1.0, 1e-8, 1.0, 9.0])])
 
 
+R_FIX = [None]          # E21 (D73): if set, the CGM noise variance is held at this value instead of being fitted
+
+
 def unpack(model, v):
     v = np.clip(np.asarray(v, float), -40, 40)
     th = np.exp(v[:8]); th[3] = GB_LO + (GB_HI - GB_LO) * _sigm(v[3])
-    qG, qX, qD, R = np.exp(v[8]), np.exp(v[9]), np.exp(v[10]), float(max(np.exp(v[11]), R_MIN))
+    qG, qX, qD = np.exp(v[8]), np.exp(v[9]), np.exp(v[10])
+    R = float(R_FIX[0]) if R_FIX[0] is not None else float(max(np.exp(v[11]), R_MIN))
     Q = np.diag([qG, qX, 1e-10, 1e-10, 1e-8, qD * (1000.0 / BW) ** 2, 1e-10, 1e-10, 1e-10])
     return np.append(th, IPB[0]), Q, R
 

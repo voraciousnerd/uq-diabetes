@@ -162,7 +162,12 @@ if __name__ == "__main__":
     ap.add_argument("stage", choices=("check", "fit", "eval")); ap.add_argument("ohio", nargs="?"); ap.add_argument("runs", nargs="?"); ap.add_argument("out", nargs="?")
     ap.add_argument("--model", required=True, choices=("RBG",)); ap.add_argument("--pids", default=None)
     ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--max_rounds", type=int, default=3)
+    ap.add_argument("--fix_r", type=float, default=None,
+                    help="E21 (D73): hold the CGM noise variance at this value, (mg/dL)^2, instead of fitting it")
     A = ap.parse_args()
+    if A.fix_r is not None:
+        W.R_FIX[0] = A.fix_r
+        print(f"E21: CGM noise variance held at R = {A.fix_r:g} (mg/dL)^2, i.e. SD {A.fix_r ** 0.5:.1f} mg/dL", flush=True)
     if A.stage == "check":
         stage_check(A.model); sys.exit()
     OUT = Path(A.out); (OUT / "twin").mkdir(parents=True, exist_ok=True)

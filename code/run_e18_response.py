@@ -166,6 +166,11 @@ if __name__ == "__main__":
     ap.add_argument("ohio"); ap.add_argument("root"); ap.add_argument("out")
     ap.add_argument("--arms", default="MVP,H04,RBG"); ap.add_argument("--pids", default=None)
     ap.add_argument("--lag", type=int, default=LAG)
+    ap.add_argument("--fix_r", type=float, default=None,
+                    help="E21 (D73): hold the RBG CGM noise variance at this value, (mg/dL)^2")
     A = ap.parse_args(); LAG = A.lag          # rebinding the module global, which moments() reads
+    if A.fix_r is not None:
+        W3.R_FIX[0] = A.fix_r
+        print(f"E21: RBG CGM noise variance held at R = {A.fix_r:g} (mg/dL)^2", flush=True)
     print(f"forecast origin: {LAG} step(s) = {LAG * D.DT} min after the bolus", flush=True)
     main(A)

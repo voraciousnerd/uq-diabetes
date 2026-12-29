@@ -19,6 +19,21 @@ This also explains E16's observation that every model's response is "about 1 mg/
 the same 5-minute origin. **That figure is a property of the measurement point, not of the models.** At 35 minutes the
 published-parameter responses are three to five times larger.
 
+## The primary measure is the absolute response, not the percentage kept
+Corrected 2026-12-29 after the methodology audit. "Percentage of the published response kept" is **not well defined
+across these models**, because their published parameterisations are anchored differently: `twin2.start_vector`
+rescales the insulin sensitivities so Hovorka and Kanderian reproduce each patient's median glucose, while the
+ReplayBG model's steady state at constant basal is $G_b$ *by construction*, so there is no equivalent operation to
+apply to it. This is structural and cannot be fixed by matching the code. The ratios below are kept because the pass
+mark was written in those terms, but the **absolute fitted response is the measure to read** (median mg/dL per unit,
+35-minute origin, 3 patients):
+
+| Arm | 30 min | 60 min |
+|---|---|---|
+| Hovorka | −1.67 | −3.75 |
+| Kanderian | −0.36 | −1.06 |
+| ReplayBG | −0.30 | −0.87 |
+
 ## Result, at the 35-minute origin
 Median mg/dL per unit of insulin over 3 patients; negative means glucose falls. Pass mark, set in advance: the fitted
 response retains at least **50 %** of the same model's response at its published parameters, at both horizons.

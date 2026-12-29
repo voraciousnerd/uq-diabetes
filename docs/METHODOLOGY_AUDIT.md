@@ -60,7 +60,20 @@ choice.
 `twin2.start_vector` rescales the insulin sensitivities so the model reproduces each patient's median glucose;
 `twin3.start_vector` ignores the data and returns published values. E18b's "percentage kept" therefore measures against
 a patient-tuned reference for Kanderian and Hovorka and an untuned one for ReplayBG. Already recorded in D68's status,
-and the reason the trade-off claim was withdrawn. Fix: give `twin3.start_vector` the same scaling, re-run, 5 minutes.
+and the reason the trade-off claim was withdrawn.
+
+**Correction, same day: this cannot be fixed by making the two match, and the reason is structural.** The scaling
+exists in `twin2` because the Hovorka and Kanderian steady states depend on the insulin sensitivities, and at OhioT1DM
+doses the unscaled published values drive the model to the glucose floor. In the ReplayBG model the steady state at
+constant basal is $G_b$ *by construction* — it falls straight out of the glucose equation — and $G_b$ is itself a
+fitted parameter with a prior. Scaling its insulin sensitivity would not move its resting glucose at all, so there is
+no equivalent operation to apply.
+
+The conclusion is therefore about the metric, not the code: **"percentage of the published response kept" is not
+well defined across models whose published parameterisations are anchored differently.** E18b should report the
+**absolute** fitted response as its primary measure, which needs no reference, and keep the ratio as a secondary,
+caveated figure. The within-arm analysis that sank the trade-off claim already used absolute responses and is
+unaffected.
 
 ## Asymmetries that are not defects, but must be disclosed
 - **Pooled networks against per-patient twins.** Every network is trained on all 12 patients pooled; every twin is
