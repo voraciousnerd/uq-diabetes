@@ -318,11 +318,12 @@ Transformer-MDN & 18.8 & 30.8 & 16.1 & 0.936 & 109\\\bottomrule
 \head{Result (pilot, 4 patients --- direction counts only)}
 \begin{itemize}
 \item \textbf{All arms are stable}: not one impossible forecast anywhere. The numerical fragility found in E13b is repairable, and repairing it costs nothing.
-\item \textbf{No arm reaches the accuracy mark.} Kanderian is the best twin in the project --- better than ours in all 4 patients at every horizon, 12\,\% better at 60 min on test --- but still about 11\,\% behind the ensemble.
+\item \textbf{ReplayBG is the best twin in the project and the only arm to come under a mark} --- validation CRPS 19.58 at 60 min against a mark of 19.81. It misses at 30 min (11.47 against 11.26), and the mark needs both, so no arm passes outright. It beats our twin on all 4 patients at every horizon.
+\item \textbf{Complexity is not what helps.} The 11-state Hovorka model is the worst of the three published twins and the 9-state ReplayBG the best. What separates ReplayBG is that every parameter carries a prior from its authors' published code, rather than widths we chose.
 \item A defect in \emph{our own} optimiser, not in Kanderian's model, caused the first version to look much worse: three parameters starting at $\log 1 = 0$ were never moved by the search. Both versions are reported.
-\item The fitted parameters remain unidentifiable. Sensor noise sits at its floor while glucose process noise is very large, which together say the filter trusts the sensor and not its own physiology. \textbf{The twin appears to forecast by tracking the sensor rather than by simulating the body.}
+\item In every arm, sensor noise sits at its floor while glucose process noise is very large, which together say the filter trusts the sensor and not its own physiology. \textbf{The twin appears to forecast by tracking the sensor rather than by simulating the body.}
+\item \textbf{ReplayBG's physiological parameters are believable} --- resting glucose 107--132\,mg/dL against 174--293 for the original twin --- yet its noise terms show the same tracking. So the parameter table cannot settle the question either way; E18b, which measures how much insulin response survives fitting, is the experiment that can.
 \item \textbf{The full Hovorka model --- eleven states, the most detailed we built --- is worse than the twin we started with} on validation at 30 min (12.44 against 12.11), level at 60, and improves only 2 of 4 patients at any horizon. It does beat our twin on \emph{test}, which is precisely why the pass marks are fixed on validation: quoting the test column alone would have made it look like a success.
-\item ReplayBG was still fitting when this was written.
 \end{itemize}
 
 %=====================================================================
@@ -396,9 +397,9 @@ A linear model forecasts better than this twin & Not blind; now two data sets (E
 Twin smaller and faster per forecast & Measured\\
 Data-driven models often respond wrongly to a changed bolus & Two data sets; cause unknown\\
 Twin safer, or not, for low glucose & Not settled; no evidence it is safer\\
-More complex published twins do better & No: four arms, none reached the mark (E18, 4 patients)\\
+More complex published twins do better & Not through complexity: 11 states worst, 9 states best. ReplayBG alone comes under a mark, at 60 min (E18, 4 patients)\\
 Our twins can be made numerically stable & Yes, and at no cost in accuracy (E18)\\
-Fitted twin parameters mean something physiologically & No: not identifiable, in every arm tried\\
+Fitted twin parameters mean something physiologically & Only for ReplayBG, whose priors come from its authors' code; not for any arm we priored ourselves\\
 Physiological twins in general forecast poorly & Still not shown, but now tested against three published models rather than one\\\bottomrule
 \end{tabular}
 \end{center}

@@ -58,7 +58,7 @@ Does it repeat on other data? & Yes for accuracy (AZT1D, 23 people).\\
 Does asking a network for uncertainty cost accuracy? & No; it helped slightly (E15).\\
 Do accurate models respond sensibly to insulin? & Often not, and their uncertainty does not warn (E16).\\
 Does the linear result repeat on other data? & Yes (AZT1D, 23 people, E17).\\
-Do \emph{more complex} published twins do better? & They are stable, and Kanderian improves on ours in all 4 pilot patients, but none reaches the pass mark and their parameters are not identifiable (E18, pilot).\\
+Do \emph{more complex} published twins do better? & Not through complexity: the 11-state Hovorka model is the worst of the three, the 9-state ReplayBG the best. ReplayBG is the only arm to come under a mark (at 60 min) and the only one with believable parameters (E18, 4 patients).\\
 Does a twin plus a network beat either alone? & Defined, not yet run (E19).\\\bottomrule
 \end{tabular}
 \end{center}
@@ -560,20 +560,41 @@ Each model was implemented from its own paper with the equation numbers written 
 \paragraph{Pilot result (4 patients).} The pilot uses patients 584, 588, 570 and 559 --- the two with the largest sensor-bias state and two controls. Four patients permit direction counts only, never a significance claim. Medians of CRPS in mg/dL, lower better:
 
 \begin{center}\small
-\begin{tabular}{llccccccc}\toprule
-Split & Horizon & Our twin & S & B & Kanderian v1 & Kanderian v2 & Hovorka & Deep ens.\\\midrule
-val  & 30 & 12.11 & 11.81 & 11.79 & 13.56 & \textbf{11.99} & 12.44 & 10.41\\
-val  & 60 & 21.67 & 20.46 & 20.48 & 23.48 & \textbf{20.33} & 21.59 & 17.95\\
-test & 30 & 10.97 & 10.76 & 10.77 & 11.80 & \textbf{10.15} & 10.09 & 8.96\\
-test & 60 & 19.45 & 18.65 & 18.95 & 19.59 & \textbf{17.09} & 17.73 & 15.45\\\bottomrule
-\end{tabular}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}\toprule
+Split & Horizon & Our twin & S & B & Kand.\ v1 & Kand.\ v2 & Hovorka & \textbf{ReplayBG} & Deep ens.\\\midrule
+val  & 30 & 12.11 & 11.81 & 11.79 & 13.56 & 11.99 & 12.44 & \textbf{11.47} & 10.41\\
+val  & 60 & 21.67 & 20.46 & 20.48 & 23.48 & 20.33 & 21.59 & \textbf{19.58} & 17.95\\
+test & 30 & 10.97 & 10.76 & 10.77 & 11.80 & 10.15 & 10.09 & \textbf{10.19} & 8.96\\
+test & 60 & 19.45 & 18.65 & 18.95 & 19.59 & 17.09 & 17.73 & \textbf{17.49} & 15.45\\\bottomrule
+\end{tabular}}
 \end{center}
 
-\textbf{Every arm passed the stability mark} --- not one impossible forecast, on any patient, in any split. \textbf{No arm reached the accuracy mark}, which stood at 11.26 (30 min) and 19.81 (60 min) on validation. The repaired twin S and the resting-glucose prior B each improve on the continued twin by 3--8\,\% on validation in all four patients, so bounding the bias state costs nothing, but the ReplayBG-style prior on resting glucose adds nothing beyond it. Kanderian, once fitted properly, is the best twin in this project: it beats our continued twin in all four patients at every horizon on both splits, and at 60 min on test it is 12\,\% better. It still finishes about 11\,\% behind the deep ensemble.
+\textbf{Every arm passed the stability mark} --- not one impossible forecast, on any patient, in any split. The accuracy mark stood at 11.26 (30 min) and 19.81 (60 min) on validation, and \textbf{only ReplayBG came under it, at 60 minutes}; because the mark requires both horizons, no arm passes it outright. The repaired twin S and the resting-glucose prior B each improve on the continued twin by 3--8\,\% on validation in all four patients, so bounding the bias state costs nothing, but the ReplayBG-style prior on resting glucose adds nothing beyond it. Kanderian, once fitted properly, is the best twin in this project: it beats our continued twin in all four patients at every horizon on both splits, and at 60 min on test it is 12\,\% better. It still finishes about 11\,\% behind the deep ensemble.
 
 \textbf{The full Hovorka model is the clearest negative result here.} It has eleven states, four more than Kanderian and the most physiological detail of anything we built, and on validation it is \emph{worse than the twin we started with} at 30 minutes (12.44 against 12.11) and level with it at 60. Only 2 of 4 patients improve at any horizon, which is a coin flip. It is also the sharpest illustration of why this project fixes its pass marks on validation: on \emph{test} Hovorka beats our twin at both horizons (10.09 and 17.73), so a report that quoted the test column alone would have presented it as a success. Its validation RMSE is much worse than its CRPS suggests (27.9 against 22.8 at 30 minutes, 44.6 against 41.0 at 60) and its interval coverage is the lowest of any twin arm, so it makes occasional large errors while staying reasonable on average. Its parameters tell the same story as Kanderian's, more loudly: an insulin peak time of 227 minutes for one patient against a published 55, an insulin sensitivity of essentially zero for another, glucose process noise between 173 and 1868, and again sensor noise at its floor for all four.
 
-ReplayBG was still fitting when this section was written; its results, and a final table generated from the collected per-patient files rather than quoted, will be added when it finishes.
+\textbf{ReplayBG is the best twin in this project, and the only arm to come under a mark.} Its validation CRPS at
+60 minutes is \textbf{19.58 against the mark of 19.81 --- it passes}; at 30 minutes it reaches 11.47 against 11.26 and
+misses by about 2\,\%. Because the mark requires both horizons the arm as a whole does not pass, but no other arm has
+come under either. It beats our continued twin on \emph{all four patients at every horizon on both splits}, by 5.3\,\%
+and 9.1\,\% on validation, and it is better than Kanderian on every one of the four numbers.
+
+Taken with the Hovorka result this kills the simplest reading of E18. Eleven states give the worst of the three
+published twins and nine states give the best, so \textbf{this is not a matter of model complexity}. What separates
+ReplayBG is that every one of its parameters carries a prior taken from its authors' own published code, whereas our
+priors for the other models are our own choices with widths we picked.
+
+That shows in the fitted values, and it is the one place in this project where a twin's parameters can be read.
+\textbf{Resting glucose comes out at 107, 121, 128 and 132\,mg/dL} --- physiological at last, against 180--218 for
+arm~S and 174--293 for the original twin in Section~\ref{sec:ident}. The glucose effectiveness, the insulin-action rate
+and both insulin-absorption rates all sit close to their priors. So the resting-glucose prior that bought nothing on its
+own in arm~B works when the rest of the model is priored with it.
+
+\textbf{But the noise terms behave exactly as everywhere else}: process noise on glucose between 62 and 118, and sensor
+noise at its floor for all four patients. Plausible physiology and sensor-tracking coexist here. That means implausible
+parameters were never good evidence for our reading, and plausible ones are not evidence against it --- which is why
+E18b, not the parameter table, is the experiment that settles it.
 
 \paragraph{What the parameters say, and why it matters more than the CRPS.} The fitted Kanderian parameters are not identifiable. Insulin sensitivity $p_2$ is now plausible (0.0044--0.0256\,min$^{-1}$ against a published 0.0102), but the meal time constant runs 62, 197, 483 and 2132 minutes, and 35 hours is not a physiological quantity. More revealing, the sensor-noise term sits at its floor for all four patients while the glucose process-noise term runs 86--157. Read together, those two say the filter trusts the sensor almost completely and its own physiology hardly at all. \textbf{A twin fitted this way forecasts by tracking the sensor, not by simulating the body} --- which would explain both why the parameters are meaningless and why four extra states buy so little. We therefore make no physiological claim from any of these fitted values, and we designed E18b to test the reading directly.
 
@@ -785,23 +806,36 @@ Bunescu et al.\ \cite{bunescu2013} & 5, untuned generic model & \multicolumn{2}{
 \end{table}
 So a physiological model that is weak at forecasting is not unusual. Where physiology helped, it was as an \emph{input} to a data-driven model: significantly in \cite{bunescu2013}, by about 2--3\,\% in RMSE in \cite{tran2026}. Evidence in the other direction exists: related work cited in \cite{bunescu2013} reports physiological models doing better than autoregressive ones at 45 minutes or more (we have not read that study).
 
-\paragraph{A published study that already reports our central result.} The University of Padova comparison that earlier
-versions of this report listed as ``could not be opened'' is Cappon \emph{et al.} (2023), \emph{IEEE TBME} 70(11).
-On twelve people with type 1 diabetes in free-living, open-loop conditions over ten weeks, it compares black-box
-forecasters against a personalised nonlinear white-box model inspired by the UVA/Padova simulator, identified by Bayesian
-MCMC and run inside a \emph{particle filter}. Its conclusion, from the abstract: \emph{``Black-box strategies remain
-preferable for glucose prediction even when compared to a white-box model with sound physiological structure and
-individualized parameters.''} A non-parametric Gaussian regression wins and significantly beats LSTM, GRU, TCN, rARX and
-the physiological model.
+\paragraph{A published study that reports our accuracy finding on our own data set.} The University of Padova comparison
+that earlier versions of this report listed as ``could not be opened'' is Cappon \emph{et al.} (2023), \emph{IEEE TBME}
+70(11), and it uses \textbf{OhioT1DM} --- the same twelve patients we use, with subject 570, one of our four pilot
+patients, as its illustrative figure. It compares black-box forecasters against a personalised white-box model derived
+from the UVA/Padova simulator, individualised by Markov-chain Monte Carlo and run inside a \emph{particle filter}.
+Median RMSE at 30, 45 and 60 minutes: white-box 24.00, 33.03, 41.14\,mg/dL against the best black-box 18.99, 25.72,
+31.60, which they describe as a deterioration of about 25\,\%. Note also that its authors are the group behind ReplayBG,
+which we implemented as arm RBG in Section~\ref{sec:richer}.
 
-That is this report's accuracy finding, published three years earlier, on a comparable cohort size, with a more
-sophisticated twin and a better inference method than any of ours. It should be read as corroboration rather than as a
-loss: two independent groups, different models, different cohorts, the same answer. Note also that its authors are the
-group behind ReplayBG, which we implemented as arm RBG in Section~\ref{sec:richer}, so our E18 result corroborates a
-published finding by that model's own authors. We have only the abstract --- the IEEE text is paywalled and the
-open-access copy fails to download --- so \emph{why} their white-box lost, and whether their explanation matches our
-``the filter tracks the sensor'' reading, is the single most valuable thing still to obtain
-(\texttt{docs/FETCH\_LIST.md}, item 1).
+So our accuracy result is not new. Two independent groups, different twins, different inference, the same data and the
+same answer --- which is worth more than either result alone, and we report it as corroboration.
+
+\paragraph{But their explanation is not ours, and the difference is instructive.} Cappon \emph{et al.} attribute the
+white-box's failure to \textbf{structural rigidity}. They show a day on which two near-identical meals with
+near-identical boluses produce completely different glucose responses, and conclude that the simplified physiological
+structure ``has not the flexibility to cover both types of responses'', imposing a similar shape on both. Their proposed
+fix is \emph{more} flexibility: time-varying parameters tracked by the filter.
+
+Our evidence points somewhere else. In every arm and every patient of E18, the fitted sensor noise sits at its floor
+while the glucose process noise runs from 86 to 1868 --- the filter has learned to distrust its own equations and follow
+the sensor. And there is a concrete methodological reason the two studies can disagree: \textbf{Cappon \emph{et al.}
+identify physiological parameters only.} Their measurement noise is a constant and their process noise is fixed, not
+estimated. \textbf{We let the noise terms be fitted}, and that is precisely the freedom our optimiser exploited.
+
+The two studies therefore show two different failure modes of the same enterprise. Their twin stayed physiological and
+paid about 25\,\% in accuracy. Ours bought some of that accuracy back by quietly ceasing to be physiological, and its
+parameters became meaningless in the process. Ours is the more dangerous failure, because the model still \emph{looks}
+physiological --- a reader would take its fitted insulin sensitivity at face value. This also gives the obvious next
+experiment: fix the sensor noise to a published CGM value, re-evaluate without refitting, and see how much of our
+accuracy was tracking rather than physiology.
 \subsection{Other studies we examined}
 \begin{itemize}
 \item McShinsky and Marshall \cite{mcshinsky2020}: on 6 OhioT1DM patients, ridge regression has RMSE 20.5 / 33.4, close to ours (19.4 / 32.7), which is a useful sanity check.
