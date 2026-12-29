@@ -69,7 +69,10 @@ def share_bad(p, model, theta):
     return out
 
 
-def one(p, name, OUT, max_rounds):
+def one(p, name, OUT, max_rounds, fix_r=None):
+    # set inside the worker: joblib spawns processes that re-import twin3, so a module global
+    # assigned in the parent's __main__ does NOT reach them (E21 bug, found 2026-12-29)
+    W.R_FIX[0] = fix_r
     model = MODEL[name]; path = OUT / "twin" / f"{p.pid}.json"
     f, start = problem(p, model)
     if path.exists():
@@ -176,7 +179,7 @@ if __name__ == "__main__":
     if A.pids:
         P = [p for p in P if p.pid in set(A.pids.split(","))]
     if A.stage == "fit":
-        Parallel(n_jobs=A.jobs)(delayed(one)(p, A.model, OUT, A.max_rounds) for p in P)
+        Parallel(n_jobs=A.jobs)(delayed(one)(p, A.model, OUT, A.max_rounds, A.fix_r) for p in P)
         print("ALL FITS DONE", flush=True)
     else:
         stage_eval(P, Path(A.runs), OUT, A.model)
