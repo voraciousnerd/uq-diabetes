@@ -115,6 +115,9 @@ other; and the uncertainty a forecaster reports is silent about the second. Phys
 an \emph{input} does not survive training --- to be kept it has to be imposed as a \emph{constraint}.
 \end{quote}
 
+\begin{figure}[H]\centering\includegraphics[width=0.80\textwidth]{fig12_inversion.png}
+\caption{The two questions of this report on one pair of axes. Horizontal: pooled test RMSE at 60 minutes (Section~\ref{sec:results}). Vertical: the share of dose changes answered in the wrong direction at 30 minutes (Table~\ref{tab:e16}). The families exchange places between the two axes, and the lower-left region --- accurate \emph{and} consistent --- is empty. Persistence has no entry on the vertical axis and appears only as the accuracy floor. The Bayesian LSTM and the point LSTM are left out because their names do not map between E01 and E16 without a guess.}\label{fig:inversion}\end{figure}
+
 \subsection{Step 1 --- The twin loses, and network capacity is not the reason}\label{sec:story:acc}
 Pooled 60-minute RMSE on the held-out split orders the families plainly (Section~\ref{sec:results}):
 persistence 38.25, the EKF twin 35.66, ridge regression 32.80, the deep ensemble 30.59\,mg/dL.
@@ -806,6 +809,12 @@ Horizon & Comparison & Median diff & Median \% & 95\,\% CI & $p$ (Holm)\\
 \end{tabular}
 \end{center}
 
+\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{fig13_e22_forest.png}
+\caption{E22, all eight tests. Dots are the median paired difference in CRPS over the twelve patients, bars the 95\,\% patient-level bootstrap interval. The primary family is validation CRPS, as E18's definition requires; the held-out split is a secondary family, corrected separately. Every interval excludes zero.}\label{fig:e22forest}\end{figure}
+
+\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{fig14_e22_paired.png}
+\caption{The twelve paired differences behind those medians, one dot per patient, the same twelve people in every column; the black bar is the median. Horizontal jitter is for legibility and carries no information. The counts are what the win counts of Section~\ref{sec:e18full} refer to.}\label{fig:e22paired}\end{figure}
+
 All four survive the correction and every interval excludes zero, as do all four tests on the held-out split (worst
 $p=0.0269$). Both questions this section was built to answer therefore have tested answers rather than counted ones: the
 ReplayBG physiology is a real improvement on the previous twin, and the best twin this project has built still loses to
@@ -834,6 +843,9 @@ Median validation CRPS & $R$ free & $R=225$ & change\\
 \end{tabular}
 \end{center}
 
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig16_e21_cost.png}
+\caption{E21, all four patients drawn separately because the median of four hides them. Left and middle: validation CRPS rises for every patient when the CGM noise variance is held at $R=225$ instead of fitted. Right: how much of the \emph{published} insulin response survives identification at $R=225$. Patient 559 keeps it in full while the other three lose most of it --- a disagreement no median of four can express. Every response stays below zero, so the direction is correct in all four.}\label{fig:e21cost}\end{figure}
+
 The pre-registered threshold was 5\,\%, so the correction is \textbf{material}: leaving the sensor noise unregularised was buying real accuracy, not merely offending principle. Calibration moves the other way, to a validation PICP95 at 30 minutes of 0.948 against a nominal 0.95 (at 60 minutes it is 0.935) --- and notably a cheap preliminary sweep, which overrode $R$ without refitting, had predicted 0.964 at the same value. The difference between 0.964 and 0.948 is a direct measure of how much that unfair shortcut overstates the damage, which is why it was labelled as such before it was run.
 
 \paragraph{The physiology comes back, unevenly.} Measured as in E18b, the insulin response surviving the fit roughly doubles: from 14\,\% to 27\,\% of the published response at 30 minutes, and 17\,\% to 28\,\% at 60. The median is a poor summary. Across the three patients with enough moments the share kept is 104\,\%, 27\,\% and 6.5\,\%, and the patient excluded for too few moments would have kept 36\,\%. One patient's twin emerges from fitting with its insulin response entirely intact; another, the one with the most data, keeps almost none. Nothing here establishes which case is typical, and with three patients nothing could.
@@ -846,6 +858,9 @@ analysis the floor is 0.25. \textbf{No test on these samples can return a signif
 is reported. What can be said is that every cell above moved the same way in all four patients, and that the
 patient-level bootstrap intervals of the paired difference exclude zero --- though those intervals are themselves weak
 here, since only 35 distinct resamples of four patients exist, against 1{,}352{,}078 of twelve.
+
+\begin{figure}[H]\centering\includegraphics[width=0.62\textwidth]{fig17_power_floor.png}
+\caption{The smallest two-sided $p$ the signed-rank test can return, by number of paired patients. Only the four sample sizes that occur in this project are plotted. At five patients or fewer no result can be significant at 0.05, whatever the size of the effect.}\label{fig:powerfloor}\end{figure}
 
 \paragraph{What this does not settle.} The value 225 is \emph{our} choice, not a citation: the definition required a published Enlite accuracy figure or an explicit flag, and no such figure was obtained, so the flag stands. The sweep over $\{1, 25, 100, 225, 400\}$ exists so that the direction of the conclusion does not depend on that number, and the direction is monotone across it. Fixing $R$ changes one thing in a fitted system and everything else adapts, so no causal claim is made; and the result does not transfer to the arms whose priors are our own rather than their authors'.
 
@@ -1054,6 +1069,10 @@ EKF twin (E12) & 11.80 & 20.97\\
 Against the pass mark, mean per-patient validation RMSE is 3.3--4.3\,\% worse than the corresponding plain network, where at most 1\,\% was allowed: four clear failures. Giving a network the twin's forecast makes it slightly \emph{worse}, not better --- whatever the twin knows about this patient, the network had already extracted from the same inputs.
 
 The consistency mark fails far more heavily. Under E16's protocol the twin alone moves the wrong way on \textbf{0.0\,\%} of correction-bolus moments at both horizons. The Hybrid-Ensemble is wrong on \textbf{24.6\,\%} at 30 minutes and 10.1\,\% at 60; the Hybrid-LSTM on 25.1\,\% and 13.4\,\%, against a mark of 5\,\%. The base forecast is correct on every single moment and the hybrid built on top of it is wrong on a quarter of them: the network's correction does not merely dilute the twin's insulin response, it reverses it often enough to fail the mark five times over.
+
+
+\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{fig15_e19_hybrid.png}
+\caption{E19. Left: mean per-patient validation RMSE, the quantity the accuracy mark is set on; solid bars 30 minutes, pale bars 60. Right: the share of dose changes answered in the wrong direction at 30 minutes, against E16's 5\,\% pass mark. The hybrid gains a little accuracy over the twin and loses most of the twin's consistency.}\label{fig:e19}\end{figure}
 
 This is the cancellation predicted in writing above, so it is read as a result rather than as a disappointment. It is also partial inheritance rather than none: a plain ensemble under the same protocol was wrong 38\,\% of the time in E16, so the twin base does help, just nowhere near enough. The conclusion we draw is that \textbf{physiology supplied as an input is not sufficient; it would have to be enforced as a constraint} --- which is the monotonicity remedy of Section~\ref{sec:lit}, at the accuracy cost that literature reports. Full numbers: \texttt{runs/E19\_hybrid/FINDINGS.md}.
 
