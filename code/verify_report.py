@@ -48,6 +48,10 @@ class Data:
         self.e19p = pd.read_csv(RUNS / "E19_hybrid/19_per_patient.csv")
         self.e14 = pd.read_csv(RUNS / "E14_linear/14_metrics_overall.csv")
         self.e16 = pd.read_csv(RUNS / "E16_bolus_response/ohio/16_verdict.csv")
+        self.e16resp = {c: pd.read_csv(RUNS / f"E16_bolus_response/{c}/16_response.csv")
+                        for c in ("ohio", "azt1d")}
+        self.e16verd = {c: pd.read_csv(RUNS / f"E16_bolus_response/{c}/16_verdict.csv")
+                        for c in ("ohio", "azt1d")}
         self.e07 = pd.read_csv(RUNS / "E07_latency/07_latency.csv")
         self.both = pd.concat(
             [self.e18[["pid", "split", "model", "horizon_min", "CRPS"]],
@@ -95,6 +99,25 @@ class Data:
         q = self.e16[self.e16.model == model]
         assert len(q) == 1, f"{model}: {len(q)} rows in 16_verdict.csv"
         return float(100 * q[str(horizon)].iloc[0])
+
+
+    def e16_cell(self, cohort, model, horizon, which):
+        """Table~\\ref{tab:e16}: the wrong-direction share and its patient-level interval, as percentages.
+
+        The table's provenance, established by reproducing all 40 point estimates: the half-against-1.5x
+        contrast on correction boluses, all moments, measured 5 minutes after the dose. 16_verdict.csv carries
+        the share and 16_response.csv the interval, so the two are cross-checked here before either is used.
+        """
+        d = self.e16resp[cohort]
+        q = d[(d.contrast == "half_vs_1.5x") & (d.group == "correction") & (d.subset == "all")
+              & (d.mins_after == 5) & (d.model == model) & (d.horizon_min == horizon)]
+        assert len(q) == 1, f"{cohort} {model} {horizon}: {len(q)} rows in 16_response.csv"
+        v = self.e16verd[cohort]
+        share = float(v[v.model == model][str(horizon)].iloc[0])
+        assert abs(float(q.wrong_share.iloc[0]) - share) < 1e-12, \
+            f"{cohort} {model} {horizon}: 16_verdict.csv and 16_response.csv disagree"
+        col = {"pct": "wrong_share", "lo": "ci_lo", "hi": "ci_hi"}[which]
+        return float(100 * q[col].iloc[0])
 
     def e21_paired(self, split, horizon, which):
         """R free (from the 12-patient run, restricted to E21's four) against R = 225."""
@@ -364,6 +387,25 @@ def build(D):
     a(Check("report legend unchecked", "report",
             (r"The remaining (\d+) references are standard sources", 1),
             lambda D: float(REF_COUNTS["unchecked"]), "total minus read minus database-only"))
+    # --- E16: the wrong-direction table, now with its intervals ------------------------------
+    for label, model in (("Deep ensemble", "Deep-ensemble"), ("Gaussian LSTM", "LSTM-Gauss"),
+                         ("MC-dropout", "MC-dropout"), ("Bayesian LSTM", "Bayes-LSTM"),
+                         ("Transformer-MDN", "Transformer-MDN"), ("Point LSTM", "Point-LSTM"),
+                         ("Ridge", "Ridge"), ("ARX", "ARX"), ("EKF and UKF twins", "EKF-twin")):
+        cells, spots, g = [], [], 0
+        for coh, h in (("ohio", 30), ("ohio", 60), ("azt1d", 30), ("azt1d", 60)):
+            if D.e16_cell(coh, model, h, "hi") > 0:          # a structural zero carries no interval
+                cells.append(r"(\d+) \{\\scriptsize\[(\d+)--(\d+)\]\}")
+                for w in ("pct", "lo", "hi"):
+                    g += 1; spots.append((g, coh, h, w))
+            else:
+                cells.append(r"(\d+)")
+                g += 1; spots.append((g, coh, h, "pct"))
+        row = re.escape(label) + " & " + " & ".join(cells) + r"\\\\"
+        for gi, coh, h, w in spots:
+            a(Check(f"E16 table {label} {coh}{h} {w}", "report", (row, gi),
+                    lambda D, c=coh, m=model, h=h, w=w: D.e16_cell(c, m, h, w),
+                    "share and patient-level 95 % interval, 16_response.csv"))
     return C
 
 
@@ -407,6 +449,7 @@ SELF_TEST = [
     ("hypo count", "There are 765 test targets", "There are 756 test targets"),
     ("story wrong-direction row", "Deep ensemble & 38.4", "Deep ensemble & 33.4"),
     ("story pooled RMSE row", "ridge regression 32.80", "ridge regression 32.10"),
+    ("E16 interval", r"Ridge & 41 {\scriptsize[20--64]}", r"Ridge & 41 {\scriptsize[28--64]}"),
 ("report legend count", "Read during the project (17 of 36)", "Read during the project (17 of 34)"),
 ]
 

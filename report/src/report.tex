@@ -68,7 +68,7 @@ These statements concern \emph{this} twin, which is a simple one. They are not s
 Section~\ref{sec:richer} adds three further published twins, which widens that caveat without removing it.
 
 \subsection{How to read this report}
-Each part has the same pattern: a \textbf{Background} block with the theory (indented; skip it if you know it), then what we did, then the result. \textbf{Section~\ref{sec:story} states the argument the twenty-two experiments make once they are put in order, and a reader short of time can read that section alone.} Section~\ref{sec:data} covers data, Section~\ref{sec:methods} the models, Section~\ref{sec:eval} how we judge them, Sections~\ref{sec:results}--\ref{sec:twin} the experiments, and Section~\ref{sec:disc} what can and cannot be concluded. A glossary is in Appendix~\ref{app:gloss}. Section~\ref{sec:richer} adds three further published twins, Section~\ref{sec:linear} adds linear models, Section~\ref{sec:point} asks whether uncertainty outputs cost accuracy, Section~\ref{sec:bolus} tests the response to insulin, Section~\ref{sec:hybrid} asks whether combining the two families helps, Section~\ref{sec:lit} covers published work, and Section~\ref{sec:future} future work. Experiments are labelled E01--E22 and design decisions D1--D78, as in the repository.
+Each part has the same pattern: a \textbf{Background} block with the theory (indented; skip it if you know it), then what we did, then the result. \textbf{Section~\ref{sec:story} states the argument the twenty-two experiments make once they are put in order, and a reader short of time can read that section alone.} Section~\ref{sec:data} covers data, Section~\ref{sec:methods} the models, Section~\ref{sec:eval} how we judge them, Sections~\ref{sec:results}--\ref{sec:twin} the experiments, and Section~\ref{sec:disc} what can and cannot be concluded. A glossary is in Appendix~\ref{app:gloss}. Section~\ref{sec:richer} adds three further published twins, Section~\ref{sec:linear} adds linear models, Section~\ref{sec:point} asks whether uncertainty outputs cost accuracy, Section~\ref{sec:bolus} tests the response to insulin, Section~\ref{sec:hybrid} asks whether combining the two families helps, Section~\ref{sec:lit} covers published work, and Section~\ref{sec:future} future work. Experiments are labelled E01--E22 and design decisions D1--D79, as in the repository.
 
 \subsection{How the work unfolded}
 Each step was taken because of a question left open by the one before. This table is the chronology; Section~\ref{sec:story} is the argument it supports.
@@ -958,18 +958,18 @@ The main group is \emph{correction} boluses, with no meal logged within 30 minut
 \begin{table}[H]\centering\small
 \begin{tabular}{lcccc}\toprule
  & \multicolumn{2}{c}{OhioT1DM} & \multicolumn{2}{c}{AZT1D}\\
-Share of wrong responses & 30 min & 60 min & 30 min & 60 min\\\midrule
-Deep ensemble & 38\,\% & 27\,\% & 28\,\% & 14\,\%\\
-Gaussian LSTM & 42\,\% & 28\,\% & 32\,\% & 15\,\%\\
-MC-dropout & 36\,\% & 23\,\% & 29\,\% & 13\,\%\\
-Bayesian LSTM & 46\,\% & 27\,\% & 39\,\% & 16\,\%\\
-Transformer-MDN & 60\,\% & 46\,\% & 45\,\% & 31\,\%\\
-Point LSTM & 45\,\% & 33\,\% & 25\,\% & 13\,\%\\
-Ridge & 41\,\% & 0\,\% & 9\,\% & 0\,\%\\
-ARX & 43\,\% & 0\,\% & 10\,\% & 0\,\%\\
-EKF and UKF twins & 0\,\% & 0\,\% & 0\,\% & 0\,\%\\\bottomrule
+Share of wrong responses (\%) & 30 min & 60 min & 30 min & 60 min\\\midrule
+Deep ensemble & 38 {\scriptsize[21--56]} & 27 {\scriptsize[13--42]} & 28 {\scriptsize[18--39]} & 14 {\scriptsize[7--23]}\\
+Gaussian LSTM & 42 {\scriptsize[27--57]} & 28 {\scriptsize[15--42]} & 32 {\scriptsize[22--42]} & 15 {\scriptsize[8--25]}\\
+MC-dropout & 36 {\scriptsize[23--50]} & 23 {\scriptsize[11--35]} & 29 {\scriptsize[19--38]} & 13 {\scriptsize[7--21]}\\
+Bayesian LSTM & 46 {\scriptsize[30--61]} & 27 {\scriptsize[15--40]} & 39 {\scriptsize[29--49]} & 16 {\scriptsize[10--22]}\\
+Transformer-MDN & 60 {\scriptsize[50--71]} & 46 {\scriptsize[34--59]} & 45 {\scriptsize[35--56]} & 31 {\scriptsize[20--44]}\\
+Point LSTM & 45 {\scriptsize[32--59]} & 33 {\scriptsize[20--47]} & 25 {\scriptsize[17--34]} & 13 {\scriptsize[6--21]}\\
+Ridge & 41 {\scriptsize[20--64]} & 0 & 9 {\scriptsize[3--16]} & 0\\
+ARX & 43 {\scriptsize[21--65]} & 0 & 10 {\scriptsize[3--18]} & 0\\
+EKF and UKF twins & 0 & 0 & 0 & 0\\\bottomrule
 \end{tabular}
-\caption{E16, correction boluses, 5 minutes after. Shares are computed per person and then averaged: 280 boluses from 12 people (OhioT1DM), 456 from 18 (AZT1D). \textbf{No data-driven model passed.} The twins cannot be wrong in direction because of how their equations are built.}\label{tab:e16}
+\caption{E16, correction boluses, 5 minutes after, dose halved against 1.5$\times$. Shares are computed per person and then averaged: 280 boluses from 12 people (OhioT1DM), 456 from 18 (AZT1D). Brackets give the patient-level 95\,\% bootstrap interval. \textbf{No data-driven model passed.} The twins cannot be wrong in direction because of how their equations are built, so their zeros are structural and carry no interval; the same holds for the exact zeros of Ridge and ARX at 60 minutes. \textbf{The intervals are wide and overlap}, so this table separates the twins from everything else, and the Transformer-MDN from the rest, but it does not rank the models in between: the deep ensemble's 38\,\% and Ridge's 41\,\% on OhioT1DM are not distinguishable at 12 patients.}\label{tab:e16}
 \end{table}
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{e16_dose_response.png}
