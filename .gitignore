@@ -18,3 +18,6 @@ __pycache__/
 
 # copyrighted papers fetched by hand for reading (never commit)
 literature_pdfs/
+
+# LaTeX build output (the published PDFs live in report/)
+report/src/*.pdf
