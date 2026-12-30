@@ -17,13 +17,13 @@
 Physiological Digital Twins versus Probabilistic Deep Learning}\\[4pt]
 \large Project 4.3}
 \author{}
-\date{4 December 2026}
+\date{30 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent A forecast of blood glucose is only safe to act on if it also says how sure it is. We compare two ways of making such forecasts 30 and 60 minutes ahead for people with type~1 diabetes: a \emph{physiological digital twin} (equations of glucose and insulin, tuned to one person and updated by a Kalman filter) and \emph{probabilistic deep learning} (neural networks that output a probability distribution). On 12 people (OhioT1DM data set), deep learning was more accurate (60-min root-mean-square error 30.6--31.5 against 35.1--35.7\,mg/dL) and its uncertainty ranges were narrower at similar reliability. The twin is far smaller (9 fitted numbers against 38\,000--262\,000) and faster. Simple \emph{linear} models also forecast more accurately than the twin, while remaining about 11--12\,\% behind the best network. We found no evidence that the twin is safer when glucose is low. With little or no data from a new person the networks stayed ahead, and the main accuracy result repeated on a second data set (23 people). Neither family was clearly more robust to faulty inputs. Follow-up experiments were not blind. We also report what the published work we have read says, where our twin is questionable, and what we propose to do next. A final experiment shows that better forecasting does not mean sensible behaviour when the insulin dose is changed: the data-driven models often predict higher glucose after more insulin, and their uncertainty does not warn of it. This report is written to be readable without prior knowledge of the methods.
+\noindent A forecast of blood glucose is only safe to act on if it also says how sure it is. We compare two ways of making such forecasts 30 and 60 minutes ahead for people with type~1 diabetes: a \emph{physiological digital twin} (equations of glucose and insulin, tuned to one person and updated by a Kalman filter) and \emph{probabilistic deep learning} (neural networks that output a probability distribution). On 12 people (OhioT1DM data set), deep learning was more accurate (60-min root-mean-square error 30.6--31.5 against 35.1--35.7\,mg/dL, all test forecasts pooled) and its uncertainty ranges were narrower at similar reliability. The twin is far smaller (9 fitted numbers against 38\,000--262\,000) and faster. Simple \emph{linear} models also forecast more accurately than the twin, while remaining about 11--12\,\% behind the best network. We found no evidence that the twin is safer when glucose is low. With little or no data from a new person the networks stayed ahead, and the main accuracy result repeated on a second data set (23 people). Neither family was clearly more robust to faulty inputs. Follow-up experiments were not blind. We also report what the published work we have read says, where our twin is questionable, and what we propose to do next. A final experiment shows that better forecasting does not mean sensible behaviour when the insulin dose is changed: the data-driven models often predict higher glucose after more insulin, and their uncertainty does not warn of it. This report is written to be readable without prior knowledge of the methods.
 \end{abstract}
 
 \tableofcontents
@@ -58,16 +58,17 @@ Does it repeat on other data? & Yes for accuracy (AZT1D, 23 people).\\
 Does asking a network for uncertainty cost accuracy? & No; it helped slightly (E15).\\
 Do accurate models respond sensibly to insulin? & Often not, and their uncertainty does not warn (E16).\\
 Does the linear result repeat on other data? & Yes (AZT1D, 23 people, E17).\\
-Do \emph{more complex} published twins do better? & Not through complexity: the 11-state Hovorka model is the worst of the three, the 9-state ReplayBG the best. ReplayBG beats the continued twin in 10 of 12 patients and is the only arm with believable parameters, but still misses the accuracy mark and trails the deep ensemble by about 9\,\% (E18, all 12 patients).\\
+Do \emph{more complex} published twins do better? & Not through complexity: the 11-state Hovorka model is the worst of the three, the 9-state ReplayBG the best. ReplayBG beats the continued twin in 10 of 12 patients ($p=0.0068$ after correction) and is the only arm with believable parameters, but still misses the accuracy mark and trails the deep ensemble by about 9\,\% in 12 of 12 patients at 30 minutes ($p=0.0020$; E18, all 12 patients, tested in E22).\\
 Does a twin plus a network beat either alone? & No: the hybrid fails both marks and discards the twin's correct insulin response (E19, all 12 patients).\\
-What did the free sensor noise cost? & Real accuracy: $+14.9$\,\% CRPS at 30 min when it is fixed, but roughly twice the insulin response survives (E21).\\\bottomrule
+What did the free sensor noise cost? & Real accuracy: $+14.7$\,\% CRPS at 30 min when it is fixed, but roughly twice the insulin response survives (E21, 4 patients, no significance test possible).\\
+Does the main twin result stand up statistically? & Yes: all four tests survive correction, on validation and on the held-out split (E22).\\\bottomrule
 \end{tabular}
 \end{center}
 These statements concern \emph{this} twin, which is a simple one. They are not statements about every physiological model.
 Section~\ref{sec:richer} adds three further published twins, which widens that caveat without removing it.
 
 \subsection{How to read this report}
-Each part has the same pattern: a \textbf{Background} block with the theory (indented; skip it if you know it), then what we did, then the result. Section~\ref{sec:data} covers data, Section~\ref{sec:methods} the models, Section~\ref{sec:eval} how we judge them, Sections~\ref{sec:results}--\ref{sec:twin} the experiments, and Section~\ref{sec:disc} what can and cannot be concluded. A glossary is in Appendix~\ref{app:gloss}. Section~\ref{sec:richer} adds three further published twins, Section~\ref{sec:linear} adds linear models, Section~\ref{sec:point} asks whether uncertainty outputs cost accuracy, Section~\ref{sec:bolus} tests the response to insulin, Section~\ref{sec:hybrid} asks whether combining the two families helps, Section~\ref{sec:lit} covers published work, and Section~\ref{sec:future} future work. Experiments are labelled E01--E21 and design decisions D1--D74, as in the repository.
+Each part has the same pattern: a \textbf{Background} block with the theory (indented; skip it if you know it), then what we did, then the result. Section~\ref{sec:data} covers data, Section~\ref{sec:methods} the models, Section~\ref{sec:eval} how we judge them, Sections~\ref{sec:results}--\ref{sec:twin} the experiments, and Section~\ref{sec:disc} what can and cannot be concluded. A glossary is in Appendix~\ref{app:gloss}. Section~\ref{sec:richer} adds three further published twins, Section~\ref{sec:linear} adds linear models, Section~\ref{sec:point} asks whether uncertainty outputs cost accuracy, Section~\ref{sec:bolus} tests the response to insulin, Section~\ref{sec:hybrid} asks whether combining the two families helps, Section~\ref{sec:lit} covers published work, and Section~\ref{sec:future} future work. Experiments are labelled E01--E22 and design decisions D1--D75, as in the repository.
 
 \subsection{How the work unfolded}
 Each step was taken because of a question left open by the one before.
@@ -93,11 +94,11 @@ Reading & Is a weak physiological model unusual, and is ours built reasonably? &
 E13b & Why exactly did those two fits diverge? & An unobservable split between the glucose and sensor-bias states\\
 E17 & Does the linear-model ordering hold on the second data set? & Yes, on all tests but one\\
 E18 & Is the twin's weakness its numerics, its missing physiology, or the model family? & Not the numerics; richer physiology buys little. ReplayBG best of five, extended to all 12\\
-E21 & What did leaving the filter's sensor noise unregularised cost? & Material: $+14.9$\,\% CRPS at 30 min, but the insulin response roughly doubles\\
 E18b & Does a fitted twin still respond to insulin by a physiological \emph{amount}? & Yes --- the hypothesis that fitting switches physiology off is refuted\\
 E19 & Does giving a network the twin's forecast help? & No: fails both marks; the correction discards the twin's response\\
-E21 & What did leaving the filter's sensor noise unregularised cost? & Material: $+14.9$\,\% CRPS at 30 min, insulin response roughly doubles\\
-E20 & Can a never-touched data set give a blind confirmation? & Audited: HUPA-UCM's 5-min glucose is interpolated, so it needs care\\\bottomrule
+E21 & What did leaving the filter's sensor noise unregularised cost? & Material: $+14.7$\,\% CRPS at 30 min, insulin response roughly doubles\\
+E20 & Can a never-touched data set give a blind confirmation? & Audited: HUPA-UCM's 5-min glucose is interpolated, so it needs care\\
+E22 & Does the twelve-patient result survive a significance test? & Yes, all four tests after Holm; at four patients no test is possible\\\bottomrule
 \end{tabular}
 \end{center}
 
@@ -266,6 +267,15 @@ Glycaemic ranges follow the international consensus \cite{battelino2019}: below 
 \subsection{Is a difference real?}
 \begin{background}{statistics used}
 With 12 people, a difference may be luck. The \emph{patient} is the unit: readings from one person are strongly related and must not be counted as independent. A \emph{bootstrap confidence interval} re-draws the 12 patients with replacement many times to see how much the average moves. The \emph{Wilcoxon signed-rank test} asks whether one model beats another consistently across patients. Its \emph{p-value} is the chance of so consistent a result if there were no difference (with 12 patients it cannot be below 0.0005). Running many tests produces some small p-values by chance; the \emph{Holm correction} raises the bar accordingly \cite{holm1979}. A non-significant result does \emph{not} show that two methods are equal.
+
+\paragraph{Pooled or per patient: which number is which.} Two different averages appear in this report and they do not
+agree, so each is labelled. A \textbf{pooled} figure is computed over all test forecasts at once; a \textbf{per-patient}
+figure is the median (or mean, where said) of the twelve individual patient values. Pooling weights a patient by how many
+forecasts they contribute and, for RMSE, lets the hardest patients dominate, so pooled RMSE runs higher: at 60 minutes the
+deep ensemble is 30.59 pooled against a per-patient median of 29.26\,mg/dL, a gap of 1.3. \textbf{Headline accuracy
+figures in the abstract and in Section~\ref{sec:results} are pooled; every confidence interval and every significance test in
+this report is per patient}, because the patient is the unit of analysis. The two must not be read against each other,
+and a pooled figure never carries a p-value here.
 \end{background}
 
 \subsection{Cost}
@@ -281,7 +291,7 @@ We report the number of parameters, the time to produce one forecast on one proc
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{fig2_accuracy.png}
 \caption{Accuracy per model with patient-level 95\,\% bootstrap confidence intervals. The twins (orange) lie between persistence and the networks.}\label{fig:acc}\end{figure}
 
-\paragraph{Accuracy.} The five networks are within 1\,mg/dL of one another. Both twins beat persistence (60-min RMSE 35.1--35.7 against 38.3) but not deep learning. The deep ensemble is better than both twins in \textbf{all 12 patients} at both horizons ($p=0.0005$; Figure~\ref{fig:paired}). The UKF is slightly better than the EKF at 60 minutes (better in 10 of 12 patients, $p=0.003$), not clearly at 30.
+\paragraph{Accuracy.} The five networks are within 1\,mg/dL of one another. Both twins beat persistence (60-min RMSE 35.1--35.7 against 38.3, pooled) but not deep learning. The deep ensemble is better than both twins in \textbf{all 12 patients} at both horizons ($p=0.0005$; Figure~\ref{fig:paired}). The UKF is slightly better than the EKF at 60 minutes (better in 10 of 12 patients, $p=0.003$), not clearly at 30.
 
 \begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{fig4_paired.png}
 \caption{Per-patient RMSE of the twins against the deep ensemble. Above the diagonal means the twin is worse.}\label{fig:paired}\end{figure}
@@ -566,7 +576,7 @@ Each model was implemented from its own paper with the equation numbers written 
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llcccccccc}\toprule
 Split & Horizon & Our twin & S & B & Kand.\ v1 & Kand.\ v2 & Hovorka & \textbf{ReplayBG} & Deep ens.\\\midrule
-val  & 30 & 12.11 & 11.81 & 11.79 & 13.56 & 11.99 & 12.44 & \textbf{11.47} & 10.41\\
+val  & 30 & 12.11 & 11.81 & 11.79 & 13.56 & 11.99 & 12.44 & \textbf{11.489} & 10.41\\
 val  & 60 & 21.67 & 20.46 & 20.48 & 23.48 & 20.33 & 21.59 & \textbf{19.58} & 17.95\\
 test & 30 & 10.97 & 10.76 & 10.77 & 11.80 & 10.15 & 10.09 & \textbf{10.19} & 8.96\\
 test & 60 & 19.45 & 18.65 & 18.95 & 19.59 & 17.09 & 17.73 & \textbf{17.49} & 15.45\\\bottomrule
@@ -578,7 +588,7 @@ test & 60 & 19.45 & 18.65 & 18.95 & 19.59 & 17.09 & 17.73 & \textbf{17.49} & 15.
 \textbf{The full Hovorka model is the clearest negative result here.} It has eleven states, four more than Kanderian and the most physiological detail of anything we built, and on validation it is \emph{worse than the twin we started with} at 30 minutes (12.44 against 12.11) and level with it at 60. Only 2 of 4 patients improve at any horizon, which is a coin flip. It is also the sharpest illustration of why this project fixes its pass marks on validation: on \emph{test} Hovorka beats our twin at both horizons (10.09 and 17.73), so a report that quoted the test column alone would have presented it as a success. Its validation RMSE is much worse than its CRPS suggests (27.9 against 22.8 at 30 minutes, 44.6 against 41.0 at 60) and its interval coverage is the lowest of any twin arm, so it makes occasional large errors while staying reasonable on average. Its parameters tell the same story as Kanderian's, more loudly: an insulin peak time of 227 minutes for one patient against a published 55, an insulin sensitivity of essentially zero for another, glucose process noise between 173 and 1868, and again sensor noise at its floor for all four.
 
 \textbf{ReplayBG is the best twin in this project, and the only arm to come under a mark.} Its validation CRPS at
-60 minutes is \textbf{19.58 against the mark of 19.81 --- it passes}; at 30 minutes it reaches 11.47 against 11.26 and
+60 minutes is \textbf{19.58 against the mark of 19.81 --- it passes}; at 30 minutes it reaches 11.489 against 11.26 and
 misses by about 2\,\%. Because the mark requires both horizons the arm as a whole does not pass, but no other arm has
 come under either. It beats our continued twin on \emph{all four patients at every horizon on both splits}, by 5.3\,\%
 and 9.1\,\% on validation, and it is better than Kanderian on every one of the four numbers.
@@ -667,6 +677,38 @@ EKF-new (E12) & 11.798 & 20.974 & 10.686 & 19.082\\
 
 We report this as a miss of 0.21\,\% and draw no conclusion from it in either direction. A relative mark inherits the sampling noise of both references as well as of the arm being judged, so a margin of two parts in a thousand decides nothing; the pilot's margin of 0.23\,mg/dL was equally uninformative in the other direction. The lesson recorded in the decision log is that a midpoint mark must name the cohort it is evaluated on and be recomputed, never carried across (D74).
 
+\paragraph{The comparison, tested (E22).} Until now this section reported counts of per-patient wins and no interval or
+p-value, while twelve earlier runs in this project carried both. That gap was found in an audit of the repository and
+closed without refitting anything: E22 reads the per-patient files already produced and applies the same patient-level
+bootstrap and paired Wilcoxon test used in E01, E11 and E14, with Holm correction (D75). The primary family is
+\textbf{validation} CRPS, because that is the split E18's definition decides on; the test split forms a secondary block
+corrected within itself.
+
+\begin{center}
+\begin{tabular}{llrrrc}
+\toprule
+Horizon & Comparison & Median diff & Median \% & 95\,\% CI & $p$ (Holm)\\
+\midrule
+30 min & RBG vs EKF-new & $-0.316$ & $-2.73$\,\% & $[-0.814, -0.227]$ & \textbf{0.0068}\\
+60 min & RBG vs EKF-new & $-1.312$ & $-6.28$\,\% & $[-1.904, -0.640]$ & \textbf{0.0068}\\
+30 min & RBG vs deep ensemble & $+0.954$ & $+9.05$\,\% & $[+0.715, +1.057]$ & \textbf{0.0020}\\
+60 min & RBG vs deep ensemble & $+1.612$ & $+9.16$\,\% & $[+1.141, +1.901]$ & \textbf{0.0029}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All four survive the correction and every interval excludes zero, as do all four tests on the held-out split (worst
+$p=0.0269$). Both questions this section was built to answer therefore have tested answers rather than counted ones: the
+ReplayBG physiology is a real improvement on the previous twin, and the best twin this project has built still loses to
+the deep ensemble --- in 12 of 12 patients at 30 minutes and 11 of 12 at 60. Each $p$ was reproduced independently by an
+exact sign-flip permutation test over all 4096 assignments, which agrees throughout.
+
+Two honest qualifications. These are \textbf{post hoc tests of pre-specified comparisons}: the two comparisons follow from
+the questions E18 set out with, but the per-patient win counts had been seen before the test family was frozen, so this is
+weaker than a pre-registered test and is not presented as one. And significance at twelve patients means the ordering held
+across \emph{these} twelve people; with twelve pairs the test cannot return a $p$ below 0.0005, so the observed values sit
+close to its resolution. None of this touches the 0.21\,\% pass-mark miss, which still decides nothing.
+
 \subsection{What the free sensor noise was costing (E21)}\label{sec:e21}
 Throughout E18 one number recurred: the fitted CGM measurement-noise variance $R$ sat on its floor of 1.0\,(mg/dL)$^2$ --- a sensor accurate to about $\pm$1\,mg/dL --- in every arm and every patient, and on the twelve-patient run it did so for all twelve. A methodology audit traced this to our own prior specification. Every twin here places priors on its \emph{physiological} parameters and none on the filter's \emph{noise} parameters: we regularised the quantities we know least about and left free the one quantity that published instrument data could have pinned down. Cappon et al., on the same data with a comparable model, do the opposite and hold the noise fixed.
 
@@ -677,8 +719,8 @@ E21 corrects the defect and measures what it was worth. Arm RBG was refitted wit
 \toprule
 Median validation CRPS & $R$ free & $R=225$ & change\\
 \midrule
-30 min & 11.47 & 13.177 & $+14.9$\,\%\\
-60 min & 19.58 & 20.648 & $+5.5$\,\%\\
+30 min & 11.489 & 13.177 & $+14.70$\,\%\\
+60 min & 19.581 & 20.648 & $+5.45$\,\%\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -686,6 +728,15 @@ Median validation CRPS & $R$ free & $R=225$ & change\\
 The pre-registered threshold was 5\,\%, so the correction is \textbf{material}: leaving the sensor noise unregularised was buying real accuracy, not merely offending principle. Calibration moves the other way, to PICP95 0.948 against a nominal 0.95 --- and notably a cheap preliminary sweep, which overrode $R$ without refitting, had predicted 0.964 at the same value. The difference between 0.964 and 0.948 is a direct measure of how much that unfair shortcut overstates the damage, which is why it was labelled as such before it was run.
 
 \paragraph{The physiology comes back, unevenly.} Measured as in E18b, the insulin response surviving the fit roughly doubles: from 14\,\% to 27\,\% of the published response at 30 minutes, and 17\,\% to 28\,\% at 60. The median is a poor summary. Across the three patients with enough moments the share kept is 104\,\%, 27\,\% and 6.5\,\%, and the patient excluded for too few moments would have kept 36\,\%. One patient's twin emerges from fitting with its insulin response entirely intact; another, the one with the most data, keeps almost none. Nothing here establishes which case is typical, and with three patients nothing could.
+
+This is worth making exact rather than leaving as a hedge, because it bounds what E21 can ever show. E21's own definition
+said that with four patients no significance test is claimed, and E22 confirms that was the right call for the right
+reason: with four paired patients the \emph{smallest two-sided Wilcoxon $p$ that can occur at all} is 0.125, reached only
+when all four move the same way, and Holm correction over four tests makes it 0.50. For the three-patient response
+analysis the floor is 0.25. \textbf{No test on these samples can return a significant result at any effect size}, so none
+is reported. What can be said is that every cell above moved the same way in all four patients, and that the
+patient-level bootstrap intervals of the paired difference exclude zero --- though those intervals are themselves weak
+here, since only 35 distinct resamples of four patients exist, against 1{,}352{,}078 of twelve.
 
 \paragraph{What this does not settle.} The value 225 is \emph{our} choice, not a citation: the definition required a published Enlite accuracy figure or an explicit flag, and no such figure was obtained, so the flag stands. The sweep over $\{1, 25, 100, 225, 400\}$ exists so that the direction of the conclusion does not depend on that number, and the direction is monotone across it. Fixing $R$ changes one thing in a fitted system and everything else adapts, so no causal claim is made; and the result does not transfer to the arms whose priors are our own rather than their authors'.
 
@@ -938,7 +989,7 @@ the sensor. And there is a concrete methodological reason the two studies can di
 identify physiological parameters only.} Their measurement noise is a constant and their process noise is fixed, not
 estimated. \textbf{We let the noise terms be fitted}, and that is precisely the freedom our optimiser exploited.
 
-E21 (Section~\ref{sec:e21}) tests that explanation directly by removing the freedom, and the result supports it on both counts: constrained to Cappon's regime our twin loses 14.9\,\% of its 30-minute accuracy and recovers roughly twice as much of its insulin response. That is their trade in miniature --- a twin that stays physiological and pays for it --- obtained by changing one line of our own specification.
+E21 (Section~\ref{sec:e21}) tests that explanation directly by removing the freedom, and the result supports it on both counts: constrained to Cappon's regime our twin loses 14.7\,\% of its 30-minute accuracy and recovers roughly twice as much of its insulin response. That is their trade in miniature --- a twin that stays physiological and pays for it --- obtained by changing one line of our own specification.
 
 The two studies therefore show two different failure modes of the same enterprise. Their twin stayed physiological and
 paid about 25\,\% in accuracy. Ours bought some of that accuracy back by quietly ceasing to be physiological, and its

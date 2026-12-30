@@ -15,13 +15,13 @@ Median over the same four patients. Both runs are fair refits; only `R` differs.
 
 | | R free (E18) | R = 225, SD 15 (E21) | change |
 |---|---|---|---|
-| **val 30** | 11.47 | **13.177** | **+14.9 %** |
-| **val 60** | 19.58 | **20.648** | **+5.5 %** |
+| **val 30** | 11.489 | **13.177** | **+14.70 %** |
+| **val 60** | 19.581 | **20.648** | **+5.45 %** |
 | test 30 | 10.19 | 11.487 | +12.7 % |
 | test 60 | 17.49 | 18.103 | +3.5 % |
 
 Both validation horizons cross the 5 % mark, the 30-minute one by a wide margin. The 60-minute horizon is far less
-sensitive (+5.5 %) than the 30-minute one (+14.9 %) — consistent with a sensor assumption mattering most where the
+sensitive (+5.45 %) than the 30-minute one (+14.70 %) — consistent with a sensor assumption mattering most where the
 forecast is still dominated by the current reading.
 
 ## Calibration improves, and the cheap sweep got it wrong
@@ -72,3 +72,16 @@ thing in a fitted system and everything else adapts around it, so nothing causal
 transfer to the MVP and H04 arms, whose priors are our own rather than their authors'. E21 ran on Colab while the
 12-patient E18 run ran locally; patient 559's R-free objective matched to four decimals across the two machines,
 which is the only cross-platform check performed.
+
+## Correction 2026-12-30 (from E22)
+
+The `R free` baseline at **val 30** was written here as **11.47**. It is **11.4888**. E22 recomputed all four cells from
+`runs/E18_full_RBG/18_RBG_per_patient.csv` restricted to these same four patients, and the other three reproduce this
+table exactly (19.5812, 10.1919, 17.4843), so the four pilot fits and the twelve-patient run's fits for those patients
+are the same numbers and 11.47 was a transcription slip, not a different fit. The change at val 30 is therefore
+**+14.70 %**, not +14.9 %, and at val 60 **+5.45 %**, not +5.5 %.
+
+**Nothing about the conclusion moves**: the pre-registered threshold is 5 %, and both validation horizons still cross it.
+The corrected figures were propagated to `report/src/report.tex` (six places), `report/src/summary.tex`,
+`docs/EXPERIMENTS.md` and `docs/DECISIONS.md`. The pilot's 30-minute value against its mark of 11.26 also becomes
+11.489 rather than 11.47; it was a miss before and remains one.
