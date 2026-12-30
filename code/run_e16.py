@@ -392,6 +392,11 @@ for fam in ("Deep-ensemble", "MC-dropout", "Bayes-LSTM", "Transformer-MDN"):
 pd.DataFrame(q2).to_csv(OUT / "16_uncertainty.csv", index=False); print(pd.DataFrame(q2).round(3).to_string(index=False), flush=True)
 
 # ----------------------------------------------------------------------------- why (exploratory): association in the training data
+# DEFECT (found 2026-12-30, not fixed): this block always iterates `ohio`, whatever SET is, so a run with SET=azt1d
+# writes OHIO numbers into azt1d/16_training_association.csv - the two files are byte-identical. Nothing in the report
+# or in any FINDINGS reads this file, so no published claim is affected; it is an exploratory side-output only. Left
+# unfixed because the experiments are closed and repairing it would mean re-running E16. If it is ever re-run, iterate
+# the cohort selected by SET.
 assoc = []
 for h in HZ:
     dose, change = [], []

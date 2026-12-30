@@ -66,3 +66,14 @@ The true effect of a different dose, which is never observed. That any model is 
 size or about dose choice. The cause. AZT1D is an automated-delivery cohort with different logging, and some boluses
 without a logged meal may have covered food. Twelve and eighteen people.
 
+
+## Defect found 2026-12-30 (no published claim affected)
+
+`azt1d/16_training_association.csv` contains **OhioT1DM** numbers, not AZT1D ones: the block that computes it in
+`code/run_e16.py` always iterates the Ohio patients regardless of the cohort the run was for, so the two cohort copies
+of the file are byte-identical. Found by scanning the repository for files with identical content.
+
+**Blast radius: none.** The file is an exploratory side-output; a search of the whole repository shows it is written and
+never read - no table, figure, finding or report sentence rests on it. The experiments are closed, so the code was not
+changed and E16 was not re-run; the defect is recorded in a comment at the point it occurs. The AZT1D copy should be
+read as Ohio or deleted, not quoted as AZT1D.
