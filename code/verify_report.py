@@ -354,6 +354,16 @@ def build(D):
     a(Check("story E19 hybrid wrong", "report",
             (r"the hybrid built on it is wrong on ([\d.]+)\\,\\%", 1),
             lambda D: D.e19_wrong("Hybrid-Ensemble", 30), "19_response_summary.csv"))
+    # --- the bibliography legend counts itself; count it from the bibliography ---------------
+    a(Check("report legend read", "report",
+            (r"Read during the project \((\d+) of \d+\)", 1),
+            lambda D: float(REF_COUNTS["read"]), "bibitems marked with a single dagger"))
+    a(Check("report legend total", "report",
+            (r"Read during the project \(\d+ of (\d+)\)", 1),
+            lambda D: float(REF_COUNTS["total"]), "bibitems in report.tex"))
+    a(Check("report legend unchecked", "report",
+            (r"The remaining (\d+) references are standard sources", 1),
+            lambda D: float(REF_COUNTS["unchecked"]), "total minus read minus database-only"))
     return C
 
 
@@ -397,6 +407,7 @@ SELF_TEST = [
     ("hypo count", "There are 765 test targets", "There are 756 test targets"),
     ("story wrong-direction row", "Deep ensemble & 38.4", "Deep ensemble & 33.4"),
     ("story pooled RMSE row", "ridge regression 32.80", "ridge regression 32.10"),
+("report legend count", "Read during the project (17 of 36)", "Read during the project (17 of 34)"),
 ]
 
 SELF_TEST_SUMMARY = [
@@ -405,7 +416,7 @@ SELF_TEST_SUMMARY = [
 
 SELF_TEST_TEAMPLAN = [
     ("TEAM_PLAN RMSE row", "| **Deep ensemble** | **30.59** |", "| **Deep ensemble** | **30.95** |"),
-    ("TEAM_PLAN reference count", "οι 16 διαβασμένες", "οι 19 διαβασμένες"),
+    ("TEAM_PLAN reference count", "οι 17 διαβασμένες", "οι 19 διαβασμένες"),
 ]
 
 

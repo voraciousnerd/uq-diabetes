@@ -667,9 +667,9 @@ The experiment separates three candidate explanations for the twin's weakness: t
 Arm & What it is\\\midrule
 S & Our twin (continued from E12) plus the E13b repair: glucose projected into $[20,600]$ and the sensor-bias state into $\pm 40$\,mg/dL after every filter update. Tests the ``numerics'' explanation.\\
 B & S plus a physiological prior on resting glucose, $G_b \sim \mathcal{N}(119.13, 7.11)$ bounded to $[70,180]$, taken from the ReplayBG code. Tests the implausible resting glucose of Section~\ref{sec:ident}.\\
-MVP & Kanderian \emph{et al.} 2009, the Medtronic ``identifiable virtual patient'' (7 states, 10-min sensor lag, no bias state).\\
-H04 & Hovorka \emph{et al.} 2004 in full (11 states), rather than only its insulin and gut chains.\\
-RBG & The ReplayBG model (Cappon \emph{et al.} 2023, 9 states): delayed subcutaneous insulin, a three-compartment gut, a hypoglycaemia risk term that strengthens insulin action below $G_b$, and a 7-min plasma-to-interstitial lag.\\\bottomrule
+MVP & Kanderian \emph{et al.} 2009 \cite{kanderian2009}, the Medtronic ``identifiable virtual patient'' (7 states, 10-min sensor lag, no bias state).\\
+H04 & Hovorka \emph{et al.} 2004 \cite{hovorka2004} in full (11 states), rather than only its insulin and gut chains.\\
+RBG & The ReplayBG model (Cappon \emph{et al.} 2023 \cite{cappon2023}, 9 states): delayed subcutaneous insulin, a three-compartment gut, a hypoglycaemia risk term that strengthens insulin action below $G_b$, and a 7-min plasma-to-interstitial lag.\\\bottomrule
 \end{tabular}
 \end{center}
 
@@ -1261,6 +1261,7 @@ The repository holds the code, the aggregate results of every experiment, the de
 \bibitem{gluformer2023} R.~Sergazinov et al. Gluformer: transformer-based personalized glucose forecasting with uncertainty quantification. 2023.$^\dagger$
 \bibitem{bergman1979} R.~N. Bergman et al. Quantitative estimation of insulin sensitivity. \emph{Am. J. Physiol.}, 1979.
 \bibitem{hovorka2004} R.~Hovorka et al. Nonlinear model predictive control of glucose concentration in subjects with type 1 diabetes. \emph{Physiol. Meas.}, 2004.
+\bibitem{kanderian2009} S.~S. Kanderian, S.~Weinzimer, G.~Voskanyan and G.~M. Steil. Identification of intraday metabolic profiles during closed-loop glucose control. \emph{J. Diabetes Sci. Technol.}, 3(5):1047--1057, 2009.$^\dagger$
 \bibitem{cappon2023} G.~Cappon et al. ReplayBG: a digital-twin-based methodology to identify a personalized model from type 1 diabetes data and simulate glucose concentrations to assess alternative therapies. \emph{IEEE Trans. Biomed. Eng.}, 2023.$^\dagger$
 \bibitem{dallaman2014} C.~Dalla Man et al. The UVA/PADOVA type 1 diabetes simulator: new features. \emph{J. Diabetes Sci. Technol.}, 8(1):26--34, 2014.$^\dagger$
 \bibitem{julier2004} S.~J. Julier and J.~K. Uhlmann. Unscented filtering and nonlinear estimation. \emph{Proc. IEEE}, 2004.
@@ -1293,7 +1294,7 @@ The repository holds the code, the aggregate results of every experiment, the de
 \bibitem{rubinfalcone2024} H.~Rubin-Falcone, J.~M.~Lee and J.~Wiens. Learning control-ready forecasters for blood glucose management. \emph{Comput. Biol. Med.}, 180:108995, 2024. doi:10.1016/j.compbiomed.2024.108995.$^\dagger$
 \bibitem{ibrahim2026} A.~Ibrahim et al. Forecasting accuracy is not enough: safety-oriented evaluation of neural digital twins prior to in-silico insulin and carbohydrate intervention in type 1 diabetes. \emph{Front. Endocrinol.}, 17, 2026.$^\dagger$
 \end{thebibliography}
-\noindent{\footnotesize $^\dagger$ Read during the project (16 of 35). No entry is now marked $^\ddagger$: the two that were, Cappon et al.\ 2023 and Ibrahim et al.\ 2026, had in fact been read in full, and the marks were corrected on 30 December 2026. The remaining 19 references are standard sources cited as recorded in the decision log and were not re-read; \textbf{checking them and completing their bibliographic details is outstanding work before any external submission}.}
+\noindent{\footnotesize $^\dagger$ Read during the project (17 of 36). No entry is now marked $^\ddagger$: the two that were, Cappon et al.\ 2023 and Ibrahim et al.\ 2026, had in fact been read in full, and the marks were corrected on 30 December 2026. The remaining 19 references are standard sources cited as recorded in the decision log and were not re-read; \textbf{checking them and completing their bibliographic details is outstanding work before any external submission}.}
 
 \end{document}
 %
