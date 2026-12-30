@@ -318,10 +318,10 @@ Transformer-MDN & 18.8 & 30.8 & 16.1 & 0.936 & 109\\\bottomrule
 \head{Result (pilot, 4 patients --- direction counts only)}
 \begin{itemize}
 \item \textbf{All arms are stable}: not one impossible forecast anywhere. The numerical fragility found in E13b is repairable, and repairing it costs nothing.
-\item \textbf{ReplayBG is the best twin in the project and the only arm to come under a mark} --- validation CRPS 19.58 at 60 min against a mark of 19.81. It misses at 30 min (11.47 against 11.26), and the mark needs both, so no arm passes outright. It beats our twin on all 4 patients at every horizon.
+\item \textbf{ReplayBG is the best twin in the project.} On the 4 pilot patients it came under the 60-minute mark (19.58 against 19.81) and missed at 30 min. It was then run on \textbf{all 12}, where it beats our twin in 10 of 12 patients at every split and horizon (median 2.7--6.3\,\% better) but \textbf{misses the 60-minute mark by 0.21\,\%} (19.505 against 19.465). It did not get worse --- it improved. The mark is the \emph{midpoint} between our twin and the ensemble, and both move with the cohort, so the pilot's pass was an artefact of which four patients it used. Neither margin, 0.21\,\% nor the pilot's, decides anything.
 \item \textbf{Complexity is not what helps.} The 11-state Hovorka model is the worst of the three published twins and the 9-state ReplayBG the best. What separates ReplayBG is that every parameter carries a prior from its authors' published code, rather than widths we chose.
 \item A defect in \emph{our own} optimiser, not in Kanderian's model, caused the first version to look much worse: three parameters starting at $\log 1 = 0$ were never moved by the search. Both versions are reported.
-\item In every arm, sensor noise sits at its floor while glucose process noise is very large, so the filter weights the sensor far above its own model. We took that to mean the twins forecast by tracking rather than by simulating; \textbf{E18b tested it and showed we were wrong} (below).
+\item In every arm --- and, on the 12-patient run, in every one of the twelve --- sensor noise sits at its floor while glucose process noise is very large, so the filter weights the sensor far above its own model. We took that to mean the twins forecast by tracking rather than by simulating; \textbf{E18b tested it and showed we were wrong} (below). The defect in \emph{our own} prior specification that produced it is real nonetheless, and E21 measures what it cost.
 \item \textbf{ReplayBG's physiological parameters are believable} --- resting glucose 107--132\,mg/dL against 174--293 for the original twin --- yet E18b shows it has lost most of its insulin response. The parameter table cannot be trusted on its own.
 \item \textbf{The full Hovorka model --- eleven states, the most detailed we built --- is worse than the twin we started with} on validation at 30 min (12.44 against 12.11), level at 60, and improves only 2 of 4 patients at any horizon. It does beat our twin on \emph{test}, which is precisely why the pass marks are fixed on validation: quoting the test column alone would have made it look like a success.
 \end{itemize}
@@ -391,10 +391,27 @@ EKF and UKF twins & 0\,\% & 0\,\% & 0\,\% & 0\,\%\\\bottomrule
 \begin{figure}[H]\centering\includegraphics[width=0.66\textwidth]{e16_uncertainty.png}
 \caption{Left: how many of 10 LSTMs raise the 30-minute forecast when the dose goes up. Right: ensemble disagreement for acceptable and wrong responses; they overlap.}\end{figure}
 
-\subsection{E19 --- Can the two families be combined? (defined, not run)}
+\subsection{E19 --- Can the two families be combined?}
 \head{Why:} E16 leaves neither family satisfactory --- the networks forecast better, the twins are the only ones that respond to insulin in the right direction. Combining them was proposed in E16's own definition and never tried.
 \head{How:} the network is trained to predict \emph{the twin's error} rather than the change from the last sensor value; the forecast is the twin's prediction plus the network's correction. Everything else is unchanged from E01, so only the hybrid idea is being tested. Pass marks are taken from E16 unchanged: at most 5\,\% wrong directions and at most 1\,\% worse RMSE.
 \head{Recorded before running:} we do \emph{not} expect this to guarantee a correct response, because nothing prevents the network's correction from cancelling the twin's. If it does cancel, that is a result --- it would show the wrong responses come from the data rather than from missing physiology, and would argue for a model constrained to be monotonic in insulin.
+\head{Result} (all 12 patients)
+\begin{itemize}
+\item \textbf{It fails both marks, and it fails them exactly as predicted.} The cancellation we wrote down happened.
+\item Accuracy: the hybrid sits between the plain networks and the twin, 3.3--4.3\,\% worse in RMSE than the plain network against a 1\,\% allowance. Giving a network the twin's forecast makes it slightly \emph{worse} --- whatever the twin knows, the network had already extracted from the same inputs.
+\item Consistency: \textbf{the twin base is wrong on 0.0\,\% of moments; the hybrid on 24.6\,\%} at 30 min, against a 5\,\% mark. The correction does not dilute the twin's insulin response, it reverses it.
+\item Partial inheritance, though: a plain ensemble was wrong 38\,\% of the time in E16, so the twin base does help --- nowhere near enough. \textbf{Physiology as an input is not sufficient; it must be enforced as a constraint.}
+\end{itemize}
+
+\subsection{E21 --- what did the free sensor noise cost?}
+\head{Why:} every twin here puts priors on its \emph{physiological} parameters and none on the filter's \emph{noise} parameters, so the fitted sensor accuracy came out at about $\pm$1\,mg/dL everywhere. We regularised what we know least about and left free what published instrument data could have pinned down. \textbf{How:} refit ReplayBG with the noise variance held at 225\,(mg/dL)$^2$ (SD 15), everything else unchanged. Declared in advance: accuracy should worsen, the insulin response should grow; material if CRPS worsens by more than 5\,\%.
+\head{Result} (4 patients, 3 for the response)
+\begin{itemize}
+\item \textbf{Both predictions held --- the first in this project to do so}, after two were withdrawn. Validation CRPS worsens 14.9\,\% at 30 min and 5.5\,\% at 60, so by our own threshold the correction is \textbf{material}: the free noise term was buying real accuracy.
+\item Calibration improves to PICP95 0.948 against a nominal 0.95. A cheap preliminary sweep that skipped refitting had predicted 0.964, which measures how much that shortcut overstates the damage.
+\item The surviving insulin response roughly doubles in the median, 14\,\% to 27\,\%. \textbf{But it spans 6.5\,\% to 104\,\% across three patients} --- one twin keeps its response entirely, another keeps almost none. The median summarises a disagreement, not a typical case.
+\item The value 225 is \textbf{our choice}: no published Enlite accuracy figure was obtained, which the definition required or else flagged. The conclusion's direction is monotone across the whole sweep, so it does not rest on that number.
+\end{itemize}
 
 %=====================================================================
 \section{Conclusions, limits, next steps}
@@ -407,7 +424,7 @@ A linear model forecasts better than this twin & Not blind; now two data sets (E
 Twin smaller and faster per forecast & Measured\\
 Data-driven models often respond wrongly to a changed bolus & Two data sets; cause unknown\\
 Twin safer, or not, for low glucose & Not settled; no evidence it is safer\\
-More complex published twins do better & Not through complexity: 11 states worst, 9 states best. ReplayBG alone comes under a mark, at 60 min (E18, 4 patients)\\
+More complex published twins do better & Not through complexity: 11 states worst, 9 states best. ReplayBG beats our twin in 10 of 12 patients but still misses the mark and trails the ensemble by $\sim$9\,\% (E18, all 12)\\
 Our twins can be made numerically stable & Yes, and at no cost in accuracy (E18)\\
 Fitted twin parameters mean something physiologically & Only for ReplayBG, whose priors come from its authors' code; not for any arm we priored ourselves\\
 Physiological twins in general forecast poorly & Still not shown, but now tested against three published models rather than one\\\bottomrule
@@ -425,10 +442,10 @@ Physiological twins in general forecast poorly & Still not shown, but now tested
 \head{Next steps}
 \begin{enumerate}
 \item A simulator study, where the true insulin effect is known. \emph{Not run.}
-\item Repair the networks' insulin response and re-test. \emph{The hybrid half is E19 --- defined, awaiting a run. The training-penalty half is untouched.}
+\item Repair the networks' insulin response and re-test. \emph{The hybrid half is E19 --- run, and it fails both marks. The training-penalty half is untouched, and is now the more promising of the two.}
 \item Give the twin's forecast to Ridge as an extra input. \emph{Not run; E19 does the network version first.}
 \item Improve the twin and try others. \emph{Done as E18: the stability repair works, three published models were built, none closed the gap.}
-\item Measure whether a fitted twin still responds to insulin by a physiological \emph{amount}. \emph{Defined as E18b, not run.}
+\item Measure whether a fitted twin still responds to insulin by a physiological \emph{amount}. \emph{Done as E18b: fitting does not switch the physiology off, and the response is strongly patient-specific.}
 \item Keep one data set untouched for a blind confirmation. \emph{HUPA-UCM was audited first (E20) and its 5-minute glucose turns out to be interpolated from 15-minute readings, so origins must be restricted to the real readings. Still the main outstanding task.}
 \end{enumerate}
 

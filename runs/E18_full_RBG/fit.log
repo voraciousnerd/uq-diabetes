@@ -1,0 +1,32 @@
+start 23:16:46 jobs=8
+559 [RBG] initial fit: obj 7.9997 (start 39.8008) 951s
+540 [RBG] initial fit: obj 7.4980 (start 51.1443) 1027s
+575 [RBG] initial fit: obj 7.6081 (start 35.5593) 1039s
+591 [RBG] initial fit: obj 7.6647 (start 38.7602) 1074s
+563 [RBG] initial fit: obj 7.0970 (start 76.9905) 1110s
+570 [RBG] initial fit: obj 7.4184 (start 105.9409) 1144s
+544 [RBG] initial fit: obj 7.4382 (start 84.5258) 1165s
+588 [RBG] initial fit: obj 7.7821 (start 31.7483) 1189s
+559 [RBG] round 1: obj 7.9979 gain 0.0018 454s
+575 [RBG] round 1: obj 7.6076 gain 0.0005 442s DONE
+540 [RBG] round 1: obj 7.4978 gain 0.0002 461s DONE
+591 [RBG] round 1: obj 7.6641 gain 0.0005 437s DONE
+544 [RBG] round 1: obj 7.4362 gain 0.0020 406s
+563 [RBG] round 1: obj 7.0962 gain 0.0008 477s DONE
+588 [RBG] round 1: obj 7.7808 gain 0.0013 453s
+559 [RBG] round 2: obj 7.9979 gain 0.0000 410s DONE
+570 [RBG] round 1: obj 7.4161 gain 0.0023 752s
+544 [RBG] round 2: obj 7.4343 gain 0.0019 412s
+588 [RBG] round 2: obj 7.7783 gain 0.0025 488s
+544 [RBG] round 3: obj 7.4342 gain 0.0001 292s DONE
+552 [RBG] initial fit: obj 7.4112 (start 51.3525) 936s
+567 [RBG] initial fit: obj 7.4565 (start 150.3772) 1004s
+588 [RBG] round 3: obj 7.7780 gain 0.0003 408s DONE
+570 [RBG] round 2: obj 7.4153 gain 0.0008 705s DONE
+584 [RBG] initial fit: obj 7.9639 (start 83.5830) 1098s
+596 [RBG] initial fit: obj 7.4135 (start 24.2687) 1038s
+552 [RBG] round 1: obj 7.4103 gain 0.0009 325s DONE
+567 [RBG] round 1: obj 7.4562 gain 0.0002 301s DONE
+596 [RBG] round 1: obj 7.4135 gain 0.0000 320s DONE
+584 [RBG] round 1: obj 7.9631 gain 0.0009 371s DONE
+ALL FITS DONE
