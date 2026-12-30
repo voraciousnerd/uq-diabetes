@@ -42,6 +42,7 @@ Each script states its usage at the top. Script names follow the experiment numb
 | E21 | `run_e18_twins.py --fix_r`, then `run_e18_response.py` |
 | E22 | `run_stats.py`; reads the E18, E12 and E21 per-patient CSVs and refits nothing; seconds to run |
 | — | `verify_report.py`; recomputes every registered report figure from the CSVs and flags mismatches, across `report.tex`, `summary.tex` and `TEAM_PLAN.md`. `--self-test` proves the checks can fail. Not an experiment; run it before any commit that touches the report |
+| — | `make_figs_late.py`; builds the six figures of E18--E22 (`fig12`--`fig17` in `report/src/figs/`) straight from the run CSVs. The late experiments had no figures at all. Not an experiment; re-run it after any change to those CSVs |
 
 ## Merge history
 `run_e18b.py` (H04, MVP) and `run_e18c.py` (RBG) were produced from one another by text replacement and were merged
