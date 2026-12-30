@@ -68,10 +68,10 @@ These statements concern \emph{this} twin, which is a simple one. They are not s
 Section~\ref{sec:richer} adds three further published twins, which widens that caveat without removing it.
 
 \subsection{How to read this report}
-Each part has the same pattern: a \textbf{Background} block with the theory (indented; skip it if you know it), then what we did, then the result. Section~\ref{sec:data} covers data, Section~\ref{sec:methods} the models, Section~\ref{sec:eval} how we judge them, Sections~\ref{sec:results}--\ref{sec:twin} the experiments, and Section~\ref{sec:disc} what can and cannot be concluded. A glossary is in Appendix~\ref{app:gloss}. Section~\ref{sec:richer} adds three further published twins, Section~\ref{sec:linear} adds linear models, Section~\ref{sec:point} asks whether uncertainty outputs cost accuracy, Section~\ref{sec:bolus} tests the response to insulin, Section~\ref{sec:hybrid} asks whether combining the two families helps, Section~\ref{sec:lit} covers published work, and Section~\ref{sec:future} future work. Experiments are labelled E01--E22 and design decisions D1--D75, as in the repository.
+Each part has the same pattern: a \textbf{Background} block with the theory (indented; skip it if you know it), then what we did, then the result. \textbf{Section~\ref{sec:story} states the argument the twenty-two experiments make once they are put in order, and a reader short of time can read that section alone.} Section~\ref{sec:data} covers data, Section~\ref{sec:methods} the models, Section~\ref{sec:eval} how we judge them, Sections~\ref{sec:results}--\ref{sec:twin} the experiments, and Section~\ref{sec:disc} what can and cannot be concluded. A glossary is in Appendix~\ref{app:gloss}. Section~\ref{sec:richer} adds three further published twins, Section~\ref{sec:linear} adds linear models, Section~\ref{sec:point} asks whether uncertainty outputs cost accuracy, Section~\ref{sec:bolus} tests the response to insulin, Section~\ref{sec:hybrid} asks whether combining the two families helps, Section~\ref{sec:lit} covers published work, and Section~\ref{sec:future} future work. Experiments are labelled E01--E22 and design decisions D1--D78, as in the repository.
 
 \subsection{How the work unfolded}
-Each step was taken because of a question left open by the one before.
+Each step was taken because of a question left open by the one before. This table is the chronology; Section~\ref{sec:story} is the argument it supports.
 \begin{center}\small
 \begin{tabular}{p{1.5cm}p{6.1cm}p{6.9cm}}\toprule
 Step & Why we did it & What came out\\\midrule
@@ -101,6 +101,113 @@ E20 & Can a never-touched data set give a blind confirmation? & Audited: HUPA-UC
 E22 & Does the twelve-patient result survive a significance test? & Yes, all four tests after Holm; at four patients no test is possible\\\bottomrule
 \end{tabular}
 \end{center}
+
+%=====================================================================
+\section{What the experiments add up to}\label{sec:story}
+The twenty-two experiments were run in the order the questions arose, which is not the order in which they are best
+read. This section states the argument they make once put in order. Every figure quoted here is established, with its
+method and its caveats, in the section named beside it; nothing is asserted here that is not shown there.
+
+\subsection{The claim}
+\begin{quote}\itshape
+Forecast accuracy and correct response to an intervention are different properties; the models that have one lack the
+other; and the uncertainty a forecaster reports is silent about the second. Physiology given to a data-driven model as
+an \emph{input} does not survive training --- to be kept it has to be imposed as a \emph{constraint}.
+\end{quote}
+
+\subsection{Step 1 --- The twin loses, and network capacity is not the reason}\label{sec:story:acc}
+Pooled 60-minute RMSE on the held-out split orders the families plainly (Section~\ref{sec:results}):
+persistence 38.25, the EKF twin 35.66, ridge regression 32.80, the deep ensemble 30.59\,mg/dL.
+
+Two of those four numbers carry the argument. The twin beats persistence, so it is not broken: it has learned
+something about each person. But \emph{ridge regression also beats it}, by about as much again
+(Section~\ref{sec:linear}), and a ridge has no hidden representation, no depth and no capacity to appeal to. So the
+gap cannot be explained by the flexibility of neural networks. The axis is \emph{data-driven against physiological},
+not \emph{deep against shallow}. The same ordering appears on the second data set, 23 further people
+(Section~\ref{sec:linear}, E17).
+
+The uncertainty went the same way. We expected physiology to own that property --- it was the project's starting
+hypothesis --- and instead the networks produced narrower intervals at comparable reliability
+(Section~\ref{sec:results}), and conformal calibration repaired what was left (E04).
+
+\subsection{Step 2 --- Six ways the twin could have been handicapped}\label{sec:story:excuses}
+A losing model is only a result if the loss is not our fault. Each of the following was a live explanation, and each
+was tested rather than argued.
+
+\begin{center}\small
+\begin{tabular}{p{5.6cm}p{1.5cm}p{7.1cm}}\toprule
+Could the twin have lost because\dots & Tested in & Verdict\\\midrule
+its fitting stopped too early? & E12 & No: continuing it moves the median patient by a fraction of a percent\\
+the fitting objective was wrong? & E05 & Little effect on forecasts, large effect on some parameters\\
+our fitting code cannot recover a twin at all? & E13, E13b & It recovers most; the two failures have a diagnosed cause, an unobservable split between the glucose and sensor-bias states\\
+the physiology is too simple? & E18 & Not complexity: of three published twins the 11-state Hovorka model is the worst and the 9-state ReplayBG the best\\
+physiology should win when data are scarce? & E09 & No, not against networks trained on other people\\
+physiology should win on faulty inputs? & E10 & Neither family clearly does\\\bottomrule
+\end{tabular}
+\end{center}
+
+The best of the published twins, ReplayBG, beats our own twin in 10 of 12 patients at both horizons
+(worst corrected $p=0.0068$) and still trails the deep ensemble by about 9\,\%, in 12 of 12 patients at 30 minutes
+(Sections~\ref{sec:richer} and~\ref{sec:e18full}; tested in E22).
+
+One handicap was \emph{not} ruled out, and it was ours. We had placed priors on the physiological parameters and none
+on the filter's noise parameters, so the fitted sensor noise sat on its floor for all twelve patients. Holding it at a
+defensible sensor accuracy costs $14.70$\,\% CRPS at 30 minutes (Section~\ref{sec:e21}). Part of the twin's accuracy
+was therefore the filter following the sensor rather than the physiology --- which makes the accuracy gap in Step~1
+conservative, not generous, towards the twin.
+
+\subsection{Step 3 --- The ranking inverts when the question changes}\label{sec:story:invert}
+Everything above asks \emph{what will glucose be}. A patient or a controller asks something else: \emph{what will
+glucose be if I take this dose}. We put exactly that question to each model by changing one bolus and reading the
+direction of the change (Section~\ref{sec:bolus}). More insulin must not raise predicted glucose. Share of moments in
+the wrong direction at 30 minutes:
+
+\begin{center}\small
+\begin{tabular}{lr}\toprule
+Model & Wrong direction\\\midrule
+EKF twin, UKF twin & 0.0\,\%\\
+Deep ensemble & 38.4\,\%\\
+Ridge & 40.8\,\%\\
+Transformer-MDN & 60.3\,\%\\\bottomrule
+\end{tabular}
+\end{center}
+
+The ordering of Step~1 is reversed, and not by a little. Every model that won on accuracy fails here; the two that
+lost cannot fail, because their equations forbid it. Two further results close the argument:
+
+\begin{itemize}
+\item \textbf{The uncertainty does not warn.} Predicted intervals do not widen on the moments where the direction is
+      wrong (Section~\ref{sec:bolus}). The property this project set out to study does not detect this failure, so no
+      amount of better calibration would surface it.
+\item \textbf{The constraint is real, not an artefact of fitting.} One might object that a twin fitted to data is no
+      longer physiological. E18b tested it: identification leaves most of each published insulin response intact,
+      well clear of the mark set beforehand (Section~\ref{sec:e18b}). Fitting does not switch the physiology off.
+\end{itemize}
+
+\subsection{Step 4 --- The two cannot simply be added}\label{sec:story:both}
+If one family is accurate and the other consistent, the obvious move is to combine them, and we did
+(Section~\ref{sec:hybrid}). A network was trained to predict the twin's error. The twin base is wrong on 0\,\% of
+dose-change moments; the hybrid built on it is wrong on 24.6\,\%, while still forecasting less accurately than
+the plain network (Section~\ref{sec:hybrid}). The correction discards the very property it was built on top of. Physiology
+supplied as an input is not retained; it would have to be enforced in the architecture or the loss.
+
+\subsection{What follows for a reader}
+A forecaster for \emph{monitoring} (``am I heading low?'') and a forecaster for \emph{decision support} (``which dose
+is better?'') are different products with different requirements, and the published literature we surveyed
+(Section~\ref{sec:lit}) evaluates only the first. An accuracy table cannot rank models for the second use, and neither
+can a calibration table --- Step~3 shows both staying silent while the direction is wrong in two forecasts out of
+five.
+
+The practical consequence is not ``use a physiological twin''. On accuracy the twin loses, repeatedly and after six
+attempts to excuse it. It is that direction-consistency under a dose change is a distinct, cheap and currently
+unreported check, and that any forecast intended to inform a dose should carry it.
+
+\subsection{What this argument does not establish}
+It concerns prediction error, not patient outcomes; no claim of clinical safety is made anywhere in this report. The
+dose-change experiment is not causal --- the counterfactual glucose is never observed. The accuracy statements
+concern the twins we built, under our protocol, not physiological modelling in general. The cohort is 12 people, however
+many forecasts that yields. And from E08 onward the experiments were designed after seeing earlier results, so they
+are not blind; Section~\ref{sec:disc} returns to each of these.
 
 %=====================================================================
 \section{Data and protocol}\label{sec:data}

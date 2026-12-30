@@ -317,6 +317,43 @@ def build(D):
             lambda D: float(D.e21sum[(D.e21sum.split == "val") & (D.e21sum.horizon_min == 30)
                                      & (D.e21sum.model == "EKF-RBG")].PICP95.iloc[0]),
             "validation PICP95 at 30 min, R = 225 (0.935 at 60 min - the horizon must stay named)"))
+    # --- the synthesis chapter (sec:story): every figure it repeats, re-derived -------------
+    a(Check("story pooled RMSE persistence", "report",
+            (r"persistence ([\d.]+), the EKF twin [\d.]+, ridge regression [\d.]+, the deep ensemble [\d.]+\\,mg/dL", 1),
+            lambda D: D.e01_pooled("Persistence", 60), "pooled test RMSE at 60 min"))
+    a(Check("story pooled RMSE EKF", "report",
+            (r"persistence [\d.]+, the EKF twin ([\d.]+), ridge regression [\d.]+, the deep ensemble [\d.]+\\,mg/dL", 1),
+            lambda D: D.e01_pooled("EKF", 60), "pooled test RMSE at 60 min"))
+    a(Check("story pooled RMSE Ridge", "report",
+            (r"persistence [\d.]+, the EKF twin [\d.]+, ridge regression ([\d.]+), the deep ensemble [\d.]+\\,mg/dL", 1),
+            lambda D: float(D.e14[(D.e14.model == "Ridge") & (D.e14.horizon_min == 60)].RMSE.iloc[0]),
+            "E14, pooled test RMSE at 60 min"))
+    a(Check("story pooled RMSE ensemble", "report",
+            (r"persistence [\d.]+, the EKF twin [\d.]+, ridge regression [\d.]+, the deep ensemble ([\d.]+)\\,mg/dL", 1),
+            lambda D: D.e01_pooled("DeepEnsemble", 60), "pooled test RMSE at 60 min"))
+
+    story_dir = r"EKF twin, UKF twin & ([\d.]+)\\,\\%[\s\S]{0,30}Deep ensemble & ([\d.]+)\\,\\%" \
+                r"[\s\S]{0,30}Ridge & ([\d.]+)\\,\\%[\s\S]{0,30}Transformer-MDN & ([\d.]+)\\,\\%"
+    for grp, model in ((1, "EKF-twin"), (2, "Deep-ensemble"), (3, "Ridge"), (4, "Transformer-MDN")):
+        a(Check(f"story wrong-direction {model}", "report", (story_dir, grp),
+                lambda D, m=model: D.wrong_dir(m, 30), "share wrong at 30 min, 16_verdict.csv"))
+
+    a(Check("story E21 cost", "report",
+            (r"costs \$([\d.]+)\$\\,\\% CRPS at 30 minutes", 1),
+            lambda D: D.e21_paired("val", 30, "pct"), "paired over E21's four patients"))
+    a(Check("story E22 worst p", "report",
+            (r"\(worst corrected \$p=([\d.]+)\$\)", 1),
+            lambda D: max(D.e22_cell("EKF-new", h, "p_holm") for h in (30, 60)),
+            "the larger of the two validation Holm p-values"))
+    a(Check("story E22 ensemble gap", "report",
+            (r"trails the deep ensemble by about ([\d.]+)\\,\\%, in 12 of 12", 1),
+            lambda D: D.e22_cell("DeepEnsemble", 30, "median_pct"), "median per-patient % at 30 min"))
+    a(Check("story E19 base wrong", "report",
+            (r"The twin base is wrong on ([\d.]+)\\,\\% of", 1),
+            lambda D: D.e19_wrong("EKF-new", 30), "19_response_summary.csv"))
+    a(Check("story E19 hybrid wrong", "report",
+            (r"the hybrid built on it is wrong on ([\d.]+)\\,\\%", 1),
+            lambda D: D.e19_wrong("Hybrid-Ensemble", 30), "19_response_summary.csv"))
     return C
 
 
@@ -358,6 +395,8 @@ SELF_TEST = [
     ("E01 pooled RMSE", "60-min RMSE 35.1--35.7 against 38.3, pooled",
      "60-min RMSE 35.1--35.7 against 38.9, pooled"),
     ("hypo count", "There are 765 test targets", "There are 756 test targets"),
+    ("story wrong-direction row", "Deep ensemble & 38.4", "Deep ensemble & 33.4"),
+    ("story pooled RMSE row", "ridge regression 32.80", "ridge regression 32.10"),
 ]
 
 SELF_TEST_SUMMARY = [

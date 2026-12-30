@@ -21,3 +21,9 @@ literature_pdfs/
 
 # LaTeX build output (the published PDFs live in report/)
 report/src/*.pdf
+report/src/*.aux
+report/src/*.fdb_latexmk
+report/src/*.fls
+report/src/*.log
+report/src/*.out
+report/src/*.toc
