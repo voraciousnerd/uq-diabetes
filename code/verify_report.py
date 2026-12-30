@@ -366,7 +366,7 @@ SELF_TEST_SUMMARY = [
 
 SELF_TEST_TEAMPLAN = [
     ("TEAM_PLAN RMSE row", "| **Deep ensemble** | **30.59** |", "| **Deep ensemble** | **30.95** |"),
-    ("TEAM_PLAN reference count", "οι 13 διαβασμένες", "οι 16 διαβασμένες"),
+    ("TEAM_PLAN reference count", "οι 16 διαβασμένες", "οι 19 διαβασμένες"),
 ]
 
 
