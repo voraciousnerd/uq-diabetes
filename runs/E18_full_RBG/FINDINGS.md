@@ -1,6 +1,6 @@
 # E18 arm RBG on all 12 patients (findings)
 
-Run **locally** (AMD Ryzen 7 5700U, 8 workers) 2026-12-30, 48 minutes wall-clock. Code: `code/run_e18c.py` at
+Run **locally** (AMD Ryzen 7 5700U, 8 workers) 2026-12-30, 48 minutes wall-clock. Code: `code/run_e18_twins.py`, then named `run_e18c.py`, at
 `b1f52fd`. Definition: `runs/E18_richer_twins/DEFINITION.md` (D67), frozen before the pilot; marks unchanged.
 **All 12 OhioT1DM patients**, extending the 4-patient pilot. **Not blind** — E18 was designed after test results
 for earlier experiments had been seen.
