@@ -1,0 +1,28 @@
+split  horizon_min           model   CRPS   RMSE  PICP95
+ test           30    DeepEnsemble  9.160 17.677   0.956
+ test           30         EKF-new 10.686 20.459   0.960
+ test           30 Hybrid-Ensemble  9.643 18.770   0.953
+ test           30     Hybrid-LSTM  9.699 19.071   0.947
+ test           30      LSTM-Gauss  9.274 17.982   0.945
+ test           60    DeepEnsemble 15.454 29.263   0.954
+ test           60         EKF-new 19.082 35.539   0.962
+ test           60 Hybrid-Ensemble 16.594 31.527   0.948
+ test           60     Hybrid-LSTM 16.748 32.140   0.938
+ test           60      LSTM-Gauss 15.729 29.802   0.943
+  val           30    DeepEnsemble 10.271 19.620   0.947
+  val           30         EKF-new 11.798 22.320   0.950
+  val           30 Hybrid-Ensemble 10.713 20.669   0.948
+  val           30     Hybrid-LSTM 10.852 20.658   0.940
+  val           30      LSTM-Gauss 10.459 19.919   0.940
+  val           60    DeepEnsemble 17.956 33.290   0.942
+  val           60         EKF-new 20.974 38.809   0.952
+  val           60 Hybrid-Ensemble 18.798 35.159   0.939
+  val           60     Hybrid-LSTM 19.019 35.313   0.928
+  val           60      LSTM-Gauss 18.193 33.498   0.932
+
+Accuracy pass mark (D69, from E16 Part 2): mean per-patient RMSE no more than 1 % worse than the plain network.
+  val 30 min  Hybrid-LSTM vs LSTM-Gauss: RMSE 21.51 vs 20.82 (+3.31 %) -> FAIL  [12 patients]
+  val 60 min  Hybrid-LSTM vs LSTM-Gauss: RMSE 35.54 vs 34.07 (+4.29 %) -> FAIL  [12 patients]
+  val 30 min  Hybrid-Ensemble vs DeepEnsemble: RMSE 21.36 vs 20.61 (+3.62 %) -> FAIL  [12 patients]
+  val 60 min  Hybrid-Ensemble vs DeepEnsemble: RMSE 35.19 vs 33.79 (+4.15 %) -> FAIL  [12 patients]
+EVAL DONE

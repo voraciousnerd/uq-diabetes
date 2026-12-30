@@ -1,0 +1,7 @@
+18:24:57 windows: fit (95789, 12, 7), val (23842, 12, 7), test (28126, 12, 7); L=12, sd_g=60.667
+18:25:27 seed 0: val NLL 1.1566 (24 ep, 21s)
+18:25:44 seed 1: val NLL 1.1339 (21 ep, 17s)
+18:26:03 seed 2: val NLL 1.1271 (22 ep, 19s)
+18:26:20 seed 3: val NLL 1.1383 (20 ep, 17s)
+18:26:40 seed 4: val NLL 1.1552 (24 ep, 20s)
+18:26:42 TRAIN DONE

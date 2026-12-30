@@ -1,0 +1,25 @@
+18:27:20 559: 10 moments
+18:27:22 563: 56 moments
+18:27:23 570: 36 moments
+18:27:25 575: 7 moments
+18:27:27 588: 6 moments
+18:27:28 591: 12 moments
+18:27:30 540: 51 moments
+18:27:33 544: 6 moments
+18:27:35 552: 33 moments
+18:27:36 567: 35 moments
+18:27:38 584: 22 moments
+18:27:39 596: 10 moments
+          model  horizon_min  n_patients  moments  share_wrong  per_unit
+        EKF-new           30          12      284        0.000    -0.421
+        EKF-new           60          12      284        0.000    -1.578
+Hybrid-Ensemble           30          12      284        0.246    -0.246
+Hybrid-Ensemble           60          12      284        0.101    -2.429
+    Hybrid-LSTM           30          12      284        0.251    -0.149
+    Hybrid-LSTM           60          12      284        0.134    -2.510
+
+Consistency pass mark (D69, from E16): wrong-direction share at most 5 % at both horizons.
+  EKF-new: PASS — 30 min 0.0 % wrong, -0.42 mg/dL per unit; 60 min 0.0 % wrong, -1.58 mg/dL per unit
+  Hybrid-Ensemble: FAIL — 30 min 24.6 % wrong, -0.25 mg/dL per unit; 60 min 10.1 % wrong, -2.43 mg/dL per unit
+  Hybrid-LSTM: FAIL — 30 min 25.1 % wrong, -0.15 mg/dL per unit; 60 min 13.4 % wrong, -2.51 mg/dL per unit
+RESPONSE DONE

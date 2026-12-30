@@ -30,6 +30,16 @@ mark, mean per-patient validation RMSE is 3.3–4.3 % worse than the correspondi
 So **giving a network the twin's forecast makes it slightly worse, not better.** Whatever the twin knows about this
 patient, the network had already extracted from the same inputs.
 
+## Data recovered 2026-12-30
+
+Until this date this directory held only `DEFINITION.md` and `FINDINGS.md`, and the figures below were quoted from
+nowhere a reader could check. The run's outputs had in fact been produced on Colab and saved to Drive, but never copied
+into the repository. They were copied in on 2026-12-30 (`19_per_patient.csv`, `19_response_per_patient.csv`,
+`19_response_summary.csv`, `19_summary_median.csv`, `19_train.json` and the three stage logs) and **every number in
+this file reproduces from them exactly**. Nothing here was changed. The trained weights and the per-sample prediction
+archives stay out of the repository, as the data agreement requires. The figures are now registered in
+`code/verify_report.py`.
+
 ## Consistency: fails badly (mark: at most 5 % wrong directions)
 E16's protocol, test correction boluses, forecast 5 min after the dose:
 
