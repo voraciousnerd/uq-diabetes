@@ -35,23 +35,29 @@ postprandial glucose excursions."* They attribute it to unmodelled factors --- m
 activity, carbohydrate-counting error. Their proposed fix is **more** flexibility: time-varying parameters tracked by
 the particle filter.
 
-Our explanation is different and, as far as this reading goes, unpublished: **the identification procedure abandons the
-physiology.** Sensor noise pinned at its floor and glucose process noise of 86--1868 in every arm and every patient
-means the filter has learned to distrust its own equations and follow the sensor.
+**Withdrawn 2026-12-30.** This section used to argue that our explanation was different and unpublished: *"the
+identification procedure abandons the physiology"*, with sensor noise pinned at its floor and glucose process noise of
+86--1868 taken to mean the filter had learned to distrust its own equations and follow the sensor. **E18b tested that
+and refuted it** (D68): Hovorka keeps 73 % of its published insulin response through MAP identification and Kanderian
+58 %, both clear of the 50 % mark fixed beforehand. The argument rested on the fitted noise terms alone and was too
+strong. It is withdrawn here and in `report/src/report.tex`, and must not be repeated to the team.
 
-**And there is a precise methodological reason the two studies could differ.** Cappon identifies
+**What survives is a precise methodological difference, and it is a defect in our own specification.** Cappon identifies
 `θ_phy = [SG, SI_B, SI_L, SI_D, G_b, p2, k_a2, k_d, k_empt, k_abs]` --- **physiological parameters only**. Their
 measurement noise is *"the constant standard deviation of the error"* and their process noise `Σ_v` is likewise fixed,
-not estimated. **We fit the noise terms as free parameters.** That is exactly the freedom our optimiser exploited.
+not estimated. **We fit the noise terms as free parameters, with priors on every physiological parameter and none on the
+noise.** The division of trust between model and sensor was therefore settled by likelihood alone, and the fit gave the
+CGM an accuracy of about ±1 mg/dL, which no sensor has. That is an inverted prior specification (D73) and it is ours,
+not a property of filter-based twins.
 
-The consequence is a clean contrast between two failure modes of the same enterprise:
-- **Cappon's twin stayed physiological and paid for it in accuracy** (about 25 % worse than the best black-box).
-- **Ours bought back some of that accuracy by quietly ceasing to be physiological** (roughly 17 % behind the best
-  network at 60 min on the full 12 patients) --- and its parameters became meaningless in the process.
+So the contrast between the two studies is about **where each placed its priors**, not about whether either twin stopped
+being physiological:
+- **Cappon fixed the noise** and reports a white-box about 25 % worse than the best black-box.
+- **We left it free**, and E21 measures what correcting that was worth: +14.7 % validation CRPS at 30 min on four
+  patients, with the surviving insulin response roughly doubling in the median. Four patients, so nothing is inferred.
 
-Ours is the more dangerous failure, because the model still *looks* physiological: a reader would take its fitted
-insulin sensitivity at face value. The comparison between the two percentage figures is suggestive only --- different
-splits, preprocessing and models --- but the direction is the point, not the number.
+The comparison between the two percentage figures is suggestive only --- different splits, preprocessing and models ---
+but it is the one place where this project can explain a difference from a published study by naming a choice we made.
 
 ## Rubin-Falcone et al. 2024 --- the earliest and strongest of the remedy papers
 E16's description of this paper was accurate after all. It formalises the problem as **treatment confounding** with a

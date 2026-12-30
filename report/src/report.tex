@@ -268,6 +268,8 @@ Glycaemic ranges follow the international consensus \cite{battelino2019}: below 
 \begin{background}{statistics used}
 With 12 people, a difference may be luck. The \emph{patient} is the unit: readings from one person are strongly related and must not be counted as independent. A \emph{bootstrap confidence interval} re-draws the 12 patients with replacement many times to see how much the average moves. The \emph{Wilcoxon signed-rank test} asks whether one model beats another consistently across patients. Its \emph{p-value} is the chance of so consistent a result if there were no difference (with 12 patients it cannot be below 0.0005). Running many tests produces some small p-values by chance; the \emph{Holm correction} raises the bar accordingly \cite{holm1979}. A non-significant result does \emph{not} show that two methods are equal.
 
+\paragraph{Three asymmetries a reader should know about.} First, the networks choose their stopping epoch and their history length on the \emph{validation} split (D30, D31); the twins are fitted on the fit split alone and never see validation. E18's pass mark and E22's primary tests are on validation, so that family is mildly optimistic for the networks and neutral for the twins. The held-out test split, which favours neither, gives the same ordering more strongly (the twin-to-ensemble gap is 11--12\,\% there against 9\,\% on validation), so this does not change any conclusion --- but it is the direction of the bias, and it should be stated rather than found. Second, split conformal and ACI calibrate on that same validation split (D33), which early stopping has already consumed; exchangeability between calibration and test is strained by the temporal ordering in any case, and the reuse adds a little optimism to the coverage figures of E01 and E04. Third, \textbf{every Holm correction in this report is within its own pre-specified family}, of which there are seven or eight. No family-wise statement is made across the project. The primary families are the ones to read as tested; the many secondary and exploratory numbers carry no such guarantee, and where they appear in prose they are claims about this data set, not tested findings.
+
 \paragraph{Pooled or per patient: which number is which.} Two different averages appear in this report and they do not
 agree, so each is labelled. A \textbf{pooled} figure is computed over all test forecasts at once; a \textbf{per-patient}
 figure is the median (or mean, where said) of the twelve individual patient values. Pooling weights a patient by how many
@@ -843,7 +845,7 @@ Other work has already reported wrong insulin responses in data-driven forecaste
 \item Asked each model, already trained, for its forecast 30 and 60 minutes ahead, 5 minutes (and, separately, 35 minutes) after the bolus.
 \item Called a response \emph{wrong} if the forecast for 1.5 times the dose was more than 2.5\,mg/dL \emph{higher} than for half the dose.
 \end{enumerate}
-The main group is \emph{correction} boluses, with no meal logged within 30 minutes. A model passes if at most 5\,\% of its responses are wrong. The three numbers (2.5\,mg/dL, 5\,\%, and the 0.70 used below for a useful warning) are our own choices. They were fixed before the run (D62), but after an informal look at OhioT1DM, so only AZT1D is a fresh test.
+The main group is \emph{correction} boluses, with no meal logged within 30 minutes. A model passes if at most 5\,\% of its responses are wrong. The three numbers (2.5\,mg/dL, 5\,\%, and the 0.70 used below for a useful warning) are our own choices. They were fixed before the run (D62), but after an informal look at OhioT1DM, so only AZT1D is a fresh test. The same probe also chose the \emph{measurement point}: it found wrong responses worst 5 minutes after a bolus, and 5 minutes is the primary origin here. The headline share is therefore measured where the effect was largest, and at the secondary origin 35 minutes after the dose it falls to about a tenth of the moments. AZT1D, never probed, is the evidence that carries the claim.
 
 \subsection{Result 1: the forecasts often move the wrong way}
 \begin{table}[H]\centering\small
@@ -879,7 +881,7 @@ EKF and UKF twins & 0\,\% & 0\,\% & 0\,\% & 0\,\%\\\bottomrule
 \caption{Left: for each bolus, how many of 10 separately trained LSTMs raise the 30-minute forecast when the dose goes up (any rise). In over a third of boluses all 10 do. Right: how much the ensemble members disagree at the logged dose, for boluses with an acceptable or a wrong response. The two largely overlap.}\label{fig:e16unc}\end{figure}
 \begin{itemize}
 \item \textbf{Confidently wrong.} Where the average of the 10 LSTMs was wrong, 88--98\,\% of the time at least 9 of them raised the forecast.
-\item \textbf{No warning.} The ensemble's disagreement separates wrong from acceptable responses no better than chance (AUROC 0.43--0.56, where 0.5 is guessing). It grows by only 6--16\,\% when the dose is doubled.
+\item \textbf{No warning signal was detectable.} The ensemble's disagreement separates wrong from acceptable responses no better than chance (AUROC 0.43--0.56, where 0.5 is guessing). It grows by only 6--16\,\% when the dose is doubled. \textbf{This number is weaker than the others in this report and must be read as such.} The per-patient AUROC is averaged over only the patients with at least 5 wrong and 5 acceptable moments, which is \textbf{5 patients at 30 minutes and 6 at 60}; the script keeps the mean and discards the individual values, so \emph{no confidence interval exists for it}, unlike every other result here (D22, D75). Pooling all moments instead of averaging patients gives 0.44 and 0.50, which agrees. The honest statement is therefore that \emph{no warning signal was detectable in five or six patients}, not that none exists; a clearly useful signal at our 0.70 mark would have had to be very large to show up at this size. If E16 is ever re-run, the per-patient AUROCs should be saved so the interval can be computed.
 \item This is plausible: members trained on the same records can learn the same wrong association, and their agreement then says nothing about it. Good calibration on ordinary data (Section~\ref{sec:results}) does not cover this case.
 \end{itemize}
 
@@ -983,20 +985,27 @@ near-identical boluses produce completely different glucose responses, and concl
 structure ``has not the flexibility to cover both types of responses'', imposing a similar shape on both. Their proposed
 fix is \emph{more} flexibility: time-varying parameters tracked by the filter.
 
-Our evidence points somewhere else. In every arm and every patient of E18, the fitted sensor noise sits at its floor
-while the glucose process noise runs from 86 to 1868 --- the filter has learned to distrust its own equations and follow
-the sensor. And there is a concrete methodological reason the two studies can disagree: \textbf{Cappon \emph{et al.}
-identify physiological parameters only.} Their measurement noise is a constant and their process noise is fixed, not
-estimated. \textbf{We let the noise terms be fitted}, and that is precisely the freedom our optimiser exploited.
+Our own position on this has changed, and the change is worth stating plainly because an earlier draft of this report
+got it wrong. In every arm and every patient of E18 the fitted sensor noise sits at its floor while the glucose process
+noise runs from 86 to 1868, and we read that as the filter having abandoned its equations to follow the sensor --- the
+twin forecasting by tracking rather than by simulating. \textbf{E18b tested that reading directly and refuted it}
+(Section~\ref{sec:richer}): through MAP identification Hovorka keeps 73\,\% of its published insulin response and
+Kanderian 58\,\%, both well clear of the 50\,\% mark set beforehand. Fitting does not switch the physiology off, and the
+``tracking'' explanation is withdrawn (D68). It should not be inferred from the noise terms alone, which is all the
+earlier argument rested on.
 
-E21 (Section~\ref{sec:e21}) tests that explanation directly by removing the freedom, and the result supports it on both counts: constrained to Cappon's regime our twin loses 14.7\,\% of its 30-minute accuracy and recovers roughly twice as much of its insulin response. That is their trade in miniature --- a twin that stays physiological and pays for it --- obtained by changing one line of our own specification.
+What survives is narrower and still consequential, and it is a defect in \emph{our specification}, not a discovered
+mechanism. There is a concrete methodological difference between the two studies: \textbf{Cappon \emph{et al.} identify
+physiological parameters only.} Their measurement noise is a constant and their process noise is fixed, not estimated.
+\textbf{We let the noise terms be fitted}, with priors on every physiological parameter and none on the noise --- so the
+division of trust between model and sensor was settled by likelihood alone, and the fit assigned the CGM an accuracy of
+about $\pm$1\,mg/dL, which no sensor has. That is an inverted prior specification (D73), and it is ours.
 
-The two studies therefore show two different failure modes of the same enterprise. Their twin stayed physiological and
-paid about 25\,\% in accuracy. Ours bought some of that accuracy back by quietly ceasing to be physiological, and its
-parameters became meaningless in the process. Ours is the more dangerous failure, because the model still \emph{looks}
-physiological --- a reader would take its fitted insulin sensitivity at face value. This also gives the obvious next
-experiment: fix the sensor noise to a published CGM value, re-evaluate without refitting, and see how much of our
-accuracy was tracking rather than physiology.
+E21 (Section~\ref{sec:e21}) measures what correcting it costs rather than testing any mechanism: with $R$ held at
+225\,(mg/dL)$^2$ the twin loses 14.7\,\% of its 30-minute accuracy and the insulin response surviving the fit roughly
+doubles in the median. Four patients, so nothing is inferred from it; what it shows is that the free noise term was
+buying real accuracy, so leaving it unregularised was not merely inelegant. The comparison with Cappon \emph{et al.} is
+therefore about where each study placed its priors, not about whether either twin stopped being physiological.
 \subsection{Other studies we examined}
 \begin{itemize}
 \item McShinsky and Marshall \cite{mcshinsky2020}: on 6 OhioT1DM patients, ridge regression has RMSE 20.5 / 33.4, close to ours (19.4 / 32.7), which is a useful sanity check.
@@ -1072,14 +1081,12 @@ Nothing in this section has been run. The order is our suggestion. Each item sho
 \begin{description}[style=nextline,leftmargin=0.6cm]
 \item[3. Hybrid: the twin's forecast as an extra input to Ridge]
 \emph{Why:} the most direct test of whether physiology carries information that past values do not. Published work found its gains this way. \emph{Reading the result:} if the hybrid beats Ridge, the twin is useful as a feature; if not, it adds nothing for forecasting in this setup. \emph{Effort:} small.
-\item[4. A physiological resting glucose]
-\emph{Why:} fitted values of 174--293\,mg/dL are suspicious and the prior inherits them. Fix $G_b$, or centre its prior on a defensible value. \emph{Reading:} if forecasts improve, the fit was the problem; if they worsen, the high $G_b$ is compensating for something missing. \emph{Effort:} moderate (refitting 12 twins).
+\item[4. A physiological resting glucose] \emph{Status: largely settled by E18.} The complaint was that the original twin's fitted $G_b$ of 174--293\,mg/dL is implausible and its prior inherits those values. Arm~B added a $G_b$ prior from ReplayBG's own code, and arm~RBG keeps $G_b$ between 90.5 and 131.9\,mg/dL in all twelve patients (Section~\ref{sec:e18full}) --- so a defensible resting glucose is achievable, and forecasts improved slightly rather than worsening. The open part is narrower: E18b shows believable parameters do not guarantee a believable insulin response, so a plausible $G_b$ is necessary and not sufficient.
 \item[5. Stability and identifiability checks]
 \emph{Why:} twins diverged in E09 and E13 and nothing detects it. Use several starting points, profile the likelihood, and reject unstable fits. \emph{Reading:} shows which parameters the data can determine at all. \emph{Effort:} moderate; fits take about 20 minutes per patient and start.
 \item[6. Add missing physiology, one piece at a time]
 \emph{Why:} the sensor delay first, then the low-glucose insulin effect (after the resting-glucose item). Adding one piece at a time shows which one matters. \emph{Effort:} moderate.
-\item[7. A second physiological model]
-\emph{Why:} without it ``this twin loses'' cannot be separated from ``physiological twins lose''. ReplayBG's model \cite{cappon2023} is a candidate. \emph{Effort:} large.
+\item[7. A second physiological model] \emph{Status: done.} This became E18 (Section~\ref{sec:richer}): five arms, three of them --- Kanderian 2009, Hovorka 2004 and ReplayBG \cite{cappon2023} --- built from their primary papers, with ReplayBG then fitted on all twelve patients. ``This twin loses'' and ``physiological twins lose'' can now be separated, and the answer is that a better twin narrows the gap without closing it. What remains open is running arm RBG on AZT1D, so that the ordering is confirmed on a second cohort with the \emph{best} twin rather than the original one.
 \end{description}
 \subsection{Second: better uncertainty, especially for low glucose}
 \begin{description}[style=nextline,leftmargin=0.6cm]
@@ -1147,7 +1154,7 @@ The repository holds the code, the aggregate results of every experiment, the de
 \bibitem{gluformer2023} R.~Sergazinov et al. Gluformer: transformer-based personalized glucose forecasting with uncertainty quantification. 2023.$^\dagger$
 \bibitem{bergman1979} R.~N. Bergman et al. Quantitative estimation of insulin sensitivity. \emph{Am. J. Physiol.}, 1979.
 \bibitem{hovorka2004} R.~Hovorka et al. Nonlinear model predictive control of glucose concentration in subjects with type 1 diabetes. \emph{Physiol. Meas.}, 2004.
-\bibitem{cappon2023} G.~Cappon et al. ReplayBG: a digital-twin-based methodology to identify a personalized model from type 1 diabetes data and simulate glucose concentrations to assess alternative therapies. \emph{IEEE Trans. Biomed. Eng.}, 2023.$^\ddagger$
+\bibitem{cappon2023} G.~Cappon et al. ReplayBG: a digital-twin-based methodology to identify a personalized model from type 1 diabetes data and simulate glucose concentrations to assess alternative therapies. \emph{IEEE Trans. Biomed. Eng.}, 2023.$^\dagger$
 \bibitem{dallaman2014} C.~Dalla Man et al. The UVA/PADOVA type 1 diabetes simulator: new features. \emph{J. Diabetes Sci. Technol.}, 8(1):26--34, 2014.$^\dagger$
 \bibitem{julier2004} S.~J. Julier and J.~K. Uhlmann. Unscented filtering and nonlinear estimation. \emph{Proc. IEEE}, 2004.
 \bibitem{wan2000} E.~A. Wan and R.~van der Merwe. The unscented Kalman filter for nonlinear estimation. 2000.
@@ -1176,9 +1183,10 @@ The repository holds the code, the aggregate results of every experiment, the de
 \bibitem{tan2026} H.~S. Tan and R.~McBeth. Uncertainty quantification in neural network-based glucose prediction for diabetes. arXiv:2603.04955, 2026.$^\dagger$
 \bibitem{ghimire2026} S.~Ghimire, T.~Celik, M.~Gerdes, C.~W. Omlin. Looking ahead when it is safe: an uncertainty-aware paradigm for blood glucose prediction with dynamic horizon control. \emph{Mach. Learn. Knowl. Extr.}, 8:145, 2026.$^\dagger$
 \bibitem{namazi2026} A.~Namazi and H.~Shakeri. From prediction to practice: a task-aware evaluation framework for blood glucose forecasting. arXiv:2605.00645, 2026.$^\dagger$
-\bibitem{ibrahim2026} A.~Ibrahim et al. Forecasting accuracy is not enough: safety-oriented evaluation of neural digital twins prior to in-silico insulin and carbohydrate intervention in type 1 diabetes. \emph{Front. Endocrinol.}, 17, 2026.$^\ddagger$
+\bibitem{rubinfalcone2024} H.~Rubin-Falcone, J.~M.~Lee and J.~Wiens. Learning control-ready forecasters for blood glucose management. \emph{Comput. Biol. Med.}, 180:108995, 2024. doi:10.1016/j.compbiomed.2024.108995.$^\dagger$
+\bibitem{ibrahim2026} A.~Ibrahim et al. Forecasting accuracy is not enough: safety-oriented evaluation of neural digital twins prior to in-silico insulin and carbohydrate intervention in type 1 diabetes. \emph{Front. Endocrinol.}, 17, 2026.$^\dagger$
 \end{thebibliography}
-\noindent{\footnotesize $^\dagger$ Read during the project. $^\ddagger$ Seen only through its database record or a search summary. The other references are standard sources cited as recorded in the decision log and were not re-read; check them and complete the bibliographic details before external submission.}
+\noindent{\footnotesize $^\dagger$ Read during the project (16 of 35). No entry is now marked $^\ddagger$: the two that were, Cappon et al.\ 2023 and Ibrahim et al.\ 2026, had in fact been read in full, and the marks were corrected on 30 December 2026. The remaining 19 references are standard sources cited as recorded in the decision log and were not re-read; \textbf{checking them and completing their bibliographic details is outstanding work before any external submission}.}
 
 \end{document}
 %

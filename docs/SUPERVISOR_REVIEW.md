@@ -1,3 +1,10 @@
+> **Verification note, added 2026-12-30 by a separate pass.** Every claim in this review was checked against the
+> repository before anything was acted on. **19 claims verified, 4 wrong, 2 imprecise.** The wrong ones are flagged
+> inline below as `[WRONG]` / `[IMPRECISE]`; do not act on them. The verified blocking items (B1, B2, B3) and the
+> disclosure items (S1, S3, S4, S5, S6) **have been fixed** in `report.tex`, `summary.tex` and
+> `docs/PRIOR_WORK_RESPONSE.md` as of this date; this document is kept as the record of how they were found, not as a
+> list of outstanding work. See `docs/REVIEW_VERIFICATION.md` for the evidence behind each verdict.
+
 # Supervisor review, 2026-12-30: are we ready to stop experimenting and start writing?
 
 Written as a project supervisor would write it, after reading the code, the CSVs, the decision log and both documents,
@@ -53,9 +60,9 @@ Same edit in `docs/PRIOR_WORK_RESPONSE.md` lines 40, 49, 108, which carry the sa
 ### B2. The bibliography is not under reference management
 
 `docs/references.csv` (the Zotero export) holds **15 entries**; `report.tex` has **34 `\bibitem`s**. The overlap is
-partial and in the wrong direction: Marling 2020, Bergman 1979, Hovorka 2004, Cappon 2023, Lakshminarayanan 2017,
+partial and in the wrong direction: Bergman 1979, Hovorka 2004, Cappon 2023, Lakshminarayanan 2017,
 Gal & Ghahramani 2016, Blundell 2015, Lei 2018, Gibbs & Candès 2021, Gneiting & Raftery 2007, Holm 1979, Battelino 2019,
-AZT1D, Namazi 2026 and Ibrahim 2026 are **cited but absent from the export**, while nine entries in the export
+AZT1D, Namazi 2026 and Ibrahim 2026 are **cited but absent from the export**, while **[IMPRECISE: eleven, not nine]** entries in the export
 (Rodriguez-Almeida, Huang, Lops, Gillis, Murata, Wang, Deichmann, Sala-Mira, Dehkordi) are **cited nowhere**.
 
 Two concrete errors follow from this: the bibliography's footnote marks **Cappon 2023 and Ibrahim 2026 with ‡ "seen
@@ -70,7 +77,7 @@ authoritative record.
 ### B3. Stale future-work items contradict completed experiments
 
 Future-work item 7 proposes "a second physiological model… ReplayBG is a candidate" — that is E18, done and reported
-three sections earlier. Item 3 proposes the twin's forecast as an extra input — that is E19's secondary variant.
+three sections earlier. **[WRONG: E19's secondary appended the twin's deltas as features to a *network*; Ridge is never mentioned in E19, and that item was not done.]** Item 3 proposes the twin's forecast as an extra input — that is E19's secondary variant.
 Item 4's "fitted values of 174–293 mg/dL are suspicious" refers to the old twin, while §e18full reports RBG keeping
 `Gb` at 90.5–131.9 across all twelve. `summary.tex` is dated **8 December 2026** but contains E18–E22 material.
 
@@ -145,7 +152,7 @@ Limitations, which currently does not mention it.
 
 ### S6. Multiplicity is controlled within families, not across the project
 
-Every experiment Holm-corrects inside its own family, which is correct practice, but roughly twenty such families exist
+Every experiment Holm-corrects inside its own family, which is correct practice, but **[IMPRECISE: seven or eight such families exist, not twenty]**
 and no statement is made about the project-wide error rate. The headline results sit at the attainable floor
 (p = 0.0005) and are safe; the many secondary and exploratory findings are not, and a few of them are quoted in prose
 as if they were. **Fix:** a single paragraph in §eval saying that corrections are within-family, that exploratory
@@ -160,9 +167,11 @@ threshold. Reporting a *share* for a model whose answer is a single sign underst
 **Fix:** for the linear arms report the sign and magnitude of the insulin coefficient per horizon — a one-line
 computation from the fitted weights — alongside the share.
 
-### S8. E19's two headline percentages cannot be verified
+### S8. E19's two headline percentages cannot be verified — **[WRONG]**
 
-D76 is honest about it: E19 produced no CSV, so 100 % / 24.6 % live only in prose, outside the verifier's reach. With
+**This was disproved on the same day.** E19's outputs were on the user's Drive all along and have been copied into
+the repository; every figure reproduces exactly, and they are now registered in the verifier. The text below is kept
+as written. ~~D76 is honest about it: E19 produced no CSV~~, so 100 % / 24.6 % live only in prose, outside the verifier's reach. With
 the experiments closed this cannot be repaired. **Fix:** keep the disclosure, and treat those two figures as the one
 place in the report where a transcription error would not be caught.
 

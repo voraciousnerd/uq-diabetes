@@ -16,7 +16,7 @@
 \title{\vspace{-1.5cm}\textbf{Uncertainty Estimation in Glucose Forecasting for Type~1 Diabetes}\\[3pt]
 \large Project 4.3 --- Technical summary}
 \author{}
-\date{\vspace{-1cm}8 December 2026}
+\date{\vspace{-1cm}30 December 2026}
 
 \begin{document}
 \maketitle
@@ -378,7 +378,7 @@ EKF and UKF twins & 0\,\% & 0\,\% & 0\,\% & 0\,\%\\\bottomrule
 \head{Result}
 \begin{itemize}
 \item No data-driven model passed.
-\item Uncertainty gives no warning (AUROC 0.43--0.56, where 0.5 is chance). When wrong, at least 9 of 10 LSTMs usually agreed (88--98\,\% of cases).
+\item No warning signal was detectable (AUROC 0.43--0.56, where 0.5 is chance) --- but this average is over only 5--6 patients and has no confidence interval, so it is the weakest number in this report. When wrong, at least 9 of 10 LSTMs usually agreed (88--98\,\% of cases).
 \item The twins are right in direction \emph{because of their equations}; the size of their response is unverified.
 \item The true effect of another dose is never observed, so harm is not shown.
 \end{itemize}
