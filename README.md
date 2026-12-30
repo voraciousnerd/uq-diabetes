@@ -19,7 +19,7 @@ a verdict on physiological models in general.**
 ## Layout
 ```
 report/      report.pdf (full) and summary.pdf (short); LaTeX sources, figures, tables and figure scripts in report/src/
-docs/        experiment registry, decision log, literature, reference list
+docs/        experiment registry, decision log, supervisor feedback, literature, reference list
 code/        all code that produced the results; shared modules in code/uqgluc/
 runs/        results per experiment: findings, CSV tables, fitted parameters
 notebooks/   Colab notebook that drove E01-E07 (historical record)
