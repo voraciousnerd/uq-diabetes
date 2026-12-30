@@ -155,3 +155,137 @@ but it must be reported as a generalisation check, never as the project's blind 
 set, with the loader and audit cost that implies. Read DiaTrend's paper and access terms first: it is the only candidate
 that matches OhioT1DM's sensor regime without a closed-loop confound. Keep HUPA-UCM as the fallback now that its
 interpolation is understood and fixable. Run the remaining 8 OhioT1DM patients as well, but label it for what it is.
+
+---
+
+## Addendum 2026-12-30: the interpolation is exactly invertible, and that makes the blind test cheap
+
+The first audit measured a *collinear fraction* (median 69.9 %) and concluded only that "the 5-minute glucose is
+interpolated, so origins must be restricted to the real readings". Run locally against the extracted archive, a sharper
+test settles both which rows are real and how to recover them. Script: `code/blind/audit_interp.py`.
+
+The test assumes real readings sit every third row at some phase and checks whether the two rows between each
+consecutive pair equal the exact linear interpolation of that pair, to 1e-6. Independently, it measures what share of
+glucose values are integers (a FreeStyle reading is an integer in mg/dL; an interpolated value usually is not).
+
+| | result |
+|---|---|
+| patients whose interpolation test passes at $\geq$ 0.939 | **24 of 25** |
+| of those, passing at exactly 1.000 | **15** |
+| patients whose real readings land on minute $\equiv 0 \pmod{15}$ | **23 of 25** |
+| integer share at minute $\equiv 0$, vs over all rows | **0.85--1.00 vs $\approx$ 0.50** |
+
+Half the values being integers overall, and nearly all of them at the quarter-hour, is precisely the signature of two
+interpolated points inserted between every pair of real integer readings.
+
+**Consequence: the real 15-minute series is recoverable exactly, by taking the rows at minute $\equiv 0 \pmod{15}$.**
+No inference, no reconstruction, no tolerance. And the `Preprocessed` files are uniform --- the same eight columns,
+semicolon-separated, latin-1, ISO timestamps --- for all 25 patients.
+
+### This retires most of the cost estimated earlier
+The multi-device ETL described above (delimiter sniffing, four non-matching export layouts, a Dexcom format, two pump
+vendors, Spanish headers) is needed only for the `Raw_Data` tree. **For the blind test it is not needed at all.** The
+earlier estimate of 1.5--2 days for a loader, and the proposal to build a 5-minute grid by causal forward-fill from raw,
+were both premised on having to go to `Raw_Data`. Neither is required.
+
+### Design decision this settles
+Keep `DT = 5` and every existing pass mark, model and horizon unchanged, and restrict forecast origins to the real
+readings. The arithmetic is favourable: 30 and 60 minutes are both multiples of 15, so **if an origin is real, both of
+its targets are real too.** The alternative, rebuilding on a 15-minute grid, would change `DT`, the horizons (to 2 and 4
+steps), the features, the twins and the networks, for no gain in fidelity at the origin or the target.
+
+The mechanism needs no new code. `uqgluc/data.py` already separates `cgm`, the real samples, from `cgm_in`, the input
+series with short gaps filled; `origins()` already requires a real `cgm` at the origin and at every target. So the
+loader simply writes the real readings into `cgm` and leaves the interpolated rows **missing**, and the existing
+machinery restricts origins and targets correctly on its own.
+
+**Correction, made before any of this was built.** An earlier draft of this addendum proposed replacing the interpolated
+history by a causal hold. That was the wrong call, and reading `data.py` rather than trusting the plan is what caught
+it. OhioT1DM's own history window is filled by `interp_short_gaps`, which interpolates gaps of up to 30 minutes
+linearly; the no-leakage argument already audited for it is that `origins()` guarantees a real sample at the origin, so
+everything interpolated inside the window lies between two real points at or before the origin and no future
+information enters. A two-step gap in HUPA-UCM is exactly that case. Substituting a hold would make HUPA-UCM's input
+pipeline *differ* from OhioT1DM's in a second way, on top of the cohort, which is the one thing a blind test must not
+do. The filled window therefore reproduces the published 5-minute series exactly, and that is the correct behaviour
+rather than a compromise.
+
+### Exceptions, to be fixed in the pre-registration rather than discovered during the run
+- **HUPA0001P** --- interpolation test 0.164, integer share 0.925 over *all* rows. This patient's 5-minute series is
+  genuinely 5-minute, not interpolated. It is a different sampling regime and must not be pooled with the rest.
+- **HUPA0009P** --- integer share 0.056, and its anchor sits at minute $\equiv 10$, not 0. This is the patient whose raw
+  file is the placeholder "HUPA0009P está vacío". Exclude.
+- **HUPA0010P** --- integer share at the quarter-hour only 0.310, against 0.85--1.00 elsewhere; the first audit flagged it
+  at 92.4 % collinear with no historic sensor rows. Treat as suspect and exclude unless it can be explained.
+- **HUPA0011P, HUPA0015P, HUPA0018P** carry no insulin at all and **HUPA0014P** only 1.1 %, per the first audit. A twin
+  cannot be identified without insulin, so these are excluded for twin arms regardless of their glucose.
+
+### What this does not fix
+HUPA-UCM at 5-minute resolution is **not** comparable to OhioT1DM at 5-minute resolution: two of every three values in
+the history are a held repeat rather than a fresh measurement. A network given that window sees a different input
+distribution from the one it was trained on. The blind test can therefore confirm the **ordering** of model families and
+the direction of the insulin response; it cannot be read as reproducing this project's absolute CRPS values, and the
+pre-registration must say so before the run rather than after it.
+
+## Addendum 2026-12-30, part 2: the loader exists, and two substantive problems came with it
+
+Loader: `code/blind/hupa.py`, which produces the same per-patient grid as `uqgluc/data.py` and reuses its `origins()`,
+`interp_short_gaps`, `Patient` and `VAL_FRAC` unchanged. Audits: `code/blind/audit_interp.py`,
+`code/blind/test_no_leakage.py`. **No model has been run on this data set, and the pre-registration is not yet written.**
+
+### Two checks that passed
+**Origins and targets are real readings, with nothing left to chance.** Running `origins()` over all 25 patients at
+`L_hist = 36` yields 473--842 fit, 120--212 val and 147--263 test origins for the two-week patients, and the count of
+origins whose 30- or 60-minute target falls on an interpolated row is **0 for every patient** --- as the arithmetic
+requires, since both horizons are multiples of 15 minutes.
+
+**No leakage, tested rather than argued.** `test_no_leakage.py` rebuilds the input window of each sampled origin using
+only data at or before that origin and compares it with the window the loader produced. Across **3,217 origins** in all
+25 patients: **0 windows differ, largest absolute difference 0.000e+00 mg/dL.** The guarantee holds because a NaN run
+cannot straddle an origin --- `origins()` requires a real sample there --- so every gap filled inside a window is
+bracketed by real readings at or before the origin.
+
+### Problem 1: the basal column is not in the units it appears to be
+`basal_rate` in the published files is **units per 5-minute bin**, not U/h. Read as U/h it gives daily basal totals of
+0.4--3.2 U/day across the cohort, which is not a survivable insulin dose; read as units per bin it gives **5--39 U/day,
+median about 19**, which is ordinary for an adult with type 1 diabetes. The loader multiplies by 60/DT. This was
+established from the daily totals, not assumed, and it matters: feeding a twin a basal rate twelve times too small
+would have driven every fitted insulin sensitivity to compensate, and the parameters would still have looked plausible.
+
+### Problem 2: carbohydrate logging is largely absent, and this is the real threat to E20
+Daily carbohydrate totals, same 25 patients:
+
+| g/day | patients |
+|---|---|
+| 0--10 | HUPA0005P (7), 0009P (4), 0010P (10), 0015P (0), 0018P (0), 0019P (4), 0020P (0), 0021P (3), 0024P (8), 0025P (4), 0026P (1), 0027P (9), 0028P (8) |
+| 11--60 | 0001P (9), 0003P (33), 0006P (28), 0007P (21), 0014P (14), 0016P (25), 0017P (14), 0023P (27), 0002P (58) |
+| > 150 | **0004P (183), 0022P (281)** |
+
+An adult eats roughly 150--250 g/day. **Only two of 25 patients have carbohydrate logs that could be complete.** For
+the rest the meals are in the glucose trace but not in the inputs. OhioT1DM's meal logs, by contrast, are reasonably
+complete, and every twin in this project takes carbohydrates as an input.
+
+This is not a loader defect and cannot be repaired by better parsing --- the information is not in the data set. It has
+a direct consequence for what E20 can test: a twin identified on a patient whose meals are invisible will absorb those
+rises into its noise terms, which is the same failure E21 has just shown to be costly. The pre-registration must either
+restrict the twin arms to patients with usable carbohydrate logs --- which would be two, far too few --- or state
+plainly, before the run, that the twin arms on HUPA-UCM are handicapped relative to OhioT1DM by missing meal inputs,
+and that a worse twin result there is therefore **not** evidence about twins in general. The second is the honest
+option, and it weakens E20's reach: it can confirm the ordering of model *families* on this cohort, but a twin-versus-
+network gap that widens cannot be attributed to the models.
+
+### Cohort, as the data now dictates
+Excluded, with the reason recorded before any run:
+
+| Patient | Reason |
+|---|---|
+| 0011P, 0015P, 0018P | no insulin at all --- neither basal nor bolus |
+| 0014P | no basal (bolus only); a twin's steady state is undefined without it |
+| 0009P | the placeholder file ("está vacío"); integer share 0.056, anchors at minute 10 rather than 0 |
+| 0010P | integer share at the quarter-hour 0.310 against 0.85--1.00 elsewhere; unexplained |
+| 0001P | genuinely 5-minute, not interpolated (test 0.164) --- a different sampling regime |
+| 0026P, 0027P, 0028P | records of 141, 574 and 90 days against about 13 for everyone else; pooling them would let them dominate every median |
+
+That leaves **15 patients**: 0002P, 0003P, 0004P, 0005P, 0006P, 0007P, 0016P, 0017P, 0019P, 0020P, 0021P, 0022P, 0023P,
+0024P, 0025P. This is the "reduced blind test" cohort, and the figure is arrived at from the data rather than chosen.
+0001P and the three long records are worth reporting separately as secondary observations; they are not discarded, only
+kept out of the pooled medians.
