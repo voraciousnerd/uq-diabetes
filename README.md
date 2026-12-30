@@ -3,9 +3,6 @@
 Do physiological digital twins or probabilistic neural networks give the more trustworthy 30- and
 60-minute glucose forecast? Twenty-two experiments on OhioT1DM (12 people) and AZT1D (23 people).
 
-**Start at section 2 of [`report/report.pdf`](report/report.pdf).** It states the argument in four
-pages; the rest of the report supports it. [`report/summary.pdf`](report/summary.pdf) is shorter still.
-
 ## What we found
 
 - On accuracy the data-driven models win — and **so does ridge regression**, so the axis is
@@ -28,7 +25,7 @@ runs/     one folder per experiment: definition, findings, CSV results
 
 Run logs and intermediate files live at the git tag `full-history`, not on `main`.
 
-## The data is not here
+## Datasets
 
 OhioT1DM is under a **Data Use Agreement**: no raw data, no per-sample predictions and no trained
 weights are in this repository. Request it from Marling and Bunescu (2020). AZT1D is on Mendeley
