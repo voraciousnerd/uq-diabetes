@@ -1,0 +1,32 @@
+=== E18, 12 patients: PRIMARY family (validation CRPS), Holm over 4 ===
+ horizon_min              comparison  n  median_RBG  median_ref  median_diff  median_pct   ci_lo   ci_hi  rbg_better_in      p  p_holm  p_perm_check
+          30      EKF-RBG vs EKF-new 12     11.2201     11.7976      -0.3164     -2.7256 -0.8141 -0.2270             10 0.0034  0.0068        0.0029
+          60      EKF-RBG vs EKF-new 12     19.5052     20.9740      -1.3124     -6.2793 -1.9042 -0.6404             10 0.0049  0.0068        0.0054
+          30 EKF-RBG vs DeepEnsemble 12     11.2201     10.2711       0.9544      9.0476  0.7153  1.0572              0 0.0005  0.0020        0.0005
+          60 EKF-RBG vs DeepEnsemble 12     19.5052     17.9561       1.6124      9.1627  1.1410  1.9006              1 0.0010  0.0029        0.0010
+
+=== E18: SECONDARY family (test CRPS), Holm over its own 4 ===
+ horizon_min              comparison  n  median_RBG  median_ref  median_diff  median_pct   ci_lo   ci_hi  rbg_better_in      p  p_holm  p_perm_check
+          30      EKF-RBG vs EKF-new 12     10.2900     10.6861      -0.3458     -3.0669 -0.5187 -0.1032             10 0.0269  0.0269        0.0166
+          60      EKF-RBG vs EKF-new 12     17.8408     19.0818      -1.0586     -5.5484 -1.3128 -0.3320             10 0.0122  0.0244        0.0112
+          30 EKF-RBG vs DeepEnsemble 12     10.2900      9.1601       1.0451     11.4438  0.7988  1.1793              0 0.0005  0.0020        0.0005
+          60 EKF-RBG vs DeepEnsemble 12     17.8408     15.4540       1.8798     12.2631  1.5245  2.4767              0 0.0005  0.0020        0.0005
+
+=== E21, 4 patients: description only, NO p-value ===
+split  horizon_min  n  median_fixed  median_free  median_diff  median_pct  ci_lo  ci_hi  worse_in                               p
+  val           30  4       13.1772      11.4888       1.6885     14.7853 1.3430 2.0763         4 not computed (n=4; floor 0.125)
+  val           60  4       20.6477      19.5812       1.0665      5.7404 0.4690 1.7217         4 not computed (n=4; floor 0.125)
+ test           30  4       11.4874      10.1919       1.2955     12.7119 1.1180 1.5883         4 not computed (n=4; floor 0.125)
+ test           60  4       18.1026      17.4843       0.6183      3.5403 0.4637 0.9355         4 not computed (n=4; floor 0.125)
+
+p_perm_check is an independent exact sign-flip permutation test (D45); it is NOT Holm-corrected and is
+reported only to confirm the Wilcoxon p is not an artefact of its own assumptions.
+
+=== smallest reachable two-sided Wilcoxon p by sample size ===
+ n  min_two_sided_wilcoxon_p  min_after_holm_over_4
+ 3                  0.250000               1.000000
+ 4                  0.125000               0.500000
+ 5                  0.062500               0.250000
+12                  0.000488               0.001953
+
+DONE

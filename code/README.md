@@ -39,6 +39,8 @@ Each script states its usage at the top. Script names follow the experiment numb
 | E18 | `run_e18.py` (arms S, B; stages `fit`, `eval`, flag `--arm`), `run_e18_twins.py` (`H04`, `MVP`, `RBG`; stages `check`, `fit`, `eval`, flag `--model`); both need the E12 parameters |
 | E18b | `run_e18_response.py`; needs the E18 fits |
 | E19 | `run_e19.py` (`train`, `eval`, `response`); needs the E01 scaler and the E12 parameters; training needs a GPU |
+| E21 | `run_e18_twins.py --fix_r`, then `run_e18_response.py` |
+| E22 | `run_stats.py`; reads the E18, E12 and E21 per-patient CSVs and refits nothing; seconds to run |
 
 ## Merge history
 `run_e18b.py` (H04, MVP) and `run_e18c.py` (RBG) were produced from one another by text replacement and were merged
