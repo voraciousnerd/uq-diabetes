@@ -162,8 +162,9 @@ The best of the published twins, ReplayBG, beats our own twin in 10 of 12 patien
 One handicap was \emph{not} ruled out, and it was ours. We had placed priors on the physiological parameters and none
 on the filter's noise parameters, so the fitted sensor noise sat on its floor for all twelve patients. Holding it at a
 defensible sensor accuracy costs $14.70$\,\% CRPS at 30 minutes (Section~\ref{sec:e21}). Part of the twin's accuracy
-was therefore the filter following the sensor rather than the physiology --- which makes the accuracy gap in Step~1
-conservative, not generous, towards the twin.
+therefore rested on a sensor accuracy no instrument has, which makes the accuracy gap in Step~1 conservative, not
+generous, towards the twin. What the forecasts are actually made of is a separate question: the reading that the twin
+tracks the sensor rather than simulating the body was tested and withdrawn (Section~\ref{sec:e18b}).
 
 \subsection{Step 3 --- The ranking inverts when the question changes}\label{sec:story:invert}
 Everything above asks \emph{what will glucose be}. A patient or a controller asks something else: \emph{what will
@@ -836,7 +837,7 @@ across \emph{these} twelve people; with twelve pairs the test cannot return a $p
 close to its resolution. None of this touches the 0.21\,\% pass-mark miss, which still decides nothing.
 
 \subsection{What the free sensor noise was costing (E21)}\label{sec:e21}
-Throughout E18 one number recurred: the fitted CGM measurement-noise variance $R$ sat on its floor of 1.0\,(mg/dL)$^2$ --- a sensor accurate to about $\pm$1\,mg/dL --- in every arm and every patient, and on the twelve-patient run it did so for all twelve. A methodology audit traced this to our own prior specification. Every twin here places priors on its \emph{physiological} parameters and none on the filter's \emph{noise} parameters: we regularised the quantities we know least about and left free the one quantity that published instrument data could have pinned down. Cappon et al., on the same data with a comparable model, do the opposite and hold the noise fixed.
+Throughout E18 one number recurred: the fitted CGM measurement-noise variance $R$ sat at or beside its floor of 1.0\,(mg/dL)$^2$ --- a sensor accurate to about $\pm$1\,mg/dL --- in every arm whose fits we kept: exactly at it in arms S and B and in all twelve patients of the RBG run, and at 4.82 and 6.13 in two of the four Kanderian fits, which still asserts about $\pm$2\,mg/dL. Arm H04's fitted parameters were not kept, so that arm rests on the run log alone. A methodology audit traced this to our own prior specification. Every twin here places priors on its \emph{physiological} parameters and none on the filter's \emph{noise} parameters: we regularised the quantities we know least about and left free the one quantity that published instrument data could have pinned down. Cappon et al., on the same data with a comparable model, do the opposite and hold the noise fixed.
 
 E21 corrects the defect and measures what it was worth. Arm RBG was refitted with $R$ held at 225\,(mg/dL)$^2$, a sensor standard deviation of 15\,mg/dL, everything else unchanged. Two expectations were written down beforehand: accuracy should get worse, and the insulin response should get larger. \textbf{Both held} --- the first declared expectation in this project to survive its own test, two earlier ones having been withdrawn.
 
@@ -1120,8 +1121,9 @@ structure ``has not the flexibility to cover both types of responses'', imposing
 fix is \emph{more} flexibility: time-varying parameters tracked by the filter.
 
 Our own position on this has changed, and the change is worth stating plainly because an earlier draft of this report
-got it wrong. In every arm and every patient of E18 the fitted sensor noise sits at its floor while the glucose process
-noise runs from 86 to 1868, and we read that as the filter having abandoned its equations to follow the sensor --- the
+got it wrong. In E18 the fitted sensor noise sits at or beside its floor while the process-noise terms run
+unconstrained --- on the twelve-patient run from 28 to 117 for the glucose state and from 62 to 1792 for meal
+absorption --- and we read that as the filter having abandoned its equations to follow the sensor --- the
 twin forecasting by tracking rather than by simulating. \textbf{E18b tested that reading directly and refuted it}
 (Section~\ref{sec:richer}): through MAP identification Hovorka keeps 73\,\% of its published insulin response and
 Kanderian 58\,\%, both well clear of the 50\,\% mark set beforehand. Fitting does not switch the physiology off, and the

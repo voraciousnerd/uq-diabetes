@@ -37,6 +37,7 @@ class Data:
         self.e18 = pd.read_csv(RUNS / "E18_full_RBG/18_RBG_per_patient.csv")
         self.e12 = pd.read_csv(RUNS / "E12_twin_convergence/12_per_patient.csv")
         self.e18par = pd.read_csv(RUNS / "E18_full_RBG/18_RBG_parameters.csv")
+        self.mvp = pd.read_csv(RUNS / "E18_richer_twins/18_MVP_parameters.csv")
         self.e21 = pd.read_csv(RUNS / "E21_sensor_noise_prior/18_RBG_per_patient.csv")
         self.e21sum = pd.read_csv(RUNS / "E21_sensor_noise_prior/18_RBG_summary_median.csv")
         self.e22 = pd.read_csv(RUNS / "E22_statistics/22_e18_tests.csv")
@@ -444,6 +445,18 @@ def build(D):
     a(Check("E13b real max", "report",
             (r"and reaches (\d+) in one", 1),
             lambda D: D.e13b_real("max"), "largest absolute bias state on real data"))
+    # --- the sensor- and process-noise claims, after the 2026-12-30 correction -------------
+    a(Check("MVP R off the floor, lower", "report",
+            (r"at ([\d.]+) and [\d.]+ in two of the four Kanderian fits", 1),
+            lambda D: float(sorted(D.mvp.R)[-2]), "18_MVP_parameters.csv"))
+    a(Check("MVP R off the floor, upper", "report",
+            (r"at [\d.]+ and ([\d.]+) in two of the four Kanderian fits", 1),
+            lambda D: float(sorted(D.mvp.R)[-1]), "18_MVP_parameters.csv"))
+    for grp, col, which in ((1, "qG", "min"), (2, "qG", "max"), (3, "qD", "min"), (4, "qD", "max")):
+        a(Check(f"process noise {col} {which}", "report",
+                (r"from (\d+) to (\d+) for the glucose state and from (\d+) to (\d+) for meal", grp),
+                lambda D, c=col, w=which: float(getattr(D.e18par[c], w)()),
+                "18_RBG_parameters.csv, twelve patients"))
     return C
 
 

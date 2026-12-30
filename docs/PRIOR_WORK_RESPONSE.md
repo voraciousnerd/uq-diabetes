@@ -37,7 +37,8 @@ the particle filter.
 
 **Withdrawn 2026-12-30.** This section used to argue that our explanation was different and unpublished: *"the
 identification procedure abandons the physiology"*, with sensor noise pinned at its floor and glucose process noise of
-86--1868 taken to mean the filter had learned to distrust its own equations and follow the sensor. **E18b tested that
+86--1868 (a range later found not to be reproducible from any committed parameter file; see
+`docs/METHODOLOGY_AUDIT.md`) taken to mean the filter had learned to distrust its own equations and follow the sensor. **E18b tested that
 and refuted it** (D68): Hovorka keeps 73 % of its published insulin response through MAP identification and Kanderian
 58 %, both clear of the 50 % mark fixed beforehand. The argument rested on the fitted noise terms alone and was too
 strong. It is withdrawn here and in `report/src/report.tex`, and must not be repeated to the team.

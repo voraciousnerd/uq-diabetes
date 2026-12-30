@@ -42,10 +42,15 @@ So we regularised the quantities we know **least** about — this patient's insu
 CGM sensor is. Published accuracy figures for these sensors exist; we used none of them.
 
 The consequence is visible in every result. `R` is the CGM noise **variance** in (mg/dL)², floored at `R_MIN = 1.0`,
-and **every arm and every patient sits exactly on that floor** — S, B, Kanderian, Hovorka, ReplayBG alike. The fits
+and **every arm sits at or beside that floor** — exactly at it in S, B and in all twelve of the ReplayBG run, and at
+4.82 and 6.13 in two of the four Kanderian fits. *(Corrected 2026-12-30: this said "every arm and every patient sits
+exactly on that floor", which the committed parameter files do not support; Hovorka's fitted parameters were never
+kept, so that arm cannot be checked here at all.)* The fits
 therefore assert that the sensor is accurate to about **±1 mg/dL**. No CGM is. The optimiser pushed against the floor,
 so it wanted to go lower still. Meanwhile `qG`, the process noise that expresses distrust of the model's own equations,
-runs from 62 to 1868 with nothing holding it back.
+runs unconstrained: 28 to 117 on the twelve-patient ReplayBG run, with the meal-absorption term `qD` reaching 1792.
+*(Corrected 2026-12-30: this said `qG` runs "from 62 to 1868". No committed parameter file reproduces that range for
+`qG`; the thousands belong to `qD`.)*
 
 This is a defect in the prior specification, not an interpretation of one. It is also the honest, defensible version of
 the "the twin tracks the sensor" story that was twice over-claimed and withdrawn this session: we do not know that the
