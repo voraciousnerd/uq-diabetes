@@ -48,6 +48,8 @@ class Data:
         self.e19p = pd.read_csv(RUNS / "E19_hybrid/19_per_patient.csv")
         self.e14 = pd.read_csv(RUNS / "E14_linear/14_metrics_overall.csv")
         self.e16 = pd.read_csv(RUNS / "E16_bolus_response/ohio/16_verdict.csv")
+        self.e13b = pd.read_csv(RUNS / "E13b_divergence/13b_first_bad.csv")
+        self.e13breal = pd.read_csv(RUNS / "E13b_divergence/13b_real_data_states.csv")
         self.e16resp = {c: pd.read_csv(RUNS / f"E16_bolus_response/{c}/16_response.csv")
                         for c in ("ohio", "azt1d")}
         self.e16verd = {c: pd.read_csv(RUNS / f"E16_bolus_response/{c}/16_verdict.csv")
@@ -100,6 +102,23 @@ class Data:
         assert len(q) == 1, f"{model}: {len(q)} rows in 16_verdict.csv"
         return float(100 * q[str(horizon)].iloc[0])
 
+
+
+    def e13b_diverging(self, column, which):
+        """E13b: the state at the first impossible forecast, over the fits that actually diverge."""
+        d = self.e13b
+        bad = d[(d.share_bad_val > 0) | (d.share_bad_test > 0)]
+        assert len(bad) == 3, f"{len(bad)} diverging fits, expected 3"
+        v = bad[column].astype(float)
+        return float(abs(v.min()) if which == "min" else abs(v.max()))
+
+    def e13b_real(self, which, threshold=100.0):
+        """E13b on real data: how far the bias state travels, and in how many of the twelve people."""
+        r = self.e13breal
+        assert len(r) == 12, f"{len(r)} real patients, expected 12"
+        assert not (r[["share_bad_fit", "share_bad_val", "share_bad_test"]].values > 0).any(), \
+            "a real patient now has an impossible forecast; the sentence in the report no longer holds"
+        return float((r.max_abs_b > threshold).sum()) if which == "count" else float(r.max_abs_b.max())
 
     def e16_cell(self, cohort, model, horizon, which):
         """Table~\\ref{tab:e16}: the wrong-direction share and its patient-level interval, as percentages.
@@ -406,6 +425,25 @@ def build(D):
             a(Check(f"E16 table {label} {coh}{h} {w}", "report", (row, gi),
                     lambda D, c=coh, m=model, h=h, w=w: D.e16_cell(c, m, h, w),
                     "share and patient-level 95 % interval, 16_response.csv"))
+    # --- E13b: the diagnosis the E13 section now carries ------------------------------------
+    a(Check("E13b G state low", "report",
+            (r"glucose state has reached (\d+)--\d+\\,mg/dL", 1),
+            lambda D: D.e13b_diverging("x_G", "min"), "13b_first_bad.csv, diverging fits only"))
+    a(Check("E13b G state high", "report",
+            (r"glucose state has reached \d+--(\d+)\\,mg/dL", 1),
+            lambda D: D.e13b_diverging("x_G", "max"), "13b_first_bad.csv, diverging fits only"))
+    a(Check("E13b bias low", "report",
+            (r"bias has fallen to between \$-(\d+)\$ and \$-\d+\$", 1),
+            lambda D: D.e13b_diverging("x_b", "max"), "closest to zero of the three"))
+    a(Check("E13b bias high", "report",
+            (r"bias has fallen to between \$-\d+\$ and \$-(\d+)\$", 1),
+            lambda D: D.e13b_diverging("x_b", "min"), "furthest from zero of the three"))
+    a(Check("E13b real count", "report",
+            (r"exceeds 100\\,mg/dL in (\d+) of 12 patients", 1),
+            lambda D: D.e13b_real("count"), "13b_real_data_states.csv"))
+    a(Check("E13b real max", "report",
+            (r"and reaches (\d+) in one", 1),
+            lambda D: D.e13b_real("max"), "largest absolute bias state on real data"))
     return C
 
 
@@ -450,6 +488,7 @@ SELF_TEST = [
     ("story wrong-direction row", "Deep ensemble & 38.4", "Deep ensemble & 33.4"),
     ("story pooled RMSE row", "ridge regression 32.80", "ridge regression 32.10"),
     ("E16 interval", r"Ridge & 41 {\scriptsize[20--64]}", r"Ridge & 41 {\scriptsize[28--64]}"),
+    ("E13b bias count", "in 4 of 12 patients and reaches", "in 6 of 12 patients and reaches"),
 ("report legend count", "Read during the project (17 of 36)", "Read during the project (17 of 34)"),
 ]
 
