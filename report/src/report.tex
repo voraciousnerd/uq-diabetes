@@ -23,7 +23,7 @@ Physiological Digital Twins versus Probabilistic Deep Learning}\\[4pt]
 \maketitle
 
 \begin{abstract}
-\noindent A forecast of blood glucose is only safe to act on if it also says how sure it is. We compare two ways of making such forecasts 30 and 60 minutes ahead for people with type~1 diabetes: a \emph{physiological digital twin} (equations of glucose and insulin, tuned to one person and updated by a Kalman filter) and \emph{probabilistic deep learning} (neural networks that output a probability distribution). On 12 people (OhioT1DM data set), deep learning was more accurate (60-min root-mean-square error 30.6--31.5 against 35.1--35.7\,mg/dL, all test forecasts pooled) and its uncertainty ranges were narrower at similar reliability. The twin is far smaller (9 fitted numbers against 38\,000--262\,000) and faster. Simple \emph{linear} models also forecast more accurately than the twin, while remaining about 11--12\,\% behind the best network. We found no evidence that the twin is safer when glucose is low. With little or no data from a new person the networks stayed ahead, and the main accuracy result repeated on a second data set (23 people). Neither family was clearly more robust to faulty inputs. Follow-up experiments were not blind. We also report what the published work we have read says, where our twin is questionable, and what we propose to do next. A final experiment shows that better forecasting does not mean sensible behaviour when the insulin dose is changed: the data-driven models often predict higher glucose after more insulin, and their uncertainty does not warn of it. This report is written to be readable without prior knowledge of the methods.
+\noindent A forecast of blood glucose is only safe to act on if it also says how sure it is. We compare two ways of making such forecasts 30 and 60 minutes ahead for people with type~1 diabetes: a \emph{physiological digital twin} (equations of glucose and insulin, tuned to one person and updated by a Kalman filter) and \emph{probabilistic deep learning} (neural networks that output a probability distribution). On 12 people (OhioT1DM data set), deep learning was more accurate (60-min root-mean-square error 30.6--31.5 against 35.1--35.7\,mg/dL, all test forecasts pooled) and its uncertainty ranges were narrower at similar reliability. The twin is far smaller (9 fitted numbers against 38\,000--262\,000) and faster. Simple \emph{linear} models also forecast more accurately than the twin, while remaining about 11--12\,\% behind the best network. We found no evidence that the twin is safer when glucose is low. With little or no data from a new person the networks stayed ahead, and the main accuracy result repeated on a second data set (23 people). Neither family was clearly more robust to faulty inputs. Follow-up experiments were not blind. We also report what the published work we have read says, where our twin is questionable, and what we propose to do next. A final experiment shows that better forecasting does not mean sensible behaviour when the insulin dose is changed: the data-driven models often predict higher glucose after more insulin, and their uncertainty does not warn of it. We therefore propose that a forecaster meant to inform a dose report two further numbers beside its error and its calibration: how often it answers a dose change in the wrong direction, and how often it does so confidently. Both are computed after the fact from saved predictions, without retraining. This report is written to be readable without prior knowledge of the methods.
 \end{abstract}
 
 \tableofcontents
@@ -1016,6 +1016,27 @@ EKF and UKF twins & 0 & 0 & 0 & 0\\\bottomrule
 \item This is plausible: members trained on the same records can learn the same wrong association, and their agreement then says nothing about it. Good calibration on ordinary data (Section~\ref{sec:results}) does not cover this case.
 \end{itemize}
 
+\subsection{A check we propose}\label{sec:check}
+Nothing in this section needed a new model or a new fit, and the probe separates the fourteen forecasters here more
+sharply than any accuracy table does. It is worth stating as a procedure rather than as a result of ours, so that it
+can be run on any forecaster that returns a distribution:
+
+\begin{enumerate}
+\item Take the trained forecaster and the logged records. No retraining.
+\item For every correction bolus --- one with no meal logged within 30 minutes --- recompute the forecast with the
+      delivered dose scaled to $0.5\times$ and to $1.5\times$, everything else held fixed.
+\item Report the \textbf{wrong-direction rate}: the share of those moments whose predicted mean is \emph{higher} at
+      the larger dose.
+\item Report the \textbf{confident-wrong rate}: among the wrong moments, the share on which the forecaster's own
+      dispersion does not grow --- for an ensemble, the share where at least nine members of ten agree.
+\end{enumerate}
+
+Two numbers, and no paper we read reports either. Three things make them worth the minutes they cost. The second is
+not implied by the first: a forecaster that was wrong and said so would still be usable, and it is the combination
+that is dangerous. The measurement point must be stated with them, because the effect is largest just after the dose
+and smaller later (Figure~\ref{fig:e16model}). And neither can be passed by calibrating better, because what is wrong
+is the sign of the displacement and not the width of the interval.
+
 \subsection{What this does and does not show}
 \begin{itemize}
 \item It shows that, in our setup, forecasting better did not mean responding sensibly to a changed dose.
@@ -1202,8 +1223,16 @@ The twins' response to insulin has the right size & \textbf{Not shown}; only the
 \end{tabular}
 \end{center}
 
+\paragraph{Calibration is necessary and not sufficient.} The uncertainty measured here is not broken. Its intervals
+cover close to what they claim to cover, conformal calibration repairs most of what is left, and on those terms the
+networks are better than the twins. It is answering a different question from the one a dosing decision asks: how
+unpredictable glucose is at this moment, rather than whether this particular answer to a question never seen in the
+data is sane. The two come apart because the failure is in the \emph{sign} of the response and not the width of the
+interval, and no recalibration moves a sign. If one sentence of this report is worth carrying into the literature it
+sits in, it is that a calibrated forecast is not thereby a forecast that is safe to act on.
+
 \subsection{Limitations}
-Only one physiological model was tried, so ``the twin loses'' cannot be separated from ``this twin loses''. The fitting can return an unstable twin, and run on its own the twin produces unrealistic glucose (E13). Twelve patients, with lows concentrated in four. Sensor limits at 40 and 400 are not modelled. Meal logging is incomplete for two patients. Twin priors come from the same patients (except E09). Network settings were chosen using all 12 patients. E01 networks come from single training runs. AZT1D records are short. Follow-ups are not blind. E16 never observes what a different dose would have done, its pass marks are our own choices, and some boluses without a logged meal may have covered food. The fitted resting glucose is questionable (Section~\ref{sec:refcheck}). The linear models were run on OhioT1DM only. No systematic literature review has been done, so we make \textbf{no claim of novelty}.
+Five physiological arms were tried and all of them lose, but they are the arms \emph{we} built under \emph{our} protocol, so ``physiological twins lose'' is still not separable from ``these fits lose''. The fitting can return an unstable twin, and run on its own the twin produces unrealistic glucose (E13). Twelve patients, with lows concentrated in four. Sensor limits at 40 and 400 are not modelled. Meal logging is incomplete for two patients. Twin priors come from the same patients (except E09). Network settings were chosen using all 12 patients. E01 networks come from single training runs. AZT1D records are short. Follow-ups are not blind. E16 never observes what a different dose would have done, its pass marks are our own choices, and some boluses without a logged meal may have covered food. The fitted resting glucose is questionable (Section~\ref{sec:refcheck}). The linear models were run on OhioT1DM only. No systematic literature review has been done, so we make \textbf{no claim of novelty}.
 
 %=====================================================================
 \section{Future work}\label{sec:future}
