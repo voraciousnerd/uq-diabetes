@@ -44,6 +44,9 @@ class Data:
         self.e01pp = pd.read_csv(RUNS / "E01_baseline/06_metrics_per_patient.csv")
         self.hypo = pd.read_csv(RUNS / "E01_baseline/06h_hypo_summary.csv")
         self.hypopp = pd.read_csv(RUNS / "E01_baseline/06h_hypo_per_patient.csv")
+        self.e14 = pd.read_csv(RUNS / "E14_linear/14_metrics_overall.csv")
+        self.e16 = pd.read_csv(RUNS / "E16_bolus_response/ohio/16_verdict.csv")
+        self.e07 = pd.read_csv(RUNS / "E07_latency/07_latency.csv")
         self.both = pd.concat(
             [self.e18[["pid", "split", "model", "horizon_min", "CRPS"]],
              self.e12[["pid", "split", "model", "horizon_min", "CRPS"]]], ignore_index=True)
@@ -70,6 +73,12 @@ class Data:
                      & (self.e22.comparison == f"EKF-RBG vs {ref}")]
         assert len(q) == 1, f"{family} {ref} {horizon}: {len(q)} rows"
         return float(q[column].iloc[0])
+
+    def wrong_dir(self, model, horizon=30):
+        """Share of wrong-direction responses, as a percentage."""
+        q = self.e16[self.e16.model == model]
+        assert len(q) == 1, f"{model}: {len(q)} rows in 16_verdict.csv"
+        return float(100 * q[str(horizon)].iloc[0])
 
     def e21_paired(self, split, horizon, which):
         """R free (from the 12-patient run, restricted to E21's four) against R = 225."""
@@ -98,6 +107,18 @@ def tol_from_text(text, override):
         return override
     frac = text.split(".")
     return 0.5 * 10 ** -len(frac[1]) if len(frac) == 2 else 0.5
+
+
+REF_COUNTS = {}
+
+
+def count_references(report_tex):
+    """The team plan quotes how much of the bibliography was actually read; count it from the report."""
+    items = [l for l in report_tex.splitlines() if "bibitem" in l]
+    read = sum(1 for l in items if "dagger" in l and "ddagger" not in l)
+    dbonly = sum(1 for l in items if "ddagger" in l)
+    return {"total": len(items), "read": read, "dbonly": dbonly,
+            "unchecked": len(items) - read - dbonly}
 
 
 def build(D):
@@ -178,6 +199,38 @@ def build(D):
             lambda D: float(D.e21sum[(D.e21sum.split == "val") & (D.e21sum.horizon_min == 60)
                                      & (D.e21sum.model == "EKF-RBG")].PICP95.iloc[0]),
             "validation PICP95 at 60 min, R = 225"))
+
+    # === TEAM_PLAN.md (written for the team; its figures are checked like any other) ==========
+    for label, model in (("Persistence", "Persistence"), ("EKF δίδυμο", "EKF"), ("UKF δίδυμο", "UKF"),
+                         (r"\*\*Ridge\*\*", "Ridge"), ("Bayesian LSTM", "BNN-BBB"),
+                         ("LSTM-Gauss", "LSTM-Gauss"), (r"\*\*Deep ensemble\*\*", "DeepEnsemble")):
+        src = (lambda D, m=model: D.e01_pooled(m, 60)) if model != "Ridge" else \
+              (lambda D: float(D.e14.loc[(D.e14.model == "Ridge") & (D.e14.horizon_min == 60), "RMSE"].iloc[0]))
+        a(Check(f"TEAM_PLAN RMSE {model}", "teamplan",
+                (rf"\| {label} \| \*?\*?([\d.]+)\*?\*? \|", 1), src, "pooled RMSE at 60 min"))
+
+    for label, model in (("Δίδυμα .EKF, UKF.", "EKF-twin"), ("Deep ensemble", "Deep-ensemble"),
+                         ("Ridge", "Ridge"), ("Transformer-MDN", "Transformer-MDN")):
+        a(Check(f"TEAM_PLAN wrong-direction {model}", "teamplan",
+                (rf"\| {label} \| \*?\*?(\d+) %\*?\*? \|", 1),
+                lambda D, m=model: D.wrong_dir(m), "share of wrong-direction responses at 30 min"))
+
+    a(Check("TEAM_PLAN p vs previous twin", "teamplan",
+            (r"10 στους 12 ασθενείς, p=([\d.]+)", 1),
+            lambda D: D.e22_cell("EKF-new", 30, "p_holm"), "E22 primary, 30 min"))
+    a(Check("TEAM_PLAN p vs ensemble", "teamplan",
+            (r"χειρότερο από το deep ensemble \(p=([\d.]+)", 1),
+            lambda D: D.e22_cell("DeepEnsemble", 30, "p_holm"), "E22 primary, 30 min"))
+
+    a(Check("TEAM_PLAN refs total", "teamplan",
+            (r"([\d]+) αναφορές, οι \d+ διαβασμένες", 1),
+            lambda D, docs=None: float(REF_COUNTS["total"]), "counted from report.tex"))
+    a(Check("TEAM_PLAN refs read", "teamplan",
+            (r"\d+ αναφορές, οι ([\d]+) διαβασμένες", 1),
+            lambda D: float(REF_COUNTS["read"]), "counted from report.tex"))
+    a(Check("TEAM_PLAN refs unchecked", "teamplan",
+            (r"\*\*([\d]+) χρειάζονται έλεγχο\*\*", 1),
+            lambda D: float(REF_COUNTS["unchecked"]), "total minus read minus database-only"))
     a(Check("E21 PICP95 val30", "report",
             (r"validation PICP95 at 30 minutes of ([\d.]+) against a nominal 0\.95", 1),
             lambda D: float(D.e21sum[(D.e21sum.split == "val") & (D.e21sum.horizon_min == 30)
@@ -189,7 +242,8 @@ def build(D):
 # ----------------------------------------------------------------------------- runner
 def load_docs():
     return {"report": (SRC / "report.tex").read_text(encoding="utf-8"),
-            "summary": (SRC / "summary.tex").read_text(encoding="utf-8")}
+            "summary": (SRC / "summary.tex").read_text(encoding="utf-8"),
+            "teamplan": (ROOT / "TEAM_PLAN.md").read_text(encoding="utf-8")}
 
 
 def run_checks(D, docs, checks):
@@ -225,21 +279,27 @@ SELF_TEST = [
     ("hypo count", "There are 765 test targets", "There are 756 test targets"),
 ]
 
+SELF_TEST_TEAMPLAN = [
+    ("TEAM_PLAN RMSE row", "| **Deep ensemble** | **30.59** |", "| **Deep ensemble** | **30.95** |"),
+    ("TEAM_PLAN reference count", "οι 13 διαβασμένες", "οι 16 διαβασμένες"),
+]
+
 
 def self_test(D, docs, checks):
     """A checker that cannot fail is worse than none. Transcribe a wrong digit into a copy of the report
     held in memory and confirm each one is caught. No file is written."""
     print("Self-test: injecting a wrong digit of the kind that has actually occurred in this project.\n")
     bad = 0
-    for name, old_t, new_t in SELF_TEST:
-        if docs["report"].count(old_t) != 1:
-            print(f"  SKIPPED  {name:18s} - anchor text no longer in report.tex, update SELF_TEST")
+    for which, name, old_t, new_t in ([("report",) + m for m in SELF_TEST]
+                                      + [("teamplan",) + m for m in SELF_TEST_TEAMPLAN]):
+        if docs[which].count(old_t) != 1:
+            print(f"  SKIPPED  {name:24s} - anchor text no longer in {which}, update SELF_TEST")
             bad += 1
             continue
-        mutated = dict(docs, report=docs["report"].replace(old_t, new_t, 1))
+        mutated = dict(docs, **{which: docs[which].replace(old_t, new_t, 1)})
         _, fails, _ = run_checks(D, mutated, checks)
         ok = len(fails) >= 1
-        print(f"  {'caught ' if ok else 'MISSED '} {name:18s} - {len(fails)} mismatch(es) reported")
+        print(f"  {'caught ' if ok else 'MISSED '} {name:24s} - {len(fails)} mismatch(es) reported")
         bad += 0 if ok else 1
     print()
     if bad:
@@ -252,6 +312,7 @@ def self_test(D, docs, checks):
 def main(A):
     D = Data()
     docs = load_docs()
+    REF_COUNTS.update(count_references(docs["report"]))
     checks = build(D)
     if A.self_test:
         return 1 if self_test(D, docs, checks) else 0
@@ -282,8 +343,9 @@ def main(A):
     print("Coverage. This script checks the figures registered above and nothing else.")
     print(f"  report.tex holds {hand} hand-written tabulars and about {nums} decimal numbers;")
     print(f"  {len(checks)} of them are registered here. The six \\input{{tab_*.tex}} tables are generated by")
-    print("  report/src/make_figs.py from the CSVs and are not re-checked. Literature figures, pilot-run values")
-    print("  whose per-patient CSVs are not in the repository, and prose in summary.tex are NOT covered.")
+    print("  report/src/make_figs.py from the CSVs and are not re-checked. TEAM_PLAN.md's two tables and its")
+    print("  statistics ARE covered; its two hybrid percentages are not, because E19 produced no CSV. Literature")
+    print("  figures, pilot-run values whose per-patient CSVs are absent, and summary.tex prose are NOT covered.")
     print("  A pass means the registered numbers agree with the data, not that the report is free of errors.")
     return 1 if (fails or errors) else 0
 
