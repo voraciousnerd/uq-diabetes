@@ -1,35 +1,58 @@
-"""E18 arm RBG (ReplayBG model, Cappon 2023; uqgluc/twin3.py, D67): fit, evaluate. Same procedure as run_e18b.py (v2 simplex). Resumable per patient. Definition: runs/E18_richer_twins/DEFINITION.md.
-Usage: python run_e18b.py <check|fit|eval> <ohio_dir> <runs_root> <out_dir> --model RBG [--pids 584,588] [--jobs 2] [--max_rounds 3]
+"""E18 published twins H04 (Hovorka 2004), MVP (Kanderian 2009) and RBG (ReplayBG, Cappon 2023): check, fit, evaluate.
+Resumable per patient. Definition: runs/E18_richer_twins/DEFINITION.md (D67).
+Usage: python run_e18_twins.py <check|fit|eval> <ohio_dir> <runs_root> <out_dir> --model H04|MVP|RBG [--pids 584,588] [--jobs 2] [--max_rounds 3] [--fix_r 225.0]
 check: equilibrium and meal/bolus sanity of the equations with the published population values (no fitting).
 Fitting = adaptive Nelder-Mead (3000 + 1500 evaluations) from the published population values, then E12-style continuation rounds (2000 evaluations
-until the objective gains less than 1e-3, at most --max_rounds). Evaluation at the E01 origins against the E12 table (EKF old/new, networks)."""
+until the objective gains less than 1e-3, at most --max_rounds). Evaluation at the E01 origins against the E12 table (EKF old/new, networks).
+
+Merged 2026-12-30 from run_e18b.py (H04, MVP) and run_e18c.py (RBG), which were produced from one another by text
+replacement. `nm`, `problem`, `run_all` and `share_bad` were byte-identical across the two; the arms differ only in
+the twin module, in how the insulin input is built, in the parameter table written by `eval`, and in `check`.
+Equivalence was proved before the originals were deleted: the `check` output of all three arms and the three `eval`
+CSVs of the 12-patient RBG run are byte-identical to those of the originals.
+"""
 import os
 os.environ.setdefault("OMP_NUM_THREADS", "1")
-import sys, json, time, argparse
+import sys, json, time, argparse, importlib
 from pathlib import Path
 import numpy as np, pandas as pd
 from scipy.optimize import minimize
 from joblib import Parallel, delayed
 sys.path.insert(0, str(Path(__file__).parent))
-import uqgluc.data as D, uqgluc.twin3 as W
+import uqgluc.data as D
 
-HMAX = max(D.HORIZONS); MODEL = {"RBG": 0}; DELAY_BINS = 8.0 / 5.0       # insulin delay beta = 8 min (paper eq. 1)
+# arm -> (twin module, model index within that module)
+ARMS = {"H04": ("uqgluc.twin2", 0), "MVP": ("uqgluc.twin2", 1), "RBG": ("uqgluc.twin3", 0)}
+HMAX = max(D.HORIZONS)
 ROUND_EVALS, TOL_ROUND, L_REQ = 2000, 1e-3, 36
 
 
-def inputs(p):
-    """CGM, insulin delayed by 8 min (linear interpolation between 5-min bins: u_d[t] = 0.4 u[t-1] + 0.6 u[t-2]), carbohydrates, basal per bin.
-    Also sets W.IPB (steady-state plasma insulin of the mean basal rate of the fitting part, mU/l)."""
+def arm(name):
+    """Twin module and model index for an arm. importlib caches, so this is cheap and is safe to call inside a
+    joblib worker - which is the point: workers are separate processes that re-import this module, so anything the
+    parent set as a module global would not reach them (the E21 --fix_r bug, D73)."""
+    mod, model = ARMS[name]
+    return importlib.import_module(mod), model
+
+
+def inputs(p, name):
+    """CGM, insulin, carbohydrates, basal per bin. For RBG the insulin is delayed by 8 min (linear interpolation
+    between 5-min bins: u_d[t] = 0.4 u[t-1] + 0.6 u[t-2], paper eq. 1) and W.IPB is set to the steady-state plasma
+    insulin of the mean basal rate of the fitting part, mU/l."""
+    W, _ = arm(name)
     d = p.df
     ui0 = d.insulin.values.astype(float); fut = d.basal_rate.values * D.DT / 60.0
-    ui = np.zeros_like(ui0); ui[1:] += 0.4 * ui0[:-1]; ui[2:] += 0.6 * ui0[:-2]
-    n = int(np.flatnonzero(d.part.values == "fit")[-1]) + 1
-    W.IPB[0] = W.ipb_from_basal(fut[:n])
-    return d.cgm.values.astype(float), ui, d.carbs.values.astype(float), fut
+    if name == "RBG":
+        ui = np.zeros_like(ui0); ui[1:] += 0.4 * ui0[:-1]; ui[2:] += 0.6 * ui0[:-2]
+        n = int(np.flatnonzero(d.part.values == "fit")[-1]) + 1
+        W.IPB[0] = W.ipb_from_basal(fut[:n])
+        return d.cgm.values.astype(float), ui, d.carbs.values.astype(float), fut
+    return (d.cgm.values.astype(float), ui0, d.carbs.values.astype(float), fut)
 
 
-def problem(p, model):
-    z, ui, uc, fut = inputs(p)
+def problem(p, name):
+    W, model = arm(name)
+    z, ui, uc, fut = inputs(p, name)
     n = int(np.flatnonzero(p.df.part.values == "fit")[-1]) + 1
     o = D.origins(p, "fit", 1); o = o[o < n - HMAX][::6]
     f = lambda v: W.objective(v, model, z[:n], ui[:n], uc[:n], fut[:n], o, D.HORIZONS)
@@ -51,16 +74,17 @@ def save(path, state):
     tmp = path.with_suffix(".tmp"); tmp.write_text(json.dumps(state, indent=1)); os.replace(tmp, path)
 
 
-def run_all(p, model, theta):
-    z, ui, uc, fut = inputs(p)
+def run_all(p, name, theta):
+    W, model = arm(name)
+    z, ui, uc, fut = inputs(p, name)
     th, Q, R = W.unpack(model, np.array(theta)); x0, P0 = W.init_state(model, z, ui)
     all_o = np.flatnonzero(~np.isnan(z) & (np.arange(len(z)) < len(z) - HMAX)).astype(np.int64)
     _, mu, var = W.run_filter2(model, z, ui, uc, fut, th, Q, R, x0, P0, all_o, HMAX, False)
     return all_o, mu, var, th, Q, R
 
 
-def share_bad(p, model, theta):
-    all_o, mu, _, _, _, _ = run_all(p, model, theta)
+def share_bad(p, name, theta):
+    all_o, mu, _, _, _, _ = run_all(p, name, theta)
     m = mu[:, HMAX - 1]; bad = ~np.isfinite(m) | (m < 0) | (m > 700)
     out = {}
     for split in ("fit", "val", "test"):
@@ -70,11 +94,11 @@ def share_bad(p, model, theta):
 
 
 def one(p, name, OUT, max_rounds, fix_r=None):
-    # set inside the worker: joblib spawns processes that re-import twin3, so a module global
-    # assigned in the parent's __main__ does NOT reach them (E21 bug, found 2026-12-29)
-    W.R_FIX[0] = fix_r
-    model = MODEL[name]; path = OUT / "twin" / f"{p.pid}.json"
-    f, start = problem(p, model)
+    W, _ = arm(name)
+    if fix_r is not None:                      # set inside the worker, not in the parent: see arm() above
+        W.R_FIX[0] = fix_r
+    path = OUT / "twin" / f"{p.pid}.json"
+    f, start = problem(p, name)
     if path.exists():
         s = json.loads(path.read_text())
     else:
@@ -95,20 +119,31 @@ def one(p, name, OUT, max_rounds, fix_r=None):
         s["done"] = bool(gain < TOL_ROUND or len(s["rounds"]) >= max_rounds)
         save(path, s)
         print(f"{p.pid} [{name}] round {len(s['rounds'])}: obj {s['obj']:.4f} gain {gain:.4f} {time.time() - t0:.0f}s{' DONE' if s['done'] else ''}", flush=True)
-    s["share_bad"] = share_bad(p, model, s["theta"]); save(path, s)
+    s["share_bad"] = share_bad(p, name, s["theta"]); save(path, s)
+
+
+def parameter_row(name, p, s, th, Q, R):
+    """The arms report different parameter tables: twin2's vector is all log-parameters, twin3's is already in
+    natural units with Gb on a logit and the noise terms held separately."""
+    W, model = arm(name)
+    common = dict(pid=p.pid, model=name, obj=s["obj"], rounds=len(s["rounds"]), R_eff=R)
+    tail = dict(bad_fit=s["share_bad"]["fit"], bad_val=s["share_bad"]["val"], bad_test=s["share_bad"]["test"])
+    if name == "RBG":
+        named = {n: float(t) for n, t in zip(["SG", "SI", "p2", "Gb", "kd", "ka2", "kabs", "kempt"], th[:8])}
+        return dict(**common, **named, Ipb=float(th[8]), qG=float(Q[0, 0]), qX=float(Q[1, 1]),
+                    qD=float(Q[5, 5] / (1000.0 / W.BW) ** 2), **tail)
+    return dict(**common, **{n: float(np.exp(v)) for n, v in zip(W.NAMES[model], s["theta"])}, **tail)
 
 
 def stage_eval(P, runs, OUT, name):
     import uqgluc.evaluate as E
-    model = MODEL[name]
     base = pd.read_csv(runs / "E12_twin_convergence" / "12_per_patient.csv", dtype={"pid": str})
     rows, par = [], []
     for p in P:
         s = json.loads((OUT / "twin" / f"{p.pid}.json").read_text())
         assert s["done"], f"{p.pid} not finished"
-        all_o, mu, var, th, Q, R = run_all(p, model, s["theta"])
-        par.append(dict(pid=p.pid, model=name, obj=s["obj"], rounds=len(s["rounds"]), R_eff=R, **{n: float(t) for n, t in zip(["SG", "SI", "p2", "Gb", "kd", "ka2", "kabs", "kempt"], th[:8])}, Ipb=float(th[8]), qG=float(Q[0, 0]), qX=float(Q[1, 1]), qD=float(Q[5, 5] / (1000.0 / W.BW) ** 2),
-                        bad_fit=s["share_bad"]["fit"], bad_val=s["share_bad"]["val"], bad_test=s["share_bad"]["test"]))
+        all_o, mu, var, th, Q, R = run_all(p, name, s["theta"])
+        par.append(parameter_row(name, p, s, th, Q, R))
         for split in ("val", "test"):
             o = D.origins(p, split, L_REQ)
             pos = np.searchsorted(all_o, o); assert np.all(all_o[pos] == o)
@@ -133,8 +168,33 @@ def stage_eval(P, runs, OUT, name):
     print("EVAL DONE", flush=True)
 
 
-def stage_check(name):
+def check_twin2(name):
+    """Equations with the published values, insulin sensitivities scaled as in the fit start (patient: 30 U/day, median glucose 150 mg/dL):
+    equilibrium with a constant basal, response to a 50 g meal and to a 4 U bolus."""
+    W, model = arm(name)
+    z = np.full(288, 150.0); ui30 = np.full(288, 30.0 / 288.0)
+    v = W.start_vector(model, z, ui30); th = np.exp(v[:W.NPAR[model]])
+    print(f"{name} scaled start: " + ", ".join(f"{n}={t:.4g}" for n, t in zip(W.NAMES[model], th)))
+    for basal_u_day in (20.0, 30.0, 40.0):
+        print(f"{name} constant insulin {basal_u_day:.0f} U/day: steady-state sensor glucose {W.equilibrium_glucose(model, th, basal_u_day / 288.0):.1f} mg/dL")
+    for label, ins, carb in (("50 g meal, no extra insulin", 0.0, 50.0), ("4 U bolus, no meal", 4.0, 0.0), ("50 g meal with 5 U bolus", 5.0, 50.0)):
+        x, _ = W.init_state(model, z, ui30)
+        for t in range(288):                                      # settle 24 h
+            for _ in range(5):
+                x = W._sub(model, x, ui30[0] / 5.0, 0.0, th)
+        g0 = x[-1]; tr = []
+        for t in range(60):
+            u = ui30[0] + (ins if t == 0 else 0.0); c = carb if t == 0 else 0.0
+            for _ in range(5):
+                x = W._sub(model, x, u / 5.0, c / 5.0, th)
+            tr.append(x[-1])
+        tr = np.array(tr)
+        print(f"{name} {label}: start {g0:.0f}, peak {tr.max():.0f} at {5 * (int(tr.argmax()) + 1)} min, minimum {tr.min():.0f} at {5 * (int(tr.argmin()) + 1)} min, after 5 h {tr[-1]:.0f} mg/dL")
+
+
+def check_rbg(name):
     """Equations with the prior means: steady state at the basal rate (must equal Gb), steady state with 20 % more / less insulin, meal and bolus responses."""
+    W, _ = arm(name)
     z = np.full(288, 150.0); ufut = np.full(288, 30.0 / 288.0)
     W.IPB[0] = W.ipb_from_basal(ufut)
     th, Q, R = W.unpack(0, W.start_vector())
@@ -160,15 +220,20 @@ def stage_check(name):
         print(f"RBG {label}: start {g0:.0f}, peak {tr.max():.0f} at {5 * (int(tr.argmax()) + 1)} min, minimum {tr.min():.0f} at {5 * (int(tr.argmin()) + 1)} min, after 5 h {tr[-1]:.0f} mg/dL")
 
 
+def stage_check(name):
+    (check_rbg if name == "RBG" else check_twin2)(name)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=("check", "fit", "eval")); ap.add_argument("ohio", nargs="?"); ap.add_argument("runs", nargs="?"); ap.add_argument("out", nargs="?")
-    ap.add_argument("--model", required=True, choices=("RBG",)); ap.add_argument("--pids", default=None)
+    ap.add_argument("--model", required=True, choices=tuple(ARMS)); ap.add_argument("--pids", default=None)
     ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--max_rounds", type=int, default=3)
     ap.add_argument("--fix_r", type=float, default=None,
                     help="E21 (D73): hold the CGM noise variance at this value, (mg/dL)^2, instead of fitting it")
     A = ap.parse_args()
     if A.fix_r is not None:
+        W, _ = arm(A.model)
         W.R_FIX[0] = A.fix_r
         print(f"E21: CGM noise variance held at R = {A.fix_r:g} (mg/dL)^2, i.e. SD {A.fix_r ** 0.5:.1f} mg/dL", flush=True)
     if A.stage == "check":

@@ -59,7 +59,8 @@ Does asking a network for uncertainty cost accuracy? & No; it helped slightly (E
 Do accurate models respond sensibly to insulin? & Often not, and their uncertainty does not warn (E16).\\
 Does the linear result repeat on other data? & Yes (AZT1D, 23 people, E17).\\
 Do \emph{more complex} published twins do better? & Not through complexity: the 11-state Hovorka model is the worst of the three, the 9-state ReplayBG the best. ReplayBG beats the continued twin in 10 of 12 patients and is the only arm with believable parameters, but still misses the accuracy mark and trails the deep ensemble by about 9\,\% (E18, all 12 patients).\\
-Does a twin plus a network beat either alone? & Defined, not yet run (E19).\\\bottomrule
+Does a twin plus a network beat either alone? & No: the hybrid fails both marks and discards the twin's correct insulin response (E19, all 12 patients).\\
+What did the free sensor noise cost? & Real accuracy: $+14.9$\,\% CRPS at 30 min when it is fixed, but roughly twice the insulin response survives (E21).\\\bottomrule
 \end{tabular}
 \end{center}
 These statements concern \emph{this} twin, which is a simple one. They are not statements about every physiological model.
@@ -93,8 +94,9 @@ E13b & Why exactly did those two fits diverge? & An unobservable split between t
 E17 & Does the linear-model ordering hold on the second data set? & Yes, on all tests but one\\
 E18 & Is the twin's weakness its numerics, its missing physiology, or the model family? & Not the numerics; richer physiology buys little. ReplayBG best of five, extended to all 12\\
 E21 & What did leaving the filter's sensor noise unregularised cost? & Material: $+14.9$\,\% CRPS at 30 min, but the insulin response roughly doubles\\
-E18b & Does a fitted twin still respond to insulin by a physiological \emph{amount}? & Defined, not yet run\\
-E19 & Does giving a network the twin's forecast help? & Defined, not yet run\\
+E18b & Does a fitted twin still respond to insulin by a physiological \emph{amount}? & Yes --- the hypothesis that fitting switches physiology off is refuted\\
+E19 & Does giving a network the twin's forecast help? & No: fails both marks; the correction discards the twin's response\\
+E21 & What did leaving the filter's sensor noise unregularised cost? & Material: $+14.9$\,\% CRPS at 30 min, insulin response roughly doubles\\
 E20 & Can a never-touched data set give a blind confirmation? & Audited: HUPA-UCM's 5-min glucose is interpolated, so it needs care\\\bottomrule
 \end{tabular}
 \end{center}
@@ -1013,7 +1015,7 @@ Nothing in this section has been run. The order is our suggestion. Each item sho
 \subsection{Most important: what a forecaster says about insulin}
 \begin{description}[style=nextline,leftmargin=0.6cm]
 \item[1. A simulator study] \emph{Why:} E16 cannot show the cause or the right size of a response. In a simulator the true effect is known; vary how tightly insulin is tied to meals and high glucose in the training data and see whether wrong responses follow. \emph{Effort:} large.
-\item[2. Repair and re-test] \emph{Why:} a training penalty on wrong directions, or a hybrid with physiology, may fix the direction without losing accuracy. Success: passes the 5\,\% mark and loses at most 1\,\% in RMSE. \emph{Effort:} moderate. \emph{Status:} the hybrid half of this is now E19 (Section~\ref{sec:hybrid}), defined and awaiting a run; the training-penalty half is still untouched, and is the better option if the hybrid's correction turns out to cancel the twin's response.
+\item[2. Repair and re-test] \emph{Why:} a training penalty on wrong directions, or a hybrid with physiology, may fix the direction without losing accuracy. Success: passes the 5\,\% mark and loses at most 1\,\% in RMSE. \emph{Effort:} moderate. \emph{Status:} the hybrid half of this is now E19 (Section~\ref{sec:hybrid}), which has been run and \textbf{fails both marks} --- the network's correction cancelled the twin's response, as predicted. The training-penalty half is still untouched and is now clearly the better option of the two.
 \end{description}
 \subsection{First: understand the twin}
 \begin{description}[style=nextline,leftmargin=0.6cm]

@@ -105,10 +105,7 @@ New: `code/uqgluc/twin_s.py`, `twin2.py`, `twin3.py`; `code/run_e18.py`, `run_e1
 `run_e18_response.py`, `run_e13b_divergence.py`, `code/classical/run_e17_azt1d.py`; `runs/E13b_divergence/`,
 `runs/E17_linear_azt1d/`, `runs/E18_richer_twins/`, `runs/E18b_response_size/`; `docs/FETCH_LIST.md`, `docs/HANDOFF.md`.
 
-**Known redundancy to clean up once the E18 runs finish:** `run_e18.py`, `run_e18b.py` and `run_e18c.py` are three
-near-identical scripts (b and c were produced from the first by text replacement) differing only in which twin module
-they import. They should become one script with a model argument. They are left alone while the Colab fits are running,
-because the current results were produced by these exact files.
+**Resolved 2026-12-30.** `run_e18b.py` and `run_e18c.py` were merged into `run_e18_twins.py`, with equivalence proved on the `check` output, the `problem()` start vector and objective, and a byte-identical re-run of `eval` on the 12-patient RBG fits. `run_e18.py` (arms S, B) was deliberately left out: it has no `check` stage and a different flag, so that proof cannot be applied to it. See `code/README.md`.
 
 ## A correction worth remembering
 An earlier status note in this file reported the E18 pilot as lost after a Colab reset. That was wrong: S, B and MVP had

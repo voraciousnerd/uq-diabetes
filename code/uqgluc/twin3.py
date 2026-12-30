@@ -9,7 +9,7 @@ kabs 0.012 (1.44), kempt 0.18 (0.71). As in D24/D38 the prior enters the objecti
 Differences to the paper, stated so: (a) discrete backward-Euler step of 1 min as in the public code (unconditionally stable); (b) both stomach compartments use
 kempt as in paper eq. (2) (the public code uses a fixed kgri = 0.18 for the first); (c) the risk threshold is the fitted Gb as in paper eq. (5);
 (d) BW = 70 kg assumed (OhioT1DM weight field is a placeholder); (e) the 8-min insulin delay is applied to the insulin series before the filter
-(run_e18c.py, linear interpolation between 5-min bins); (f) no CGM-bias state and noise on G, X and the stomach (our filter terms), the sensor reads IG
+(run_e18_twins.py, linear interpolation between 5-min bins); (f) no CGM-bias state and noise on G, X and the stomach (our filter terms), the sensor reads IG
 (paper: IG is the noise-free CGM); (g) Ipb = steady-state plasma insulin of the patient's mean basal rate, as in the code.
 State order: [G, X, Isc1, Isc2, Ip, Qsto1, Qsto2, Qgut, IG]; the observed state is the last (IG), the glucose state the first, as in twin2.py.
 Units: glucose mg/dL, time min, insulin delivery U per 5-min bin, carbohydrate g per 5-min bin; inside the model insulin mU/kg/min, carbohydrate mg/kg/min.
@@ -28,7 +28,7 @@ LOG_SD = np.array([0.5, 0.55, 0.073, np.nan, 0.6187, 0.4274, 1.4396, 0.7069])
 GB_LO, GB_HI, GB_MU, GB_SD = 70.0, 180.0, 119.13, 7.11
 NAMES = {0: ["SG", "SI", "p2", "Gb_logit", "kd", "ka2", "kabs", "kempt", "qG", "qX", "qD", "R"]}
 NPAR = {0: 8}
-IPB = [0.0]                                    # set per patient by run_e18c.py (mU/l)
+IPB = [0.0]                                    # set per patient by run_e18_twins.py (mU/l)
 
 
 def ipb_from_basal(fut):

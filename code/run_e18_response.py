@@ -32,7 +32,7 @@ def series(p):
 
 
 def inputs(arm, p, u_raw, fut):
-    """The insulin series as each arm's fitting script builds it. RBG delays insulin by 8 min and needs W.IPB (run_e18c.py)."""
+    """The insulin series as each arm's fitting script builds it. RBG delays insulin by 8 min and needs W.IPB (run_e18_twins.py)."""
     if arm != "RBG":
         return u_raw
     ui = np.zeros_like(u_raw); ui[1:] += 0.4 * u_raw[:-1]; ui[2:] += 0.6 * u_raw[:-2]

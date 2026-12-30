@@ -36,15 +36,24 @@ Each script states its usage at the top. Script names follow the experiment numb
 | E16 | `run_e16.py` (`ohio`, `azt1d`); needs E01, E03, E06 and E11 outputs; figures: `report/src/make_figs_e16.py` |
 | E13b | `run_e13b_divergence.py`; needs the E13 fits |
 | E17 | `classical/run_e17_azt1d.py`; needs the E11 twin and network results |
-| E18 | `run_e18.py` (arms S, B), `run_e18b.py` (`H04`, `MVP`), `run_e18c.py` (`RBG`); each takes `check`, `fit`, `eval`; needs the E12 parameters. **The three are near-identical and should become one script with a model flag — see the note below** |
+| E18 | `run_e18.py` (arms S, B; stages `fit`, `eval`, flag `--arm`), `run_e18_twins.py` (`H04`, `MVP`, `RBG`; stages `check`, `fit`, `eval`, flag `--model`); both need the E12 parameters |
 | E18b | `run_e18_response.py`; needs the E18 fits |
 | E19 | `run_e19.py` (`train`, `eval`, `response`); needs the E01 scaler and the E12 parameters; training needs a GPU |
 
-## Known duplication
-`run_e18.py`, `run_e18b.py` and `run_e18c.py` differ only in which twin module they import and, for `RBG`, in how the
-insulin input is built. `b` and `c` were produced from the first by text replacement. They should be merged into one
-script taking `--model S|B|MVP|H04|RBG`. This has **not** been done yet, for two reasons: the merge cannot be verified
-without the data, which is not held locally; and the E18 results were produced by these exact files, whose state is
-preserved at commit `23740dc`. Merge after the E18 runs finish, and prove equivalence by re-running the `check` stage of
-each model against the current output before deleting anything.
+## Merge history
+`run_e18b.py` (H04, MVP) and `run_e18c.py` (RBG) were produced from one another by text replacement and were merged
+into `run_e18_twins.py` on 2026-12-30. `nm`, `problem`, `run_all` and `share_bad` had been byte-identical between
+them; the arms genuinely differ only in the twin module, in how the insulin input is built, in the parameter table
+`eval` writes, and in `check`. Equivalence was proved before the originals were deleted:
 
+- the `check` output of all three arms is byte-identical to the originals';
+- the start vector and objective of `problem()` are bit-for-bit equal for all three arms on patient 559;
+- re-running `eval` on the 12-patient RBG fits reproduces all three CSVs **and** the stdout byte-for-byte.
+
+The originals remain in git history at `b1f52fd`, which is the commit the E18 and E21 findings cite as their
+provenance. Those findings have deliberately **not** been rewritten to name the merged script: the results were
+produced by the originals, and saying otherwise would be false.
+
+`run_e18.py` (arms S and B) was **not** merged in. It has no `check` stage and takes `--arm` rather than `--model`,
+so the equivalence method above cannot be applied to it, and its arms use a different twin module (`twin_s.py`).
+Merging it would need a different and weaker argument; it is left alone deliberately.
