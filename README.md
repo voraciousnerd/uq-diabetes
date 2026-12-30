@@ -1,4 +1,4 @@
-# Uncertainty estimation in glucose prediction for type 1 diabetes
+# Uncertainty Estimation in Glucose Prediction for T1DM
 
 Do physiological digital twins or probabilistic neural networks give the more trustworthy 30- and
 60-minute glucose forecast? Twenty-two experiments on OhioT1DM (12 people) and AZT1D (23 people).
