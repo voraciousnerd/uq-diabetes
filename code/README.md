@@ -41,6 +41,7 @@ Each script states its usage at the top. Script names follow the experiment numb
 | E19 | `run_e19.py` (`train`, `eval`, `response`); needs the E01 scaler and the E12 parameters; training needs a GPU |
 | E21 | `run_e18_twins.py --fix_r`, then `run_e18_response.py` |
 | E22 | `run_stats.py`; reads the E18, E12 and E21 per-patient CSVs and refits nothing; seconds to run |
+| — | `verify_report.py`; recomputes every registered report figure from the CSVs and flags mismatches. `--self-test` proves the checks can fail. Not an experiment; run it before any commit that touches the report |
 
 ## Merge history
 `run_e18b.py` (H04, MVP) and `run_e18c.py` (RBG) were produced from one another by text replacement and were merged
